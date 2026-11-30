@@ -172,9 +172,17 @@
   border-radius: 22px;
   color: var(--fd-text);
   text-align: left;
+  /* Away colour from the left, home colour up to the slanted logo panel, so both show on phones. */
+  --slant-width: clamp(100px, 25%, 260px);
   background:
-    radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--away-glow) 26%, transparent), transparent 70%),
-    radial-gradient(60% 140% at 100% 50%, color-mix(in srgb, var(--home-glow) 20%, transparent), transparent 70%),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--away-glow) 52%, transparent) 0%,
+      color-mix(in srgb, var(--away-glow) 22%, transparent) 30%,
+      transparent 58%),
+    linear-gradient(270deg,
+      color-mix(in srgb, var(--home-glow) 52%, transparent) calc(var(--slant-width) - 26px),
+      color-mix(in srgb, var(--home-glow) 22%, transparent) calc(var(--slant-width) + 18%),
+      transparent calc(var(--slant-width) + 42%)),
     var(--fd-surface);
 }
 .pick-row:hover { filter: brightness(1.08); }
@@ -445,7 +453,16 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .pick-score-facts small { color: var(--fd-muted); font-size: 11px; }
 .pick-score-facts strong { font-family: var(--fd-display); font-size: 18px; font-weight: 800; }
 .pick-score-facts em { color: var(--accent); font-size: 12px; font-style: normal; font-weight: 700; }
-.content .pick-score-final { margin: 0; color: var(--fd-muted); font-size: 13px; text-align: center; }
+.content .pick-score-final-head { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.pick-score-final-head span { color: var(--fd-text, #fff); }
+.pick-score-final-head em { padding: 3px 9px; border-radius: 999px; background: var(--fd-raised); color: var(--fd-muted); font-style: normal; letter-spacing: .04em; }
+.pick-score-final-head em.correct { color: #4ade80; }
+.pick-score-final-head em.missed { color: #f87171; }
+.pick-score-panel.is-final .pick-score-team strong { font-size: 48px; }
+.pick-score-team.won strong { color: var(--fd-text, #fff); }
+.pick-score-team.lost strong { color: var(--fd-subtle); }
+.pick-score-team.won > span:not(.pick-badge) { color: var(--fd-text, #fff); font-weight: 800; }
+.pick-score-panel.is-final .pick-score-team small { font-weight: 700; }
 
 /* ---------- Rating colours: Elite gold, Good green, Average neutral, Below average orange, Poor red ---------- */
 [data-band="elite"] { --band: #F5C542; }
@@ -542,8 +559,8 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 /* The open pick panel fades in from both teams' sides, like the pick rows. */
 .pick-details {
   background:
-    radial-gradient(70% 120% at 0% 40%, color-mix(in srgb, var(--away-glow, transparent) 28%, transparent), transparent 70%),
-    radial-gradient(70% 120% at 100% 40%, color-mix(in srgb, var(--home-glow, transparent) 24%, transparent), transparent 70%),
+    radial-gradient(70% 120% at 0% 40%, color-mix(in srgb, var(--away-glow, transparent) 38%, transparent), transparent 70%),
+    radial-gradient(70% 120% at 100% 40%, color-mix(in srgb, var(--home-glow, transparent) 36%, transparent), transparent 70%),
     var(--fd-surface);
 }
 .pick-score-facts span,
@@ -569,8 +586,14 @@ button.standings-row:hover { background-color: var(--fd-raised); }
   overflow: hidden;
   border-radius: 22px;
   background:
-    radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--away-glow, transparent) 26%, transparent), transparent 70%),
-    radial-gradient(60% 140% at 100% 50%, color-mix(in srgb, var(--home-glow, transparent) 20%, transparent), transparent 70%),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--away-glow, transparent) 52%, transparent) 0%,
+      color-mix(in srgb, var(--away-glow, transparent) 22%, transparent) 30%,
+      transparent 58%),
+    linear-gradient(270deg,
+      color-mix(in srgb, var(--home-glow, transparent) 52%, transparent) calc(var(--slant-width) - 26px),
+      color-mix(in srgb, var(--home-glow, transparent) 22%, transparent) calc(var(--slant-width) + 18%),
+      transparent calc(var(--slant-width) + 42%)),
     var(--fd-raised, var(--fd-surface));
 }
 .multi-leg-status { grid-area: status; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(0,0,0,.28); color: var(--accent); font-size: 13px; font-weight: 900; }

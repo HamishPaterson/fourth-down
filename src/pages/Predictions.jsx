@@ -642,31 +642,37 @@ function PickScorePanel({ prediction }) {
   const hasScores = Number.isFinite(Number(away)) && Number.isFinite(Number(home)) && away !== null && home !== null;
   const chance = (value) => (Number.isFinite(Number(value)) && value !== null ? `${Math.round(Number(value) * 100)}% win` : "");
   const pick = normalizeTeamCode(prediction.fourthDownPick);
-  const team = (code, score, probability) => (
-    <div className={`pick-score-team${pick === normalizeTeamCode(code) ? " picked" : ""}`}>
+  const actualAway = Number(prediction.actualAwayScore), actualHome = Number(prediction.actualHomeScore);
+  const winner = !isFinal || actualAway === actualHome ? null : actualAway > actualHome ? normalizeTeamCode(prediction.awayCode) : normalizeTeamCode(prediction.homeCode);
+  // Before the game: our predicted score, with our pick highlighted. After it: the real score
+  // leads, the winner is highlighted, and our prediction sits underneath.
+  const team = (code, score, actual, probability) => (
+    <div className={`pick-score-team${isFinal ? (winner === normalizeTeamCode(code) ? " won" : " lost") : pick === normalizeTeamCode(code) ? " picked" : ""}`}>
       <TeamBadge code={code} size={34} />
       <span>{nickname(code)}</span>
-      <strong>{displayScore(score)}</strong>
-      <small>{chance(probability)}</small>
+      <strong>{displayScore(isFinal ? actual : score)}</strong>
+      <small>{isFinal ? `We predicted ${displayScore(score)}` : chance(probability)}</small>
     </div>
   );
+  const correct = isFinal ? completedPickLabel(prediction) : "";
   return (
-    <div className="pick-score-panel" role="tabpanel">
+    <div className={`pick-score-panel${isFinal ? " is-final" : ""}`} role="tabpanel">
+      {isFinal && (
+        <p className="pick-score-final-head">
+          <span>Final score</span>
+          <em className={/incorrect|missed/i.test(correct) ? "missed" : /correct/i.test(correct) ? "correct" : ""}>{correct.charAt(0) + correct.slice(1).toLowerCase()}</em>
+        </p>
+      )}
       <div className="pick-score-teams">
-        {team(prediction.awayCode, away, prediction.fourthDownAwayWinProbability)}
+        {team(prediction.awayCode, away, prediction.actualAwayScore, prediction.fourthDownAwayWinProbability)}
         <span className="pick-score-dash" aria-hidden="true">–</span>
-        {team(prediction.homeCode, home, prediction.fourthDownHomeWinProbability)}
+        {team(prediction.homeCode, home, prediction.actualHomeScore, prediction.fourthDownHomeWinProbability)}
       </div>
       <div className="pick-score-facts">
         <span><small>Our pick</small><strong>{pickLine(prediction)}</strong>{pickChance(prediction) && <em>{pickChance(prediction)}</em>}</span>
         <span><small>Projected total</small><strong>{hasScores ? Number(away) + Number(home) : "—"}</strong></span>
         <span><small>Bookies' pick</small><strong>{prediction.oddsPick ? normalizeTeamCode(prediction.oddsPick) : "—"}</strong></span>
       </div>
-      {isFinal && (
-        <p className="pick-score-final">
-          Final: {prediction.awayCode} {displayScore(prediction.actualAwayScore)}–{displayScore(prediction.actualHomeScore)} {prediction.homeCode} · {completedPickLabel(prediction).toLowerCase().replace(/^pick/, "Pick")}
-        </p>
-      )}
     </div>
   );
 }
