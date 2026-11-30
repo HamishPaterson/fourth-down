@@ -651,7 +651,9 @@ function PickScorePanel({ prediction }) {
       <TeamBadge code={code} size={34} />
       <span>{nickname(code)}</span>
       <strong>{displayScore(isFinal ? actual : score)}</strong>
-      <small>{isFinal ? `We predicted ${displayScore(score)}` : chance(probability)}</small>
+      {isFinal
+        ? <span className="pick-score-predicted"><small>Predicted</small><b>{displayScore(score)}</b></span>
+        : <small>{chance(probability)}</small>}
     </div>
   );
   const correct = isFinal ? completedPickLabel(prediction) : "";
