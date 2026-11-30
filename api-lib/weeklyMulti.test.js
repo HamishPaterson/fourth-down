@@ -234,8 +234,8 @@ test("Vercel rewrites preserve Weekly Multi URLs with on-time locking and deadli
   ]);
   const lockCrons = config.crons.filter((cron) => cron.path === "/api/weekly-multi/lock");
   assert.deepEqual(lockCrons, [
-    { path: "/api/weekly-multi/lock", schedule: "0 0 * * *" },
-    { path: "/api/weekly-multi/lock", schedule: "0 1 * * *" },
+    { path: "/api/weekly-multi/lock", schedule: "30 22 * * *" },
+    { path: "/api/weekly-multi/lock", schedule: "30 23 * * *" },
   ]);
 });
 

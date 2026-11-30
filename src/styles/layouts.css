@@ -586,8 +586,77 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .multi-leg-price { grid-area: price; min-width: 66px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.32); color: #fff; font-size: 15px; text-align: center; }
 .multi-leg-slant > strong { position: absolute; top: 50%; left: calc(50% + 10px); transform: translate(-50%, -50%); font-family: var(--fd-display); font-size: 20px; font-weight: 800; text-transform: uppercase; }
 @media (max-width: 560px) {
-  .multi-leg { --slant-width: 84px; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "status copy" "status price"; row-gap: 8px; padding-left: 12px; }
+  .multi-leg { --slant-width: 112px; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "status copy" "status price"; row-gap: 8px; padding-left: 12px; }
   .multi-leg-badges { display: none; }
   .multi-leg-price { justify-self: start; padding: 5px 9px; font-size: 14px; }
   .multi-leg-copy strong { font-size: 19px; }
 }
+
+/* Phones: the slant panel is narrow, so the logo was cropped off its right edge. Widen the
+   panel a little and centre a bigger logo on its visible part (the slant hides about
+   13px on the left at mid-height). PC sizing above is unchanged. */
+@media (max-width: 560px) {
+  .pick-row { --slant-width: 120px; }
+  .pick-row-slant img,
+  .multi-leg-slant img {
+    left: calc(50% + 7px);
+    width: 112px !important;
+    height: 112px !important;
+    transform: translate(-50%, -50%) rotate(-10deg);
+  }
+}
+
+/* Team-news disclaimer under a prediction */
+.team-news-note { position: relative; z-index: 2; margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,.28); color: var(--fd-muted); font-size: 12px; line-height: 1.45; }
+.predictions-game-card .team-news-note { margin: 12px 0; }
+
+/* Matchup breakdown: reads like a stats page. Offence-vs-defence tables, the edges that
+   move the projection with their points, the expected game script and a bottom line. */
+.matchup-breakdown h3 { margin: 4px 0 14px; }
+.matchup-breakdown h4 { margin: 22px 0 10px; font-family: var(--fd-display); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.matchup-breakdown p { color: var(--fd-text, inherit); line-height: 1.55; }
+.matchup-breakdown-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.matchup-breakdown-block h4 { margin-top: 0; }
+.matchup-breakdown-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.matchup-breakdown-table th, .matchup-breakdown-table td { padding: 8px 6px; border-bottom: 1px solid var(--fd-line); text-align: right; vertical-align: top; }
+.matchup-breakdown-table thead th { color: var(--fd-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.matchup-breakdown-table th:first-child { text-align: left; }
+.matchup-breakdown-table tbody th { font-weight: 600; }
+.matchup-breakdown-table td { font-weight: 700; white-space: nowrap; }
+.matchup-breakdown-table td small { display: block; color: var(--fd-muted); font-size: 10px; font-weight: 500; }
+.matchup-breakdown-table .league { color: var(--fd-muted); font-weight: 500; }
+.matchup-breakdown-key { margin: 12px 0 0; color: var(--fd-muted) !important; font-size: 12px; }
+.matchup-breakdown-edges { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.matchup-breakdown-edges li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); }
+.matchup-breakdown-edges strong { font-size: 15px; }
+.matchup-breakdown-edges p { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.matchup-breakdown-points { align-self: start; padding: 3px 9px; border-radius: 999px; background: rgba(34,197,94,.16); color: #6EE7A0; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.matchup-breakdown-script { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.matchup-breakdown-script > div { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); font-size: 13px; }
+.matchup-breakdown-script strong { font-size: 15px; }
+.matchup-breakdown-script span { color: var(--fd-muted); }
+.prediction-confidence-block { display: grid; gap: 8px; margin: 18px 0 6px; }
+.prediction-confidence-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.prediction-confidence-head small { color: var(--fd-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.prediction-confidence-head strong { font-size: 16px; }
+.prediction-risk-list li { line-height: 1.5; }
+@media (max-width: 760px) {
+  .matchup-breakdown-tables { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .matchup-breakdown-table { font-size: 12px; }
+  .matchup-breakdown-table th, .matchup-breakdown-table td { padding: 7px 4px; }
+  .matchup-breakdown-script { grid-template-columns: minmax(0, 1fr); }
+}
+.matchup-breakdown-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.matchup-breakdown-player-team { padding: 14px; border-radius: 14px; background: var(--fd-raised); }
+.matchup-breakdown-player-team-name { display: block; margin-bottom: 8px; font-family: var(--fd-display); font-size: 17px; text-transform: uppercase; }
+.matchup-breakdown-player-team ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.matchup-breakdown-player-team li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; }
+.matchup-breakdown-player-team li p { margin: 0; font-size: 13px; }
+.matchup-breakdown-role { padding: 3px 0; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--fd-muted); font-size: 11px; font-weight: 800; text-align: center; }
+.matchup-breakdown-status { color: #FBBF24; font-size: 11px; font-style: normal; font-weight: 800; text-transform: uppercase; }
+.matchup-breakdown-unavailable { margin: 10px 0 0; color: #FF8A8A !important; font-size: 12px; }
+@media (max-width: 760px) { .matchup-breakdown-players { grid-template-columns: minmax(0, 1fr); } }
+.matchup-breakdown-player-team li > div { display: grid; gap: 4px; }
+.matchup-breakdown-player-matchup { padding-left: 9px; border-left: 2px solid var(--accent, #22c55e); color: var(--fd-muted) !important; font-size: 12.5px !important; }

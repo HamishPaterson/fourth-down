@@ -37,7 +37,8 @@ const TEAM_DIVISION = Object.fromEntries(
 );
 
 // The owner chose automatic locking (2026-11-27): the scheduled /api/weekly-multi/lock
-// runs lock the Multi themselves once every readiness gate passes. /prepare stays a
+// runs lock the Multi themselves once every readiness gate passes, from 8:30am Thursday
+// Brisbane, after the first practice report and the 7:15am refresh (owner, 2026-11-30). /prepare stays a
 // preview that never locks, so the earlier daily run cannot lock ahead of the lock crons.
 export function lockRequiresApproval(query) {
   return query?.weeklyMultiMode !== "lock";
@@ -63,7 +64,8 @@ export function createScheduleHandler({
   }),
   lockHandler = async (req, res) => {
     const { createWeeklyMultiPreparationHandler } = await import("../../api-lib/weeklyMultiPreparation.js");
-    return createWeeklyMultiPreparationHandler({ requireApproval: lockRequiresApproval(req.query) })(req, res);
+    const automatic = !lockRequiresApproval(req.query);
+    return createWeeklyMultiPreparationHandler({ requireApproval: !automatic, waitForLockTime: automatic })(req, res);
   },
   scheduleHandler = handleScheduleRequest,
 } = {}) {

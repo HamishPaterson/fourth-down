@@ -1,6 +1,7 @@
 import dataset from "./nflverse-team-metrics.js";
 import { validDepthLineup } from "../../api-lib/depthCharts.js";
 import { KICKER_LEAGUE_FALLBACK } from "../../src/services/specialTeams.js";
+import { buildDefenceRanks } from "../../api-lib/defenceRanks.js";
 
 const TEAM_ALIASES = { WAS: "WSH", LA: "LAR", OAK: "LV", SD: "LAC", STL: "LAR" };
 
@@ -19,6 +20,12 @@ export async function handler(req, res) {
   const weekMetrics = Number(dataset?.season) === season ? dataset.metricsByWeek?.[week] : null;
   const awayMetrics = weekMetrics?.[away];
   const homeMetrics = weekMetrics?.[home];
+  if (String(req.query.view || "") === "defence-ranks") {
+    // Display-only league ranks for the Matchup page's player notes; never a model input.
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    return res.status(200).json({ season, week, available: Boolean(awayMetrics && homeMetrics),
+      teams: awayMetrics && homeMetrics ? buildDefenceRanks(weekMetrics, [away, home]) : {} });
+  }
   if (!awayMetrics || !homeMetrics) return sendNeutral(res, season, week, away, home, "Run npm run update:nflverse before deploying to refresh the pre-aggregated dataset");
   const response = buildTeamMetricsResponse(dataset, { season, week, away, home });
   res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");

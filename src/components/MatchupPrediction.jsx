@@ -22,6 +22,7 @@ import { personnelAvailableAt } from "../../api-lib/depthCharts.js";
 import { TEAM_NAMES } from "../data.js";
 import MatchupIntelligencePanel from "./MatchupIntelligencePanel.jsx";
 import TeamLogo from "./TeamLogo.jsx";
+import { teamNickname } from "../services/teamAccent.js";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
 
 async function readRosterResponse(response) {
@@ -247,6 +248,8 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const [teamForm, setTeamForm] = useState(null);
   const [opponentNetwork, setOpponentNetwork] = useState(null);
   const [playByPlayData, setPlayByPlayData] = useState(null);
+  const [playerMetrics, setPlayerMetrics] = useState(null);
+  const [defenceRanks, setDefenceRanks] = useState(null);
   const [loadedPlayerMatchup, setPlayerMatchup] = useState(null);
   const playerMatchup = personnelAvailableAt(loadedPlayerMatchup?.rosters?.away, personnel?.cutoff) &&
     personnelAvailableAt(loadedPlayerMatchup?.rosters?.home, personnel?.cutoff) ? loadedPlayerMatchup : null;
@@ -357,6 +360,30 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
           setPlayByPlayData(null);
         }
       });
+    return () => controller.abort();
+  }, [awayCode, homeCode, kickoff, week]);
+
+  // Per-player season numbers (play-by-play before this week's cutoff) for "Players to watch".
+  useEffect(() => {
+    if (!awayCode || !homeCode || Number(week) <= 1) {
+      setPlayerMetrics(null);
+      setDefenceRanks(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const season = kickoff ? new Date(kickoff).getUTCFullYear() : new Date().getUTCFullYear();
+    const params = new URLSearchParams({ action: "player-metrics", away: normalizeCode(awayCode),
+      home: normalizeCode(homeCode), season: String(season), week: String(Number(week)) });
+    const load = (url, set) => fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then(set)
+      .catch((error) => {
+        if (error?.name !== "AbortError") set(null);
+      });
+    load(`/api/nfl/game-stats?${params}`, setPlayerMetrics);
+    const rankParams = new URLSearchParams({ view: "defence-ranks", away: normalizeCode(awayCode),
+      home: normalizeCode(homeCode), season: String(season), week: String(Number(week)) });
+    load(`/api/nfl/play-by-play?${rankParams}`, setDefenceRanks);
     return () => controller.abort();
   }, [awayCode, homeCode, kickoff, week]);
 
@@ -701,11 +728,11 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
 
       <div className="team-statistics-heading matchup-model-heading" id="matchup-model">
         <div><span className="eyebrow">MODEL DETAIL</span><h3>How the model got there</h3></div>
-        <span className="prediction-confidence">{confidence}</span>
+        <span className="prediction-confidence">{explanation.confidence.label} confidence</span>
       </div>
 
       {personnelNotices.map((notice) => <p key={notice} role="status" className="prediction-note">{notice}</p>)}
-      <MatchupIntelligencePanel prediction={prediction} />
+      <MatchupIntelligencePanel prediction={prediction} playerMetrics={playerMetrics} personnelViews={personnelViews} defenceRanks={defenceRanks} />
       <section className="card prediction-explanation-card">
         {!prediction.matchupIntelligence?.available && <>
         <span className="eyebrow">WHY THIS PREDICTION?</span>
@@ -751,11 +778,10 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
 
         </>}
         <div className="prediction-confidence-block">
-          <div>
-            <small>CONFIDENCE</small>
-            <strong>{explanation.confidence.label}</strong>
+          <div className="prediction-confidence-head">
+            <small>Confidence</small>
+            <strong>{explanation.confidence.label} · {explanation.confidence.percent}%</strong>
           </div>
-          <strong>{explanation.confidence.percent}%</strong>
           <div
             role="progressbar"
             aria-label="Prediction confidence"
@@ -771,7 +797,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
         <h4>What could prove Fourth Down wrong?</h4>
         <ul className="prediction-explanation-list prediction-risk-list">
           {explanation.riskFactors.map((factor) => (
-            <li key={factor}>⚠ {factor}</li>
+            <li key={factor}>{factor}</li>
           ))}
         </ul>
 
@@ -912,6 +938,25 @@ function formatPersonnelNotice(view) {
   return null;
 }
 
+// The underdog's real edges, in plain words with what each is worth on the scoreboard.
+const RISK_TEXT = {
+  "Quarterback situation": (team, pts) => `The ${team} have the better quarterback situation, worth about ${pts} on its own.`,
+  "Player matchups": (team, pts) => `The ${team} rate higher across the player-by-player matchups, worth about ${pts}.`,
+  "Roster health": (team, pts) => `The ${team} are the healthier roster, worth about ${pts}.`,
+  "Recent efficiency": (team, pts) => `The ${team} have been the more efficient team lately by EPA and success rate, worth about ${pts}.`,
+  "Pass protection": (team, pts) => `The ${team} win the pass rush versus protection battle, worth about ${pts}.`,
+  "Finishing drives": (team, pts) => `The ${team} have been better at finishing drives on third down and in the red zone, worth about ${pts}.`,
+  "Explosive plays": (team, pts) => `The ${team} create more big plays, worth about ${pts}.`,
+  "Opponent comparison": (team, pts) => `Results against common opponents favour the ${team} by about ${pts}.`,
+  "Home-field advantage": (team, pts) => `Home field is worth about ${pts} to the ${team}.`,
+};
+
+function riskSentence(edge) {
+  const team = teamNickname(edge.code);
+  const pts = `${edge.strength.toFixed(1)} point${edge.strength.toFixed(1) === "1.0" ? "" : "s"}`;
+  return RISK_TEXT[edge.label]?.(team, pts) || `${edge.label}: worth about ${pts} to the ${team}.`;
+}
+
 function buildPredictionExplanation(prediction, week, playByPlayData) {
   const { away, home, winner, margin, homeField, market, rivalry, schedule, weather, modelLayers, formBlend } = prediction;
   const winnerCode = winner || null;
@@ -960,11 +1005,17 @@ function buildPredictionExplanation(prediction, week, playByPlayData) {
     keyFactors.push({ label: "Balanced matchup", detail: "The active inputs are closely matched, so the projected edge is small.", icon: "✓" });
   }
 
-  const riskFactors = opponentEdges.slice(0, 3).map((edge) => `${edge.code} could swing the game through ${edge.label.toLowerCase()}.`);
-  if (market?.active && winnerCode && market.marketWinner && market.marketWinner !== winnerCode) riskFactors.push(`The betting market is leaning toward ${market.marketWinner}.`);
-  if (weather?.active) riskFactors.push("Conditions could make the game more volatile than the baseline projection.");
-  if (finiteNumber(margin) <= 3) riskFactors.push("The projected margin is small enough for one turnover or special-teams play to decide the game.");
-  if (!riskFactors.length) riskFactors.push(`${loserCode || "The opponent"} can still win by creating turnovers and finishing more drives.`);
+  const riskFactors = opponentEdges.slice(0, 3).map((edge) => riskSentence(edge));
+  if (market?.active && winnerCode && market.marketWinner && market.marketWinner !== winnerCode) {
+    riskFactors.push(`The betting market has the ${teamNickname(market.marketWinner)} as favourites, the opposite of Fourth Down’s pick.`);
+  }
+  if (weather?.active) riskFactors.push("Weather is in play. Bad conditions usually cut passing efficiency and make kicks less reliable, which adds variance to any projection.");
+  if (winnerCode && finiteNumber(margin) <= 3) {
+    riskFactors.push(`The projected margin is only ${finiteNumber(margin)} point${finiteNumber(margin) === 1 ? "" : "s"}. One turnover, missed kick or special-teams score covers that.`);
+  }
+  if (!riskFactors.length) {
+    riskFactors.push(`The ${teamNickname(loserCode)} don’t hold a clear edge anywhere, so an upset most likely comes from winning the turnover battle.`);
+  }
 
   const confidencePercent = calculateHumanConfidence(prediction, winnerEdges, opponentEdges);
   const confidenceLabel = confidencePercent >= 72 ? "High" : confidencePercent >= 58 ? "Medium" : "Low";

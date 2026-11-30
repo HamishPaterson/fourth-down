@@ -8,12 +8,18 @@ import { PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
 import { buildLockManifest, persistLockManifest, recordLockExecution } from "./weeklyLockAudit.js";
 import { PRESERVED_LOCK_THROUGH, snapshotAuthority } from "./weeklyLockProvenance.js";
 
+export const AUTO_LOCK_LEAD_MS = 90 * 60 * 1000;
+
 export function createWeeklyMultiPreparationHandler(overrides = {}) {
   const getNow = overrides.getNow || (() => new Date());
   const createClient = overrides.createClient || createWeeklyMultiClient;
   const readOdds = overrides.readOdds || readPredictionOdds;
   const recordExecution = overrides.recordExecution || recordLockExecution;
   const requireApproval = overrides.requireApproval === true;
+  // Automatic locks wait until 90 minutes before the week's lock key (Thursday 00:00 UTC),
+  // i.e. 8:30am Thursday Brisbane: after the NFL's first practice report (~7am Brisbane)
+  // and the 7:15am refresh that follows it.
+  const waitForLockTime = overrides.waitForLockTime === true;
   // Market weights are refitted from graded results of earlier weeks unless a policy is given.
   const fixedPolicy = overrides.valuePolicy;
   const learnPolicy = overrides.learnPolicy ||
@@ -50,6 +56,10 @@ export function createWeeklyMultiPreparationHandler(overrides = {}) {
         return res.status(200).json({ status: "already locked", record: existing, operationId });
       }
       const dryRun = ["1", "true"].includes(String(req.query?.dryRun ?? req.body?.dryRun ?? "").toLowerCase());
+      if (waitForLockTime && now.getTime() < Date.parse(lockAt) - AUTO_LOCK_LEAD_MS) {
+        await recordExecution(client, { ...base, stage: "FINISHED", result: "OUTSIDE_LOCK_WINDOW" });
+        return res.status(200).json({ status: "not ready", reason: "BEFORE_LOCK_TIME", lockAt, operationId });
+      }
       if (lockAt <= PRESERVED_LOCK_THROUGH) {
         await recordExecution(client, { ...base, stage: "FINISHED", result: "HISTORICAL_LOCK_PROHIBITED" });
         return res.status(200).json({ status: "not ready", reason: "HISTORICAL_LOCK_PROHIBITED", operationId });

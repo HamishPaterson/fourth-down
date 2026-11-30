@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createWeeklyMultiPreparationHandler } from "./weeklyMultiPreparation.js";
+import { createWeeklyMultiPreparationHandler, AUTO_LOCK_LEAD_MS } from "./weeklyMultiPreparation.js";
 import { createWeeklyMultiLockHandler, createWeeklyMultiCurrentHandler, getLockCycle,
   isGeneratedLate, lockIsPastDeadline } from "./weeklyMulti.js";
-import { lockFixture, lockDatabase, lockResponse, FUTURE_LOCK } from "./weeklyLockTestHelpers.js";
+import { lockFixture, lockDatabase, lockResponse, FUTURE_LOCK, PREPARED_AT } from "./weeklyLockTestHelpers.js";
 import { buildLockManifest } from "./weeklyLockAudit.js";
 
 async function run({ fixture = lockFixture(), db = lockDatabase(fixture), prepare = false,
@@ -267,7 +267,7 @@ test("legacy timestamp interpretation and existing availability polls remain com
   assert.equal(getLockCycle(new Date(FUTURE_LOCK)).lockAt, Date.parse(FUTURE_LOCK));
   const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   assert.deepEqual(config.crons.filter((job) => job.path === "/api/weekly-multi/lock")
-    .map((job) => job.schedule), ["0 0 * * *", "0 1 * * *"]);
+    .map((job) => job.schedule), ["30 22 * * *", "30 23 * * *"]);
 });
 
 function atomicBatchFixture() {
@@ -397,4 +397,29 @@ test("the approval mode (prepare route) locks only the exact legs a person appro
   const locked = await attempt("POST", { approved: true, legs: [...legs].reverse() });
   assert.equal(locked.res.body.status, "locked");
   assert.equal(locked.db.tables.weekly_best_multis.length, 1);
+});
+
+// The same fixture as if the Thursday 7:15am Brisbane refresh (21:00 UTC) produced it.
+function thursdayMorningFixture(now) {
+  const shifted = JSON.parse(JSON.stringify(lockFixture()).replaceAll(PREPARED_AT, "2026-10-28T21:00:00.000Z"));
+  return { ...shifted, now };
+}
+
+test("automatic locking waits for 8:30am Thursday Brisbane, after the first practice report refresh", async () => {
+  const early = thursdayMorningFixture(new Date(Date.parse(FUTURE_LOCK) - AUTO_LOCK_LEAD_MS - 60000));
+  const before = await run({ fixture: early, waitForLockTime: true });
+  assert.equal(before.res.body.status, "not ready");
+  assert.equal(before.res.body.reason, "BEFORE_LOCK_TIME");
+  assert.equal(before.db.tables.weekly_best_multis.length, 0);
+  assert.equal(before.db.tables.weekly_multi_lock_executions.at(-1).result, "OUTSIDE_LOCK_WINDOW");
+
+  const onTimeFixture = thursdayMorningFixture(new Date(Date.parse(FUTURE_LOCK) - AUTO_LOCK_LEAD_MS));
+  assert.equal(onTimeFixture.now.toISOString(), "2026-10-28T22:30:00.000Z"); // 8:30am Thursday Brisbane
+  const onTime = await run({ fixture: onTimeFixture, waitForLockTime: true });
+  assert.equal(onTime.res.body.status, "locked", JSON.stringify(onTime.res.body.readiness?.blockingReasons || onTime.res.body.reason));
+  assert.equal(onTime.res.body.record.lock_at, FUTURE_LOCK);
+
+  // Without the wait (the earlier behaviour) the same early call would lock.
+  const unrestricted = await run({ fixture: early });
+  assert.equal(unrestricted.res.body.status, "locked");
 });

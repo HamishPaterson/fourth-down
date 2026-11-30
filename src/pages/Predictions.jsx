@@ -623,6 +623,7 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle }) {
           {tab === "bets" && bestBetsAvailable
             ? <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
             : <PickScorePanel prediction={prediction} />}
+          <TeamNewsNote prediction={prediction} />
           {canOpen && (
             <button type="button" className="pick-details-open" onClick={openMatchup}>
               Matchup <ChevronRight size={16} aria-hidden="true" />
@@ -976,6 +977,7 @@ export function PredictionCard({ prediction, onOpen, oddsEvent }) {
       ) : (
         <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
       )}
+      <TeamNewsNote prediction={prediction} />
       {typeof onOpen === "function" && prediction.game && (
         <button
           type="button"
@@ -1645,7 +1647,7 @@ export function WeeklyParlay({ parlay, week }) {
           fontSize: "9px",
         }}
       >
-        <span>Same-game and correlated legs may not be accepted by every sportsbook.</span>
+        <span>Legs are chosen with the team news available when the Multi locks; players ruled out after that aren't reflected. Same-game and correlated legs may not be accepted by every sportsbook.</span>
         {legs.length > 0 && !parlay.complete && (
           <strong style={{ color: "#ffd166" }}>{legs.length} of {WEEKLY_PARLAY_LEG_COUNT} selections available</strong>
         )}
@@ -2082,6 +2084,20 @@ function displayScore(value) {
 
 function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
+}
+
+// Disclaimer: predictions use the team news known when they were made. Injuries and
+// late outs reported after that (e.g. Friday's final designations) are not included.
+function TeamNewsNote({ prediction }) {
+  if (hasFinalResult(prediction)) return null;
+  const made = new Date(prediction.generatedAt);
+  const when = Number.isNaN(made.getTime()) ? null : formatKickoff(made);
+  return (
+    <p className="team-news-note">
+      {when ? `Based on team news up to ${when}. ` : "Based on the team news available when this prediction was made. "}
+      Players ruled out after that, including the NFL's Friday injury report, aren't reflected. Check the latest team news before betting.
+    </p>
+  );
 }
 
 function formatKickoff(value) {

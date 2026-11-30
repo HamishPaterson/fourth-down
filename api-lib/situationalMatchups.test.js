@@ -314,12 +314,13 @@ function displayFixture() {
   }
   return predict(input);
 }
-test("material Phase 2A cards use actual names and football language, not raw model diagnostics", () => {
+test("material Phase 2A edges use team names and real rates, not raw model diagnostics", () => {
   const result = displayFixture();
   const output = render(result);
-  assert.match(output, /THIRD-DOWN ADVANTAGE/);
-  assert.match(output, /RED-ZONE ADVANTAGE/);
-  assert.match(output, /Kansas City Chiefs.*Buffalo Bills/);
+  assert.match(output, /Third down: Chiefs edge/);
+  assert.match(output, /Red zone: Chiefs edge/);
+  assert.match(output, /Chiefs.*Bills/);
+  assert.match(output, /NFL avg/);
   assert.doesNotMatch(output, /the opponent|the opposing team|the offense|the defense|ablation|regression|coefficient|pre-simulation|logistic|NaN|Infinity/i);
   for (const signal of result.matchupIntelligence.situational.signals) {
     assert.equal(signal.advantagedTeam, "KC");
@@ -335,7 +336,7 @@ test("sub-0.05, low-confidence and wrong-direction effects remain diagnostic onl
   result.matchupIntelligence.signals = result.matchupIntelligence.signals.map((s) =>
     s.phase === "2A" ? explainSituationalSignal(s, .0499) : s);
   const output = render(result);
-  assert.doesNotMatch(output, /THIRD-DOWN ADVANTAGE|RED-ZONE ADVANTAGE/);
+  assert.doesNotMatch(output, /Third down: \w+ edge|Red zone: \w+ edge/);
   assert.ok(result.matchupIntelligence.signals.some((s) => s.phase === "2A" && s.modelMarginContribution === .0499));
 });
 test("a smaller situational reason never displaces stronger Phase 1 reasons", () => {
@@ -346,13 +347,14 @@ test("a smaller situational reason never displaces stronger Phase 1 reasons", ()
     s.advantagedTeam = "KC"; s.disadvantagedTeam = "BUF"; s.explanationSafe = true; s.modelMarginContribution = .5;
   }
   result.matchupIntelligence.signals = [...phase1, ...result.matchupIntelligence.situational.signals];
-  const lean = render(result).split("Why Fourth Down leans Kansas City Chiefs")[1];
-  assert.doesNotMatch(lean, /third down|red-zone/);
+  const titles = [...render(result).matchAll(/<strong>([^<]*) edge<\/strong>/g)].map((m) => m[1]);
+  assert.ok(titles.length >= 2);
+  for (const title of titles.slice(0, 2)) assert.doesNotMatch(title, /Third down|Red zone/);
 });
 test("missing Phase 2A data creates no empty situational cards", () => {
   const result = predict(fixture());
   result.matchupIntelligence.signals = result.matchupIntelligence.signals.filter((s) => s.phase !== "2A");
-  assert.doesNotMatch(render(result), /THIRD-DOWN ADVANTAGE|RED-ZONE ADVANTAGE/);
+  assert.doesNotMatch(render(result), /Third down: \w+ edge|Red zone: \w+ edge/);
 });
 
 test("situational availability flags suppress populated but ineligible records", () => {

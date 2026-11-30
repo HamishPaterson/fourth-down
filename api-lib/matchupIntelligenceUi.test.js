@@ -53,19 +53,38 @@ const explain = (signal) => {
   return render(input);
 };
 
-test("Matchup renders named supported signals, game style and a named lean without redesign", () => {
-  const input = supportedPrediction(), markup = render(input);
-  assert.match(markup, /KEY MATCHUP ADVANTAGES/);
-  assert.match(markup, /Buffalo Bills/);
-  assert.match(markup, /Kansas City Chiefs/);
-  assert.match(markup, /Game style/);
-  assert.match(markup, /expected to/);
-  assert.doesNotMatch(markup, /<table|EPA|hit\/sack|ablation|Removing only|metric-specific|pre-simulation|Coverage and model limits|baseline projection/);
-  assert.match(markup, /Why Fourth Down leans (Buffalo Bills|Kansas City Chiefs)/);
-  assert.doesNotMatch(markup, /leans (the home team|the away team)|the opponent|the opposing team|the offense|the defense|NaN|Infinity|undefined/i);
-  for (const signal of input.matchupIntelligence.signals.filter((s) => s.explanationSafe)) {
-    assert.ok(signal.explanation);
-  }
+test("Matchup renders a stats breakdown: both offences, the real numbers, edges and a bottom line", () => {
+  const input = supportedPrediction(), before = structuredClone(input), markup = render(input);
+  assert.deepEqual(input, before);
+  assert.match(markup, /MATCHUP BREAKDOWN/);
+  assert.match(markup, /When the Bills have the ball/);
+  assert.match(markup, /When the Chiefs have the ball/);
+  assert.match(markup, /<table/);
+  assert.match(markup, /EPA per dropback/);
+  assert.match(markup, /\d+\.\d%/);
+  assert.match(markup, /Expected game script/);
+  assert.match(markup, /Bottom line/);
+  assert.match(markup, /Fourth Down has the (Bills|Chiefs) winning \d+–\d+/);
+  assert.doesNotMatch(markup, /NaN|Infinity|undefined|ablation|Removing only|metric-specific|pre-simulation|the opponent|the opposing team/i);
+});
+
+test("Matchup breakdown names players to watch when real player metrics are loaded", async () => {
+  const input = supportedPrediction(7, "SEA", "DEN");
+  const playerMetrics = playerMetricsResponse(players, { season: 2026, week: 12, away: "SEA", home: "DEN" });
+  const markup = renderToStaticMarkup(createElement(Panel, { prediction: input, playerMetrics, personnelViews: null }));
+  assert.match(markup, /Players to watch/);
+  assert.match(markup, /Jaxon Smith-Njigba/);
+  assert.match(markup, /yards a game/);
+  assert.doesNotMatch(markup, /matchup-breakdown-player-matchup/);
+  const { buildDefenceRanks } = await import("./defenceRanks.js");
+  const defenceRanks = { available: true, teams: buildDefenceRanks(dataset.metricsByWeek[12], ["SEA", "DEN"]) };
+  const withRanks = renderToStaticMarkup(createElement(Panel, { prediction: input, playerMetrics, defenceRanks }));
+  assert.match(withRanks, /class="matchup-breakdown-player-matchup"/);
+  assert.match(withRanks, /pass defence (ranks|ranked|sits)/);
+  assert.doesNotMatch(render(input), /Players to watch/);
+  // Older snapshots without roster-matched identities are not used.
+  const older = playerMetricsResponse(players, { season: 2026, week: 7, away: "SEA", home: "DEN" });
+  assert.doesNotMatch(renderToStaticMarkup(createElement(Panel, { prediction: input, playerMetrics: older })), /Players to watch/);
 });
 
 test("context-only weeks omit unsupported matchup explanations", () => {
@@ -78,91 +97,54 @@ test("old saved predictions are not retrofitted with fresh matchup explanations"
   assert.equal(render({ away: { code: "BUF" }, home: { code: "KC" }, winner: "KC" }), "");
 });
 
-test("missing historical mix does not invent game style or percentages", () => {
+test("missing historical mix does not invent a game script", () => {
   const markup = render(prediction(2));
-  assert.doesNotMatch(markup, /Game style|%|possessions/);
+  assert.doesNotMatch(markup, /Expected game script|drives/);
 });
 
-test("explanation-unsafe factors are never presented as an advantage", () => {
+test("explanation-unsafe factors are never presented as an edge", () => {
   const input = supportedPrediction();
   input.matchupIntelligence.signals = input.matchupIntelligence.signals.map((signal) => ({
     ...signal, explanationSafe: false, explanation: "UNSUPPORTED ADVANTAGE MUST NOT APPEAR",
   }));
   const markup = render(input);
   assert.doesNotMatch(markup, /UNSUPPORTED ADVANTAGE MUST NOT APPEAR/);
-  assert.match(markup, /has a standout matchup advantage/);
-  assert.match(markup, /broader team projection rather than one dominant matchup advantage/);
+  assert.doesNotMatch(markup, / edge<\/strong>/);
+  assert.match(markup, /Neither side has a clear statistical edge/);
+  assert.match(markup, /mostly from overall team strength/);
 });
 
-test("display threshold hides sub-0.05 effects without mutating model output or lean reasons", () => {
+test("display threshold hides sub-0.05 effects without mutating model output", () => {
   const input = supportedPrediction();
   input.winner = "KC";
-  const template = input.matchupIntelligence.signals.find((s) => s.explanationSafe);
+  const template = input.matchupIntelligence.signals.find((s) => s.explanationSafe && s.phase !== "2A");
   input.matchupIntelligence.signals = [
     { ...template, layer: "passMatchup", category: "Immaterial passing", modelMarginContribution: .0499,
-      advantagedTeam: "KC", explanationSafe: true,
-      explanation: "Kansas City Chiefs passing against Buffalo Bills remains in diagnostics only." },
+      advantagedTeam: "KC", disadvantagedTeam: "BUF", explanationSafe: true },
     { ...template, layer: "rushMatchup", category: "Rushing", modelMarginContribution: .05,
-      advantagedTeam: "KC", explanationSafe: true,
-      explanation: "Kansas City Chiefs rushing against Buffalo Bills reaches the display threshold." },
+      advantagedTeam: "KC", disadvantagedTeam: "BUF", explanationSafe: true },
     { ...template, layer: "explosiveMatchup", category: "Explosive plays", modelMarginContribution: -.09,
-      advantagedTeam: "BUF", disadvantagedTeam: "KC", explanationSafe: true,
-      explanation: "Buffalo Bills explosive plays against Kansas City Chiefs exceed the display threshold." },
+      advantagedTeam: "BUF", disadvantagedTeam: "KC", explanationSafe: true },
   ];
   const before = structuredClone(input);
   const markup = render(input);
   assert.deepEqual(input, before);
-  assert.equal(input.matchupIntelligence.signals[0].modelMarginContribution, .0499);
-  assert.doesNotMatch(markup, /Immaterial passing|diagnostics only/);
-  assert.match(markup, /Running game - Kansas City Chiefs/);
-  assert.match(markup, /Explosive plays - Buffalo Bills/);
-  assert.doesNotMatch(markup, /Passing game/);
-  assert.match(markup, /Why Fourth Down leans Kansas City Chiefs/);
-  const lean = markup.split("Why Fourth Down leans Kansas City Chiefs")[1];
-  assert.match(lean, /ground|run|rushing/);
-  assert.doesNotMatch(lean, /passing|big plays|chunk yardage/);
-  assert.doesNotMatch(markup, /the opponent|the opposing team|the offense|the defense/i);
+  assert.doesNotMatch(markup, /Passing game: \w+ edge/);
+  assert.match(markup, /Running game: Chiefs edge/);
+  assert.match(markup, /Big plays: Bills edge/);
+  assert.ok(markup.indexOf("Big plays: Bills edge") < markup.indexOf("Running game: Chiefs edge"), "larger edge listed first");
 });
 
-test("Seattle-Denver uses football language without altering predictions or diagnostics", () => {
+test("Seattle-Denver shows the pressure matchup and only safe situational edges", () => {
   const input = supportedPrediction(7, "SEA", "DEN"), before = structuredClone(input);
   const markup = render(input);
   assert.deepEqual(input, before);
-  assert.match(markup, /Seattle Seahawks/);
-  assert.match(markup, /Denver Broncos/);
-  assert.match(markup, /pass protection|pressure/);
+  assert.match(markup, /Seahawks/);
+  assert.match(markup, /Broncos/);
+  assert.match(markup, /Pressure \(sacks \+ hits\)/);
   const thirdDown = input.matchupIntelligence.signals.find((signal) => signal.layer === "thirdDownMatchup");
   assert.equal(thirdDown.explanationSafe, false);
-  assert.doesNotMatch(markup, /THIRD-DOWN ADVANTAGE/);
-  assert.match(markup, /RED-ZONE ADVANTAGE/);
-  assert.doesNotMatch(markup, /EPA|proxy|ablation|layer|metric-specific|%|\d+\.\d+|the opponent|the opposing team|the opposing defense|the offense|the defense|the quarterback|blitz|play-action|screen|route-depth|special-teams/i);
-  assert.ok(input.matchupIntelligence.signals.some((signal) => signal.explanation?.includes("Removing only")));
-});
-
-test("raw and adjusted football descriptions respect the exact contributing metric", () => {
-  const signal = structuredClone(supportedPrediction().matchupIntelligence.signals.find((s) => s.layer === "rushMatchup"));
-  signal.advantagedTeam = signal.homeTeam;
-  signal.disadvantagedTeam = signal.awayTeam;
-  const own = signal.matchups.home, other = signal.matchups.away;
-  own.offensiveMetric.value = .2; other.offensiveMetric.value = .1;
-  own.defensiveMetric.value = .1; other.defensiveMetric.value = -.1;
-  own.opponentAdjustedMetric = { value: .3, unit: "EPA/play" };
-  signal.metricAdjustmentHomePoints = .01;
-  assert.match(explain(signal), /favourable path to sustain drives on the ground.*hold up after accounting/);
-  own.defensiveMetric.value = -.2;
-  assert.match(explain(signal), /but Buffalo Bills have done more to contain the run/);
-  own.opponentAdjustedMetric.value = .1;
-  signal.metricAdjustmentHomePoints = -.01;
-  assert.match(explain(signal), /soften after accounting/);
-  own.opponentAdjustedMetric = null;
-  assert.doesNotMatch(explain(signal), /accounting/);
-});
-
-test("Matchup scoring breakdown is removed while scoring calculations remain in predictions", () => {
-  const source = readFileSync(new URL("../src/components/MatchupPrediction.jsx", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /Passing TDs|Rushing TDs|Defensive TDs \(Pick 6\)|Field goals|Extra points|2-pt conversions/);
-  const value = prediction();
-  assert.ok(Number.isFinite(value.home.passingTD));
-  assert.ok(Number.isFinite(value.away.rushingTD));
-  assert.ok(Number.isFinite(value.home.score));
+  assert.doesNotMatch(markup, /Third down: \w+ edge/);
+  assert.match(markup, /Red zone: \w+ edge/);
+  assert.doesNotMatch(markup, /ablation|metric-specific|NaN|undefined|the opponent|the opposing team/i);
 });

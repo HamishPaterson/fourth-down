@@ -3,13 +3,15 @@ name: Weekly update
 # Brisbane time (UTC+10, no daylight saving):
 #   Tuesday 5:30 pm   new week's data, odds and predictions
 #   Tuesday 9:30 pm   second attempt if NFLverse or ESPN was not ready
-#   Wednesday 8:00 am refreshed odds, injuries and depth charts before approval
-# The Weekly Multi is never locked here; locking needs approval of the exact legs.
+#   Wednesday 8:00 am refreshed odds, injuries and depth charts
+#   Thursday 7:15 am  refresh after the NFL's first practice report (Wednesday US afternoon)
+# The Weekly Multi is never locked here; the lock crons lock it at Thursday 8:30 am (9:30 retry).
 on:
   schedule:
     - cron: "30 7 * * 2"
     - cron: "30 11 * * 2"
     - cron: "0 22 * * 2"
+    - cron: "15 21 * * 3"
   workflow_dispatch:
     inputs:
       publish:

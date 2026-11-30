@@ -40,11 +40,11 @@
     },
     {
       "path": "/api/weekly-multi/lock",
-      "schedule": "0 0 * * *"
+      "schedule": "30 22 * * *"
     },
     {
       "path": "/api/weekly-multi/lock",
-      "schedule": "0 1 * * *"
+      "schedule": "30 23 * * *"
     },
     {
       "path": "/api/weekly-multi/prepare",
