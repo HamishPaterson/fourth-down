@@ -4,7 +4,7 @@ import { readPredictionOdds } from "./serverPredictions.js";
 import { evaluateWeeklyMultiReadiness, savedPredictionRows, validLockPlan } from "./weeklyMultiReadiness.js";
 import { MULTI_VALUE_POLICY } from "./weeklyMultiValuePolicy.js";
 import { gradedObservations, learnValuePolicy, loadGradedRows } from "./marketWeightLearning.js";
-import { PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
+import { MULTI_PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
 import { buildLockManifest, persistLockManifest, recordLockExecution } from "./weeklyLockAudit.js";
 import { PRESERVED_LOCK_THROUGH, snapshotAuthority } from "./weeklyLockProvenance.js";
 
@@ -24,7 +24,7 @@ export function createWeeklyMultiPreparationHandler(overrides = {}) {
   const fixedPolicy = overrides.valuePolicy;
   const learnPolicy = overrides.learnPolicy ||
     (async (client, season, week) => learnValuePolicy(gradedObservations(await loadGradedRows(client, season), week)));
-  const holdPlayerProps = overrides.holdPlayerProps ?? PLAYER_PROPS_HELD;
+  const holdPlayerProps = overrides.holdPlayerProps ?? MULTI_PLAYER_PROPS_HELD;
   const persistManifest = overrides.persistManifest || persistLockManifest;
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -86,7 +86,8 @@ export function createWeeklyMultiPreparationHandler(overrides = {}) {
       }));
       const valuePolicy = fixedPolicy !== undefined ? fixedPolicy
         : plan ? await learnPolicy(client, plan.season, plan.week) : MULTI_VALUE_POLICY;
-      const readiness = evaluateWeeklyMultiReadiness({ plan, predictions, odds, now, holdPlayerProps, valuePolicy });
+      const readiness = evaluateWeeklyMultiReadiness({ plan, predictions, odds, now, holdPlayerProps,
+        modelledPropsOnly: overrides.modelledPropsOnly ?? true, valuePolicy });
       const ready = readiness.canSatisfyLegCount;
       const readinessResult = !ready && readiness.eligiblePredictionCount === readiness.expectedGameCount &&
         readiness.eligibleBestBetCount === 0 ? "NO_ELIGIBLE_CANDIDATES" : "READINESS_FAILED";

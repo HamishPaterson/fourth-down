@@ -5,10 +5,10 @@ import { validateOddsEvents, QUOTE_VALIDATION_VERSION } from "./quoteValidation.
 import { canonicalTeam, classifyPlayerAvailability, availableForPlayerBet } from "../../api-lib/personnelView.js";
 import { PLAYER_REJECTION_CODES, playerReasonMessage, primaryPlayerReason } from "./playerBetDiagnostics.js";
 export const BEST_BETS_CANDIDATE_VERSION = 5;
-const MIN_GAME_EDGE = 0.045;
-const MIN_GAME_EV = 0.03;
-const MIN_PROP_EDGE = 0.045;
-const MIN_PROP_EV = 0.03;
+export const MIN_GAME_EDGE = 0.045;
+export const MIN_GAME_EV = 0.03;
+export const MIN_PROP_EDGE = 0.045;
+export const MIN_PROP_EV = 0.03;
 
 export function isQualifiedBestBet(bet) {
   return Number.isFinite(bet?.modelProbability) && bet.modelProbability >= 0 && bet.modelProbability <= 1 &&
@@ -17,7 +17,9 @@ export function isQualifiedBestBet(bet) {
     bet.expectedValue >= (bet.category === "Game" ? MIN_GAME_EV : MIN_PROP_EV);
 }
 
-export function buildBestBets({ game, prediction, playerProjections, personnelViews, oddsEvent, dataQuality, teamMetrics, asOf, quoteAsOf = new Date(), audit = false, holdPlayerProps = false }) {
+// propModel (api-lib/propUsageModel.js, server only) prices player props. Without it, props are
+// priced by the older projection method, which is only used while props are held.
+export function buildBestBets({ game, prediction, playerProjections, personnelViews, oddsEvent, dataQuality, teamMetrics, asOf, quoteAsOf = new Date(), audit = false, holdPlayerProps = false, propModel = null }) {
   const validation = validateOddsEvents(oddsEvent ? [oddsEvent] : [], { now: new Date(quoteAsOf) });
   const markets = flattenMarkets(validation.events[0]);
   const personnelReady = dataQuality?.personnel !== false ||
@@ -30,7 +32,7 @@ export function buildBestBets({ game, prediction, playerProjections, personnelVi
   };
   const gameBets = buildGameBets(game, prediction, markets, dataQuality);
   const consensusPlayerMarkets = selectConsensusPlayerMarkets(markets);
-  const playerBets = buildPlayerBets(playerProjections, consensusPlayerMarkets, personnelViews, game);
+  const playerBets = buildPlayerBets(playerProjections, consensusPlayerMarkets, personnelViews, game, propModel);
   const rejectedPrices = validation.quarantined.filter((row) => row.market?.startsWith("player_"))
     .map((row) => {
       const supplied = row.price !== null && row.price !== undefined && row.price !== "";
@@ -553,7 +555,7 @@ function isFullPlayerName(value) {
   return tokens[0].replace(/[^A-Za-z]/g, "").length > 1;
 }
 
-function buildPlayerBets(playerProjections, markets, personnelViews, game) {
+function buildPlayerBets(playerProjections, markets, personnelViews, game, propModel = null) {
   const result = [];
   const rejections = [];
   const diagnostics = [];
@@ -652,12 +654,27 @@ function buildPlayerBets(playerProjections, markets, personnelViews, game) {
     }
     assessed += 1;
     const [field, deviation, marketLabel, unitLabel] = config;
-    const projection = findMetric(player, field);
-    if (!Number.isFinite(projection)) { rejection(["missing_projection"]); continue; }
+    let projection = findMetric(player, field);
     let modelProbability;
     let selection;
     let line = market.point;
-    if (market.marketKey === "player_anytime_td") {
+    let propModelView = null;
+    if (propModel) {
+      // The usage model prices only the markets it was tested on; everything else is skipped.
+      const playerTeamCode = canonicalTeam(player.team);
+      const opponent = canonicalTeam(normalizeTeam(game?.away)) === playerTeamCode ? game?.home : game?.away;
+      propModelView = propModel.probability({ playerId: personnel.canonicalId || player.personnelId || player.playerId,
+        week: Number(game?.week), opponent: canonicalTeam(normalizeTeam(opponent)), marketKey: market.marketKey, line: market.point });
+      if (!propModelView) { rejection([propModel.markets?.includes?.(market.marketKey) === false ? "unsupported_market" : "missing_projection"]); continue; }
+      projection = propModelView.mean;
+    }
+    if (!Number.isFinite(projection)) { rejection(["missing_projection"]); continue; }
+    if (propModelView) {
+      const over = normaliseSide(market.name) !== "under";
+      if (!Number.isFinite(line)) continue;
+      modelProbability = over ? propModelView.probabilityOver : 1 - propModelView.probabilityOver;
+      selection = `${displayName} ${over ? "Over" : "Under"} ${line} ${unitLabel}`;
+    } else if (market.marketKey === "player_anytime_td") {
       modelProbability = clamp(projection, 0.02, 0.95);
       selection = `${displayName} anytime TD`;
       line = null;
@@ -698,7 +715,8 @@ function buildPlayerBets(playerProjections, markets, personnelViews, game) {
           : bet.edge < MIN_PROP_EDGE ? "edge_below_threshold"
             : bet.expectedValue < MIN_PROP_EV ? "ev_below_threshold" : null;
       diagnostic(reason);
-      result.push({ ...bet, playerId: player.playerId, personnelId: personnel.canonicalId, playerTeam: player.team });
+      result.push({ ...bet, playerId: player.playerId, personnelId: personnel.canonicalId, playerTeam: player.team,
+        ...(propModelView ? { propModel: propModelView.version, propModelGames: propModelView.games } : {}) });
     }
   }
 

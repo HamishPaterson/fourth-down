@@ -296,13 +296,11 @@ function allocateReceivers({ receivingPlayers, passAttempts, passingYards, passi
     return { player, targetShare, targets, receptions: targets * catchRate, yards: targets * yardsPerTarget };
   });
   const rawTotal = rawYards.reduce((sum, row) => sum + row.yards, 0) || 1;
-  const redZoneWeights = receivingPlayers.map((player, index) => {
-    const rz = number(player?.receiving?.redZoneTargetShare);
-    const ez = number(player?.receiving?.endZoneTargetShare);
-    return Math.max(0.01, (rz * 0.65 + ez * 0.35 + weightedShares[index] * 0.25) *
-      clamp(number(player.opportunityFactor, 1), 0, 1));
-  });
-  const tdWeightTotal = redZoneWeights.reduce((sum, value) => sum + value, 0) || 1;
+  // Each player's historical share of the team's receiving TD opportunity (the three
+  // weights sum to 1.25 across a full team). Absent players' share stays unallocated.
+  const tdShares = allocateLimitedShares(receivingPlayers.map((player, index) => Math.max(0.005,
+    (number(player?.receiving?.redZoneTargetShare) * 0.65 + number(player?.receiving?.endZoneTargetShare) * 0.35 +
+      weightedShares[index] * 0.25) / 1.25)), 0.6);
 
   return rawYards.map((row, index) => ({
     playerId: row.player.playerId,
@@ -312,7 +310,7 @@ function allocateReceivers({ receivingPlayers, passAttempts, passingYards, passi
     targets: round1(row.targets),
     receptions: round1(row.receptions),
     receivingYards: round1(row.yards * (passingYards * allocatedShare / rawTotal)),
-    receivingTouchdowns: round3(passingTouchdowns * redZoneWeights[index] / tdWeightTotal),
+    receivingTouchdowns: round3(passingTouchdowns * tdShares[index] * clamp(number(row.player.opportunityFactor, 1), 0, 1)),
     opportunities: round1(row.targets),
   }));
 }
@@ -330,15 +328,11 @@ function allocateRushers({ rushingPlayers, rushAttempts, rushingTouchdowns, tota
   const allocatedShares = allocateLimitedShares(shares, 0.8);
   const opponentRushAllowed = getOpponentMetric(teamMetrics, opponentCode, "rushingEpaAllowedPerPlay", 0);
   const matchupMultiplier = clamp(1 + opponentRushAllowed * 0.18, 0.83, 1.2);
-  const goalLineWeights = rushingPlayers.map((player, index) =>
-    Math.max(
-      0.01,
-      number(player?.rushing?.goalLineCarryShare) * 0.65 +
-      number(player?.rushing?.redZoneCarryShare) * 0.25 +
-      shares[index] * 0.1
-    ) * clamp(number(player.opportunityFactor, 1), 0, 1)
-  );
-  const tdWeightTotal = goalLineWeights.reduce((sum, value) => sum + value, 0) || 1;
+  // Historical share of the team's rushing TD opportunity (weights sum to 1 across a full
+  // team). Absent players' share stays unallocated rather than inflating whoever remains.
+  const tdShares = allocateLimitedShares(rushingPlayers.map((player, index) => Math.max(0.005,
+    number(player?.rushing?.goalLineCarryShare) * 0.65 + number(player?.rushing?.redZoneCarryShare) * 0.25 +
+      shares[index] * 0.1)), 0.8);
 
   return rushingPlayers.map((player, index) => {
     const share = allocatedShares[index] * clamp(number(player.opportunityFactor, 1), 0, 1);
@@ -351,7 +345,7 @@ function allocateRushers({ rushingPlayers, rushAttempts, rushingTouchdowns, tota
       position: player.position,
       rushingAttempts: round1(attempts),
       rushingYards: round1(attempts * ypc * matchupMultiplier),
-      rushingTouchdowns: round3(rushingTouchdowns * goalLineWeights[index] / tdWeightTotal),
+      rushingTouchdowns: round3(rushingTouchdowns * tdShares[index] * clamp(number(player.opportunityFactor, 1), 0, 1)),
       opportunities: round1(attempts),
     };
   });

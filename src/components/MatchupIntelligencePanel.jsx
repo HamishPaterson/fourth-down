@@ -1,5 +1,6 @@
 import { teamNickname } from "../services/teamAccent.js";
 import { buildMatchupPlayerNotes } from "../services/matchupPlayerNotes.js";
+import { recordText, winningTeamLine, winningTeamSummary } from "../services/winningTeamNotes.js";
 
 // A stats-page breakdown of the matchup: each offence against the defence it faces,
 // the edges that actually move Fourth Down's projection (with the numbers behind them),
@@ -113,6 +114,30 @@ function gameScript(prediction) {
   }).filter(Boolean);
 }
 
+function AgainstWinningTeams({ splits, away, home }) {
+  const teams = [away, home].map((code) => ({ code, split: splits?.teams?.[code] }))
+    .filter((team) => team.split?.gamesPlayed > 0);
+  if (!teams.length) return null;
+  const summary = winningTeamSummary(splits.teams[away], splits.teams[home], { away: nick(away), home: nick(home) });
+  return <>
+    <h4>Against winning teams</h4>
+    <div className="matchup-breakdown-winning">
+      {teams.map(({ code, split }) => (
+        <div key={code}>
+          <strong>{nick(code)}</strong>
+          <span className="matchup-breakdown-winning-record">{recordText(split.vsWinning)} <small>vs .500+</small></span>
+          <p>{winningTeamLine(split, nick(code))}</p>
+        </div>
+      ))}
+    </div>
+    {summary && <p>{summary}</p>}
+    <p className="matchup-breakdown-key">
+      A .500 or better team has won at least half its games so far this season (ties count as half). Records cover
+      regular-season games before this week. This is shown for context and isn't part of Fourth Down's prediction.
+    </p>
+  </>;
+}
+
 function PlayersToWatch({ teams }) {
   return <>
     <h4>Players to watch</h4>
@@ -147,7 +172,7 @@ function PlayersToWatch({ teams }) {
   </>;
 }
 
-export default function MatchupIntelligencePanel({ prediction, playerMetrics = null, personnelViews = null, defenceRanks = null }) {
+export default function MatchupIntelligencePanel({ prediction, playerMetrics = null, personnelViews = null, defenceRanks = null, winningSplits = null }) {
   const intelligence = prediction?.matchupIntelligence;
   if (!intelligence?.available) return null;
   const away = prediction.away.code, home = prediction.home.code;
@@ -195,6 +220,8 @@ export default function MatchupIntelligencePanel({ prediction, playerMetrics = n
       ) : (
         <p>Neither side has a clear statistical edge in these head-to-head numbers, so the projection rests on overall team strength.</p>
       )}
+
+      <AgainstWinningTeams splits={winningSplits} away={away} home={home} />
 
       {playerTeams && <PlayersToWatch teams={playerTeams} />}
 

@@ -177,12 +177,21 @@ const nyjPersonnel = rows.find((row) => row.awayCode === "MIA").personnelViews.h
 nyjPersonnel.find((player) => player.canonicalId === "00-0039794").name = "Braelon Allen";
 nyjPersonnel.find((player) => player.canonicalId === "00-0038120").name = "Breece Hall";
 const odds = JSON.parse(readFileSync(new URL("./fixtures/week7-rendered-quotes.json", import.meta.url)));
+// Props are priced only by the usage model; this stand-in prices two fixture props so the
+// display rules can be checked without depending on real game logs.
+const STUB_CHANCES = { "00-0040784:player_rush_reception_yds": .2253, "00-0039361:player_receptions": .3,
+  "00-0039361:player_rush_yds": .22 };
+const stubPropModel = { markets: ["player_receptions", "player_reception_yds", "player_rush_attempts", "player_rush_yds",
+  "player_pass_yds", "player_rush_reception_yds"], probability: ({ playerId, marketKey }) => {
+  const over = STUB_CHANCES[`${playerId}:${marketKey}`];
+  return over === undefined ? null : { probabilityOver: over, mean: 50, games: 10, version: "stub" };
+} };
 function displayed(awayCode, quotes = odds, activePlayers = []) {
   const saved = structuredClone(rows.find((row) => row.awayCode === awayCode));
   for (const side of ["away", "home"]) for (const player of saved.personnelViews[side].players) {
     if (activePlayers.includes(player.canonicalId)) player.status = "Active";
   }
-  const assessment = refreshSavedBestBets(saved, quotes, NOW, { displayOnly: true, holdPlayerProps: false });
+  const assessment = refreshSavedBestBets(saved, quotes, NOW, { displayOnly: true, holdPlayerProps: false, propModel: stubPropModel });
   return ui.enrichSavedPredictionWithCurrentMarket(assessment, { away: saved.awayCode, home: saved.homeCode }, quotes.events, NOW);
 }
 test("I/J/K: existing positive-edge props can win Most Likely/Best Value while stale totals stay quarantined", () => {
@@ -200,6 +209,7 @@ test("I/J/K: existing positive-edge props can win Most Likely/Best Value while s
       awayCode: row.awayCode, homeCode: row.homeCode, kickoff: row.kickoff }));
     assert.match(markup, /Model pick/);
     assert.match(markup, /Under/);
+    assert.match(markup, /New player-prop model, used from Week 13. Unproven/);
   }
 });
 test("L: stale player-prop markets cannot suppress independently fresh core bets", () => {

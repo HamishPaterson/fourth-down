@@ -1,0 +1,144 @@
+{
+ "data": [
+  {
+   "eventID": "CSgAMAmkmcdhFTLCtqZT",
+   "leagueID": "NFL",
+   "teams": {
+    "away": {
+     "teamID": "LAS_VEGAS_RAIDERS_NFL",
+     "names": {
+      "long": "Las Vegas Raiders",
+      "medium": "Raiders",
+      "short": "LV",
+      "location": "Las Vegas"
+     }
+    },
+    "home": {
+     "teamID": "CLEVELAND_BROWNS_NFL",
+     "names": {
+      "long": "Cleveland Browns",
+      "medium": "Browns",
+      "short": "CLE",
+      "location": "Cleveland"
+     }
+    }
+   },
+   "status": {
+    "started": false,
+    "ended": false,
+    "cancelled": false,
+    "startsAt": "2026-11-30T01:20:00.000Z"
+   },
+   "players": {
+    "ASHTON_JEANTY_1_NFL": {
+     "playerID": "ASHTON_JEANTY_1_NFL",
+     "name": "Ashton Jeanty",
+     "teamID": "LAS_VEGAS_RAIDERS_NFL"
+    },
+    "BROCK_BOWERS_1_NFL": {
+     "playerID": "BROCK_BOWERS_1_NFL",
+     "name": "Brock Bowers",
+     "teamID": "LAS_VEGAS_RAIDERS_NFL"
+    },
+    "DESHAUN_WATSON_1_NFL": {
+     "playerID": "DESHAUN_WATSON_1_NFL",
+     "name": "Deshaun Watson",
+     "teamID": "CLEVELAND_BROWNS_NFL"
+    }
+   },
+   "odds": {
+    "touchdowns-ASHTON_JEANTY_1_NFL-game-yn-yes": {
+     "oddID": "touchdowns-ASHTON_JEANTY_1_NFL-game-yn-yes",
+     "playerID": "ASHTON_JEANTY_1_NFL",
+     "statID": "touchdowns",
+     "periodID": "game",
+     "betTypeID": "yn",
+     "sideID": "yes",
+     "started": false,
+     "ended": false,
+     "cancelled": false,
+     "fairOdds": "+265",
+     "bookOdds": "+221",
+     "byBookmaker": {
+      "fanduel": {
+       "odds": "+290",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:40:04.453Z"
+      },
+      "caesars": {
+       "odds": "+220",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:39:16.000Z"
+      },
+      "betmgm": {
+       "odds": "+200",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:40:02.855Z"
+      }
+     }
+    },
+    "touchdowns-BROCK_BOWERS_1_NFL-game-yn-yes": {
+     "oddID": "touchdowns-BROCK_BOWERS_1_NFL-game-yn-yes",
+     "playerID": "BROCK_BOWERS_1_NFL",
+     "statID": "touchdowns",
+     "periodID": "game",
+     "betTypeID": "yn",
+     "sideID": "yes",
+     "started": false,
+     "ended": false,
+     "cancelled": false,
+     "fairOdds": "+298",
+     "bookOdds": "+279",
+     "byBookmaker": {
+      "fanduel": {
+       "odds": "+300",
+       "available": false,
+       "lastUpdatedAt": "2026-11-29T15:47:00.000Z"
+      },
+      "caesars": {
+       "odds": "+275",
+       "available": false,
+       "lastUpdatedAt": "2026-11-29T15:53:10.000Z"
+      },
+      "betmgm": {
+       "odds": "+230",
+       "available": false,
+       "lastUpdatedAt": "2026-11-29T16:01:47.000Z"
+      }
+     }
+    },
+    "touchdowns-DESHAUN_WATSON_1_NFL-game-yn-yes": {
+     "oddID": "touchdowns-DESHAUN_WATSON_1_NFL-game-yn-yes",
+     "playerID": "DESHAUN_WATSON_1_NFL",
+     "statID": "touchdowns",
+     "periodID": "game",
+     "betTypeID": "yn",
+     "sideID": "yes",
+     "started": false,
+     "ended": false,
+     "cancelled": false,
+     "fairOdds": "+390",
+     "bookOdds": "+375",
+     "byBookmaker": {
+      "fanduel": {
+       "odds": "+370",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:40:04.453Z"
+      },
+      "caesars": {
+       "odds": "+390",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:39:16.000Z"
+      },
+      "betmgm": {
+       "odds": "+400",
+       "available": true,
+       "lastUpdatedAt": "2026-11-30T01:40:02.855Z"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "nextCursor": null
+}

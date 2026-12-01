@@ -7,6 +7,7 @@ import {
   refreshPredictionLedger,
 } from "../services/predictionLedger.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
+import BettingRecord from "../components/BettingRecord.jsx";
 import { PickRow, groupByDay } from "./Predictions.jsx";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 
@@ -176,6 +177,8 @@ export default function Results() {
           detail={`Weeks 2+ · ${marketScoring.totalGraded} market-total games`}
         />
       </div>
+
+      <BettingRecord week={week} />
 
       {week === "all" && weeklyBreakdown.length > 0 && (
         <div className="card results-weekly-breakdown">

@@ -325,6 +325,11 @@ export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now =
         reject(snapshot, bet, ["PLAYER_PROPS_HELD"]);
         continue;
       }
+      if (context.modelledPropsOnly && isPlayerLeg(bet) && !bet.propModel) {
+        reasonCounts.invalidCandidates += 1;
+        reject(snapshot, bet, ["PLAYER_PROP_NOT_MODELLED"]);
+        continue;
+      }
       if (context.requireSnapshotEvidence && isPlayerLeg(bet) &&
           (!Number.isFinite(bet.roleConfidence) || bet.roleConfidence < .55 || bet.roleConfidence > 1)) {
         reasonCounts.personnelExcluded += 1;
@@ -601,7 +606,7 @@ function marketLabelMatches(key, label) {
   return canonicalMarketKey(key) === canonicalMarketKey(label);
 }
 
-function canonicalMarketKey(value) {
+export function canonicalMarketKey(value) {
   const text = normalizeText(value);
   const groups = {
     moneyline: ["moneyline", "h2h"],

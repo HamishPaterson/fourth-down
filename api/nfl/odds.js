@@ -79,6 +79,13 @@ const inFlightRequests = new Map();
 let rateLimitedUntil = 0;
 
 import { withApprovedUser } from "../../api-lib/authorization.js";
+import {
+  SGO_MIN_REFRESH_GAP_MS, SGO_PROVIDER, SGO_TD_MARKET, attachSgoRowsToEvents,
+  fetchSgoAnytimeTdRows, sgoTdApiKey, sgoTdEnabled,
+} from "../../api-lib/sportsGameOddsTd.js";
+import {
+  captureClosingPrices, oddsHistoryEnabled, readGameHistory, recordPriceHistory, summariseEvents,
+} from "../../api-lib/oddsHistory.js";
 
 export default withApprovedUser(handler);
 export function handler(req, res) {
@@ -94,6 +101,8 @@ export async function handleOddsRequest(req, res, deps = {}) {
 
   const params = new URL(req.url || "/", "http://localhost").searchParams;
 
+  if (params.has("captureClosing")) return handleClosingCapture(req, res, deps);
+  if (params.has("priceHistory")) return handlePriceHistory(res, params, deps);
   if (params.has("refreshMarket")) {
     return handleMarketRefresh(req, res, params.get("refreshMarket"), {
       ...deps, resumeOffset: params.has("resumeOffset") ? Number(params.get("resumeOffset")) : null,
@@ -291,6 +300,7 @@ async function handleMarketRefresh(req, res, market, deps) {
   if (!isAuthorizedCron(req.headers?.authorization, secret)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
+  if (market === SGO_TD_MARKET) return handleSgoTdRefresh(res, deps);
   if (!CORE_MARKETS.includes(market) && !PLAYER_MARKETS.includes(market)) {
     return res.status(400).json({
       error: `Unsupported market. Use one of: ${[...CORE_MARKETS, ...PLAYER_MARKETS].join(", ")}`,
@@ -317,6 +327,117 @@ async function handleMarketRefresh(req, res, market, deps) {
   } catch (error) {
     console.error(`Odds snapshot refresh failed for ${market}:`, error?.message || error);
     return res.status(500).json({ market, status: "error", error: "Snapshot storage failed" });
+  }
+}
+
+// Price history (off unless ODDS_HISTORY_ENABLED). A failure here never fails the refresh.
+async function saveHistory(client, rows, week, fetchedAt) {
+  if (!oddsHistoryEnabled()) return null;
+  try {
+    return await recordPriceHistory(client, summariseEvents(buildEvents(rows),
+      { season: SNAPSHOT_SEASON, week, capturedAt: fetchedAt.toISOString() }));
+  } catch (error) {
+    console.error("Price history not saved:", error?.message || error);
+    return 0;
+  }
+}
+
+// Closing prices: called every 15 minutes around game windows. Calls SharpAPI (three requests)
+// only when a game kicks off within 45 minutes; the main odds snapshots are not touched.
+async function handleClosingCapture(req, res, deps) {
+  res.setHeader("Cache-Control", "no-store");
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return res.status(503).json({ error: "CRON_SECRET is not configured" });
+  if (!isAuthorizedCron(req.headers?.authorization, secret)) return res.status(401).json({ error: "Unauthorized" });
+  const env = deps.env || process.env;
+  if (!oddsHistoryEnabled(env)) return res.status(200).json({ status: "disabled", providerRequests: 0 });
+  const apiKey = process.env.SHARP_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "SHARP_API_KEY is not configured" });
+  const now = deps.now ?? Date.now();
+  const window = getCurrentWeekWindow(now);
+  const client = deps.client || createSnapshotClient();
+  try {
+    const result = await captureClosingPrices({
+      client, season: SNAPSHOT_SEASON, week: window.week, now, env,
+      readStoredEvents: async () => {
+        const moneyline = (await readSnapshots(client, { week: window.week })).find((snapshot) => snapshot.market === "moneyline");
+        return buildEvents(snapshotRows(moneyline));
+      },
+      fetchEvents: async () => {
+        const stats = { pages: 0, requests: 0 };
+        const rows = [];
+        for (const market of CORE_MARKETS) {
+          rows.push(...(await fetchMarket(apiKey, market, 2, null, stats)).filter((row) => isUsableRow(row) && isEligibleOddsRow(row)));
+        }
+        return { events: buildEvents(rows), providerRequests: stats.requests };
+      },
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Closing price capture failed:", error?.message || error);
+    return res.status(error?.status === 429 ? 429 : 502).json({ status: "error", error: "Closing price capture failed" });
+  }
+}
+
+// Opening, latest and closing prices for one game, for the matchup page. Read only.
+async function handlePriceHistory(res, params, deps) {
+  const env = deps.env || process.env;
+  if (!oddsHistoryEnabled(env)) return res.status(200).json({ available: false, markets: [] });
+  const away = resolveTeamCode(params.get("away")), home = resolveTeamCode(params.get("home"));
+  const season = Number(params.get("season") || SNAPSHOT_SEASON);
+  if (!away || !home || !Number.isInteger(season)) return res.status(400).json({ error: "Provide away, home and season" });
+  try {
+    const markets = await readGameHistory(deps.client || createSnapshotClient(), { season, away, home });
+    res.setHeader("Cache-Control", "private, max-age=300");
+    return res.status(200).json({ available: true, away, home, season, markets });
+  } catch {
+    return res.status(502).json({ available: false, error: "Price history is unavailable right now" });
+  }
+}
+
+// A daily pull plus slack; older Anytime TD prices are not shown.
+const SGO_SNAPSHOT_MAX_AGE_MS = 36 * 60 * 60 * 1000;
+
+// Anytime TD prices from SportsGameOdds: once a day, saved as their own snapshot.
+async function handleSgoTdRefresh(res, deps) {
+  const env = deps.env || process.env;
+  if (!sgoTdEnabled(env)) return res.status(200).json({ market: SGO_TD_MARKET, status: "disabled", providerRequests: 0 });
+  const apiKey = sgoTdApiKey(env);
+  if (!apiKey) return res.status(500).json({ market: SGO_TD_MARKET, status: "error", error: "SPORTSGAMEODDS_API_KEY is not configured" });
+  const now = new Date(deps.now ?? Date.now());
+  const window = getCurrentWeekWindow(now.getTime());
+  const key = { week: window.week, market: SGO_TD_MARKET };
+  try {
+    const client = deps.client || createSnapshotClient();
+    const existing = (await readSnapshots(client, { week: window.week })).find((snapshot) => snapshot.market === SGO_TD_MARKET);
+    // Once a day: a successful pull inside the gap means no provider call at all.
+    const lastSuccess = Date.parse(existing?.fetched_at || 0);
+    if (Number.isFinite(lastSuccess) && now.getTime() - lastSuccess < SGO_MIN_REFRESH_GAP_MS) {
+      return res.status(200).json({ market: SGO_TD_MARKET, week: window.week, status: "fresh", providerRequests: 0,
+        fetchedAt: existing?.fetched_at || null });
+    }
+    let result;
+    try {
+      result = await fetchSgoAnytimeTdRows({ apiKey, fetchImpl: deps.fetchImpl || fetch, now, weekEnd: window.end });
+    } catch (error) {
+      const retryAfter = error.retryAfterSeconds ? new Date(now.getTime() + error.retryAfterSeconds * 1000) : null;
+      await writeSnapshotFailure(client, key, { status: error.status === 429 ? "rate_limited" : "error",
+        error: error.message, rateLimitedUntil: retryAfter, now, provider: SGO_PROVIDER });
+      console.error("SportsGameOdds anytime TD refresh failed:", error.message);
+      return res.status(error.status === 429 ? 429 : 502).json({ market: SGO_TD_MARKET, week: window.week, status: "error",
+        error: error.status === 429 ? "rate_limited" : "provider_failed" });
+    }
+    if (!result.rows.length && hasSnapshotData(existing)) {
+      // Keep the last good prices rather than replacing them with nothing.
+      await writeSnapshotFailure(client, key, { status: "empty", error: "No anytime TD prices returned", now, provider: SGO_PROVIDER });
+      return res.status(200).json({ market: SGO_TD_MARKET, week: window.week, status: "empty", providerRequests: result.pages, objects: result.objects });
+    }
+    await writeSnapshotSuccess(client, key, { rows: result.rows, pageCount: result.pages, now, provider: SGO_PROVIDER });
+    return res.status(200).json({ market: SGO_TD_MARKET, week: window.week, status: result.rows.length ? "ok" : "empty",
+      providerRequests: result.pages, objects: result.objects, rows: result.rows.length });
+  } catch (error) {
+    console.error("SportsGameOdds anytime TD snapshot failed:", error?.message || error);
+    return res.status(500).json({ market: SGO_TD_MARKET, status: "error", error: "Snapshot storage failed" });
   }
 }
 
@@ -461,10 +582,12 @@ async function refreshCoreMarket({
   }
 
   await writeSnapshotSuccess(client, key, { rows: kept, pageCount: stats.pages, now: fetchedAt });
+  const historyRecords = await saveHistory(client, kept, window.week, fetchedAt);
   return {
     market,
     week: window.week,
     status: "ok",
+    ...(historyRecords !== null ? { historyRecords } : {}),
     rowCount: kept.length,
     providerRequests: stats.requests,
     pageCount: stats.pages,
@@ -653,7 +776,16 @@ async function handlePropsSnapshotsForWeek(res, deps, week, now) {
       snapshotId: `nfl:${SNAPSHOT_SEASON}:${byMarket.get(market).week}:${market}:${byMarket.get(market).fetched_at}`,
     })) : []
   );
-  const eligibleRows = rows.filter(isEligibleOddsRow);
+  // SportsGameOdds Anytime TD prices join the matching SharpAPI games (display and model only;
+  // they are not part of the SharpAPI completeness summary above).
+  const sgoSnapshot = sgoTdEnabled(deps.env || process.env) ? byMarket.get(SGO_TD_MARKET) : null;
+  const sgoRows = hasSnapshotData(sgoSnapshot) && now - Date.parse(sgoSnapshot.fetched_at) <= SGO_SNAPSHOT_MAX_AGE_MS
+    ? attachSgoRowsToEvents(snapshotRows(sgoSnapshot).map((row) => ({ ...row, snapshotFetchedAt: sgoSnapshot.fetched_at,
+      snapshotId: `nfl:${SNAPSHOT_SEASON}:${sgoSnapshot.week}:${SGO_TD_MARKET}:${sgoSnapshot.fetched_at}` })),
+      [...rows, ...CORE_MARKETS.flatMap((market) => hasSnapshotData(byMarket.get(market)) ? snapshotRows(byMarket.get(market)) : [])],
+      resolveTeamCode)
+    : [];
+  const eligibleRows = [...rows, ...sgoRows].filter(isEligibleOddsRow);
   const events = buildEvents(eligibleRows);
   const fetchedTimes = summary.markets
     .filter((detail) => detail.fetchedAt)
@@ -1409,7 +1541,7 @@ function addOddsRow(event, row) {
     period: getMarketPeriod(row),
     updatedAt: row.timestamp || null,
     quoteSource: {
-      provider: SNAPSHOT_PROVIDER,
+      provider: row.provider || SNAPSHOT_PROVIDER,
       id: row.id || null,
       eventId: String(row.event_id),
       eventUuid: row.event_uuid || null,

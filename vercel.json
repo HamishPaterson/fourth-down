@@ -97,6 +97,10 @@
     {
       "path": "/api/nfl/odds?refreshMarket=player_rush_reception_yds",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/nfl/odds?refreshMarket=player_anytime_td",
+      "schedule": "30 19 * * *"
     }
   ]
 }

@@ -21,8 +21,10 @@ import { classifyDataHealth, normaliseLayers, saveDataHealthSnapshot } from "../
 import { personnelAvailableAt } from "../../api-lib/depthCharts.js";
 import { TEAM_NAMES } from "../data.js";
 import MatchupIntelligencePanel from "./MatchupIntelligencePanel.jsx";
+import LineMovement from "./LineMovement.jsx";
 import TeamLogo from "./TeamLogo.jsx";
 import { teamNickname } from "../services/teamAccent.js";
+import { teamNewsChanges, teamNewsSentence } from "../services/teamNewsChanges.js";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
 
 async function readRosterResponse(response) {
@@ -250,6 +252,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const [playByPlayData, setPlayByPlayData] = useState(null);
   const [playerMetrics, setPlayerMetrics] = useState(null);
   const [defenceRanks, setDefenceRanks] = useState(null);
+  const [winningSplits, setWinningSplits] = useState(null);
   const [loadedPlayerMatchup, setPlayerMatchup] = useState(null);
   const playerMatchup = personnelAvailableAt(loadedPlayerMatchup?.rosters?.away, personnel?.cutoff) &&
     personnelAvailableAt(loadedPlayerMatchup?.rosters?.home, personnel?.cutoff) ? loadedPlayerMatchup : null;
@@ -368,6 +371,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     if (!awayCode || !homeCode || Number(week) <= 1) {
       setPlayerMetrics(null);
       setDefenceRanks(null);
+      setWinningSplits(null);
       return undefined;
     }
     const controller = new AbortController();
@@ -384,6 +388,9 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     const rankParams = new URLSearchParams({ view: "defence-ranks", away: normalizeCode(awayCode),
       home: normalizeCode(homeCode), season: String(season), week: String(Number(week)) });
     load(`/api/nfl/play-by-play?${rankParams}`, setDefenceRanks);
+    const splitParams = new URLSearchParams({ action: "winning-splits", away: normalizeCode(awayCode),
+      home: normalizeCode(homeCode), season: String(season), week: String(Number(week)) });
+    load(`/api/nfl/game-stats?${splitParams}`, setWinningSplits);
     return () => controller.abort();
   }, [awayCode, homeCode, kickoff, week]);
 
@@ -557,6 +564,13 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const scheduleImpact = prediction.schedule;
   const rivalryImpact = prediction.rivalry;
   const explanation = buildPredictionExplanation(prediction, week, playByPlayData);
+  // Key players whose status changed after the saved prediction, shown until kickoff.
+  const beforeKickoff = !hasActualScore(actualAwayScore, actualHomeScore) && !liveScore && (!kickoff || Date.parse(kickoff) > Date.now());
+  const newsChanges = officialSnapshot && beforeKickoff ? [
+    ...teamNewsChanges(officialSnapshot.personnelViews?.away, loadedPlayerMatchup?.rosters?.away),
+    ...teamNewsChanges(officialSnapshot.personnelViews?.home, loadedPlayerMatchup?.rosters?.home),
+  ] : [];
+  const newsSavedAt = officialSnapshot?.generatedAt ? new Date(officialSnapshot.generatedAt) : null;
   const personnelNotices = [personnelViews?.away, personnelViews?.home]
     .map(formatPersonnelNotice).filter(Boolean);
   const coreMarket = getCoreMarket(marketEvent);
@@ -723,8 +737,17 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     <div className="matchup-prediction team-statistics matchup-team-statistics">
       {predictionLoadError && <p role="status" className="prediction-note">{predictionLoadError}</p>}
       <MatchupHero prediction={prediction} winnerLabel={winnerLabel} comparison={comparison} liveScore={liveScore} />
+      {newsChanges.length > 0 && (
+        <section className="card team-news-changes" role="status">
+          <span className="eyebrow">TEAM NEWS SINCE THIS PREDICTION</span>
+          <ul>{newsChanges.map((change) => <li key={change.team + change.name} className={`is-${change.kind}`}>{teamNewsSentence(change, teamNickname)}</li>)}</ul>
+          <p>This prediction was made{newsSavedAt ? ` on ${newsSavedAt.toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : ""} and
+            doesn't include this news, so treat the pick and any bets on this game with extra care.</p>
+        </section>
+      )}
 
       {children}
+      <LineMovement away={normalizeCode(awayCode)} home={normalizeCode(homeCode)} season={season} />
 
       <div className="team-statistics-heading matchup-model-heading" id="matchup-model">
         <div><span className="eyebrow">MODEL DETAIL</span><h3>How the model got there</h3></div>
@@ -732,7 +755,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
       </div>
 
       {personnelNotices.map((notice) => <p key={notice} role="status" className="prediction-note">{notice}</p>)}
-      <MatchupIntelligencePanel prediction={prediction} playerMetrics={playerMetrics} personnelViews={personnelViews} defenceRanks={defenceRanks} />
+      <MatchupIntelligencePanel prediction={prediction} playerMetrics={playerMetrics} personnelViews={personnelViews} defenceRanks={defenceRanks} winningSplits={winningSplits} />
       <section className="card prediction-explanation-card">
         {!prediction.matchupIntelligence?.available && <>
         <span className="eyebrow">WHY THIS PREDICTION?</span>
@@ -1354,4 +1377,8 @@ function splitTeamName(code) {
   const parts = full.split(" ");
   const place = parts.slice(0, -1).join(" ");
   return <>{place && <span>{place}</span>}{parts[parts.length - 1]}</>;
+}
+
+function hasActualScore(away, home) {
+  return [away, home].every((value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)));
 }

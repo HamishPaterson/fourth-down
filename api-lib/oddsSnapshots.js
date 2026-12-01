@@ -64,13 +64,13 @@ export function selectRolloverFallback(earlierSnapshots, market, { now, currentE
 
 // Replaces only this market's rows. Nothing else in the table is touched.
 export async function writeSnapshotSuccess(client, key, {
-  rows, pageCount = 0, now = new Date(), partialReason = null, rateLimitedUntil = null,
+  rows, pageCount = 0, now = new Date(), partialReason = null, rateLimitedUntil = null, provider = SNAPSHOT_PROVIDER,
 }) {
   const timestamp = now.toISOString();
   const { error } = await client.from(SNAPSHOT_TABLE).upsert(
     {
       ...snapshotKey(key),
-      provider: SNAPSHOT_PROVIDER,
+      provider,
       rows,
       row_count: rows.length,
       page_count: pageCount,
@@ -93,12 +93,12 @@ export async function writeSnapshotSuccess(client, key, {
 export async function writeSnapshotFailure(
   client,
   key,
-  { status, error: message, rateLimitedUntil = null, pageCount = 0, now = new Date() }
+  { status, error: message, rateLimitedUntil = null, pageCount = 0, now = new Date(), provider = SNAPSHOT_PROVIDER }
 ) {
   const { error } = await client.from(SNAPSHOT_TABLE).upsert(
     {
       ...snapshotKey(key),
-      provider: SNAPSHOT_PROVIDER,
+      provider,
       last_attempt_at: now.toISOString(),
       status,
       last_error: String(message || "").slice(0, 500) || null,

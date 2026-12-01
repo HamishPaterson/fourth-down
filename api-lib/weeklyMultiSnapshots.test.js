@@ -177,6 +177,7 @@ async function runLock({ fetchOdds, database = lockClient(), now = NOW, context 
   const handler = createWeeklyMultiLockHandler({
     valuePolicy: null, // covers every leg type; value ranking has its own tests
     holdPlayerProps: false, // these cover prop and TD legs; the hold has its own test
+    modelledPropsOnly: false, // fixture props carry no usage-model tag; that rule has its own test
     getNow: () => now, createClient: () => database.client,
     recordExecution: async () => {}, persistManifest: async () => "fixture-manifest",
     readOdds: async () => {
@@ -329,6 +330,19 @@ test("moneyline, spread, total, player prop and positively priced Anytime TD are
   assert.equal(td.impliedProbability, 0.5);
   assert.ok(Math.abs(td.edge - 0.2) < 1e-12);
   assert.equal(td.selection, "K. Walker Yes");
+});
+
+test("live Multis take only props the usage model priced: untagged props and Anytime TD stay out", () => {
+  const payloads = mergeStoredOdds(storedPayloads().core, storedPayloads().props);
+  const games = (tagged) => GAMES.map((game) => (game.away === "KC" && tagged
+    ? { ...game, bets: game.bets.map((leg) => ({ ...leg, propModel: "usage-1" })) } : game));
+  const run = (tagged) => buildWeeklyMultiSelection(games(tagged).map((game) => snapshotFor(game)), payloads,
+    { ...CONTEXT, modelledPropsOnly: true }, NOW);
+  const untagged = run(false), tagged = run(true);
+  assert.equal(legFor(untagged, "KC"), undefined);
+  assert.equal(legFor(untagged, "SEA"), undefined);
+  assert.equal(legFor(tagged, "KC").market, "player_pass_yds");
+  assert.equal(legFor(tagged, "SEA"), undefined);
 });
 
 test("model-only TD predictions without market odds are excluded", () => {

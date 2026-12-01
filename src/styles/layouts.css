@@ -551,6 +551,8 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .best-bet-confidence.high { color: var(--accent-ink); background: var(--accent); }
 .best-bet-confidence.medium { background: #FFD166; }
 .best-bet-risk { color: #FFCC83; font-size: 14px; line-height: 1.45; }
+.best-bet-model-note { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid #8FB8FF;
+  background: rgba(143, 184, 255, .1); color: #D6E4FF; font-size: 13px; line-height: 1.45; }
 .best-bet-card footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--fd-line); color: var(--fd-muted); opacity: 1; font-size: 12px; }
 .best-bets-market-note { margin: 0 0 12px; padding: 12px 14px; border: 0; border-radius: 14px; color: #FFD79D; background: rgba(255, 204, 131, .1); font-size: 13px; }
 .best-bets-empty { min-height: 160px; border-color: var(--fd-line); }
@@ -662,6 +664,14 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .matchup-breakdown-script { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .matchup-breakdown-script > div { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); font-size: 13px; }
 .matchup-breakdown-script strong { font-size: 15px; }
+.matchup-breakdown-winning { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.matchup-breakdown-winning > div { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); }
+.matchup-breakdown-winning strong { font-size: 15px; }
+.matchup-breakdown-winning-record { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.matchup-breakdown-winning-record small { color: var(--fd-muted); font-size: 12px; font-weight: 700; }
+.matchup-breakdown-winning + p { margin-top: 12px; }
+.matchup-breakdown-winning p { margin: 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
+@media (max-width: 760px) { .matchup-breakdown-winning { grid-template-columns: minmax(0, 1fr); } }
 .matchup-breakdown-script span { color: var(--fd-muted); }
 .prediction-confidence-block { display: grid; gap: 8px; margin: 18px 0 6px; }
 .prediction-confidence-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -688,3 +698,71 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 @media (max-width: 760px) { .matchup-breakdown-players { grid-template-columns: minmax(0, 1fr); } }
 .matchup-breakdown-player-team li > div { display: grid; gap: 4px; }
 .matchup-breakdown-player-matchup { padding-left: 9px; border-left: 2px solid var(--accent, #22c55e); color: var(--fd-muted) !important; font-size: 12.5px !important; }
+
+/* Best bet from one game day (any market) at the top of Picks */
+.featured-pick-chip { text-transform: uppercase; letter-spacing: .04em; }
+.featured-bet-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "game game" "selection price"; gap: 12px 14px; align-items: end; }
+.featured-bet-game { grid-area: game; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.featured-bet-team { display: inline-flex; align-items: center; gap: 8px; color: var(--fd-muted); font-family: var(--fd-display); font-size: 20px; font-weight: 800; text-transform: uppercase; }
+.featured-bet-team img { width: 44px !important; height: 44px !important; object-fit: contain; }
+.featured-bet-team.picked { color: var(--fd-text); }
+.featured-bet-selection { grid-area: selection; display: grid; gap: 4px; min-width: 0; }
+.featured-bet-selection small { color: var(--fd-muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.featured-bet-selection strong { color: var(--accent); font-family: var(--fd-display); font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.featured-bet-price { grid-area: price; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.32); color: #fff; font-size: 17px; font-weight: 800; white-space: nowrap; }
+.featured-bet-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.featured-bet-metrics span { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.22); }
+.featured-bet-metrics small { color: var(--fd-muted); font-size: 11px; font-weight: 600; }
+.featured-bet-metrics strong { font-size: 16px; }
+.featured-bet-note { margin: 0; color: var(--fd-muted); font-size: 12px; line-height: 1.45; text-align: left; }
+@media (max-width: 560px) {
+  .featured-bet-team { font-size: 16px; }
+  .featured-bet-team img { width: 34px !important; height: 34px !important; }
+}
+.best-bet-td-price { margin: 8px 0 0; color: var(--fd-muted); font-size: 12.5px; line-height: 1.45; }
+
+/* Responsible gambling: every page and Settings. */
+.responsible-gambling { margin: 36px auto 0; max-width: 760px; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.1); color: var(--fd-muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.responsible-gambling strong { color: var(--fd-text, #fff); }
+.responsible-gambling a, .responsible-gambling-list a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.responsible-gambling-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.responsible-gambling-list li { display: grid; gap: 3px; }
+.responsible-gambling-list span { color: var(--fd-muted); font-size: 14px; line-height: 1.5; }
+/* Betting record on Results. */
+.betting-record { display: grid; gap: 14px; margin-top: 16px; }
+.betting-record h4 { margin: 4px 0 0; }
+.betting-record-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.betting-record-tiles > div { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); }
+.betting-record-tiles small { color: var(--fd-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.betting-record-tiles strong { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.betting-record-tiles span { color: var(--fd-muted); font-size: 13px; }
+.betting-record-tiles .is-up strong, .betting-record-result.is-won { color: #4ade80; }
+.betting-record-tiles .is-down strong, .betting-record-result.is-lost { color: #f87171; }
+.betting-record-result.is-pending, .betting-record-result.is-not-graded, .betting-record-result.is-push { color: var(--fd-muted); }
+.betting-record-multis { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.betting-record-multis li { padding: 10px 14px; border-radius: 12px; background: var(--fd-raised); }
+.betting-record-multi-head { display: flex; gap: 12px; align-items: baseline; }
+.betting-record-multi-head span:last-child { margin-left: auto; font-weight: 800; }
+.betting-record-multis p { margin: 4px 0 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
+.betting-record-bets small { display: block; color: var(--fd-muted); font-size: 12px; font-weight: 500; }
+.betting-record-toggle { justify-self: start; padding: 8px 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: var(--fd-raised); color: var(--fd-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.betting-record-toggle:hover { border-color: rgba(255,255,255,.32); }
+@media (max-width: 760px) { .betting-record-tiles { grid-template-columns: minmax(0, 1fr); } }
+/* Team news that arrived after the saved prediction. */
+.team-news-changes { display: grid; gap: 8px; margin: 14px 0; padding: 16px 18px; border-left: 4px solid #f59e0b; }
+.team-news-changes ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
+.team-news-changes li { font-weight: 700; line-height: 1.45; }
+.team-news-changes li.is-out { color: #fca5a5; }
+.team-news-changes li.is-returning { color: #86efac; }
+.team-news-changes p { margin: 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
+/* Worth-it price: the lowest price at which a bet still clears the value bar. */
+.best-bet-metrics .best-bet-worth { grid-column: 1 / -1; }
+.best-bet-metrics .best-bet-worth strong { color: #fcd34d; }
+
+/* Line movement (matchup page; hidden until price history is switched on) */
+.line-movement { display: grid; gap: 10px; margin: 14px 0; padding: 16px 18px; }
+.line-movement .line-movement-row { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) minmax(0, .7fr); }
+.line-movement small { display: block; color: var(--fd-muted); font-size: 12px; font-weight: 600; }
+.line-movement-backed { color: #4ade80; }
+.line-movement-drifted { color: #f87171; }
+.line-movement-steady { color: var(--fd-muted); }

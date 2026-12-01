@@ -1,6 +1,9 @@
 ﻿import { createClient } from "@supabase/supabase-js";
 import NFLVERSE_PLAYER_METRICS from "../../data/nflverse-player-metrics.js";
 import { playerMetricsResponse } from "../../api-lib/playerMetrics.js";
+import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
+import { loadTrackRecord } from "../../api-lib/trackRecord.js";
+import { providerCache, MINUTE } from "../../api-lib/serverCache.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
 
 const STATS_URL =
@@ -40,6 +43,12 @@ export async function handler(req, res) {
   }
   if (String(req.query?.action || "").toLowerCase() === "player-metrics") {
     return handlePlayerMetrics(req, res);
+  }
+  if (String(req.query?.action || "").toLowerCase() === "track-record") {
+    return handleTrackRecord(req, res);
+  }
+  if (String(req.query?.action || "").toLowerCase() === "winning-splits") {
+    return handleWinningSplits(req, res);
   }
   if (String(req.query?.action || "").toLowerCase() === "predictions") {
     return handlePredictionLedger(req, res);
@@ -290,6 +299,47 @@ function handlePlayerMetrics(req, res) {
   return res.status(200).json(playerMetricsResponse(NFLVERSE_PLAYER_METRICS, {
     season, week: requestedWeek, away, home,
   }));
+}
+
+// Record against .500-or-better teams, for the matchup breakdown. Display only. The season's
+// games are shared across requests for half an hour so page views don't use up the
+// schedule provider's allowance.
+async function handleWinningSplits(req, res, { loadGames = loadSeasonGames } = {}) {
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const season = Number(req.query.season || 2026);
+  const week = Number(req.query.week);
+  const away = normalizeTeamCode(req.query.away);
+  const home = normalizeTeamCode(req.query.home);
+  if (!away || !home || !Number.isInteger(season) || !Number.isInteger(week) || week < 1 || week > 18) {
+    return res.status(400).json({ error: "Provide season, week, away and home" });
+  }
+  const apiKey = process.env.BALLDONTLIE_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "BALLDONTLIE_API_KEY is not configured" });
+  try {
+    const games = week > 1 ? await loadGames(apiKey, season) : [];
+    return res.status(200).json({ season, ...buildWinningTeamSplits(games, { week, teams: [away, home] }) });
+  } catch (error) {
+    return res.status(502).json({ error: "Season results are unavailable right now" });
+  }
+}
+export { handleWinningSplits };
+
+// Every Best Bet and Weekly Multi graded at the saved price, for the Results page. Read only.
+async function handleTrackRecord(req, res, { createClient = createServerClient, load = loadTrackRecord } = {}) {
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const season = Number(req.query.season || 2026);
+  if (!Number.isInteger(season) || season < 2002) return res.status(400).json({ error: "Invalid season" });
+  try {
+    const record = await providerCache(`track-record:${season}`, 10 * MINUTE, () => load(createClient(), season));
+    return res.status(200).json({ ...record, refreshedAt: new Date().toISOString() });
+  } catch {
+    return res.status(502).json({ error: "The betting record is unavailable right now" });
+  }
+}
+export { handleTrackRecord };
+
+function loadSeasonGames(apiKey, season) {
+  return providerCache(`season-games:${season}`, 30 * MINUTE, () => fetchSeasonGames(apiKey, season));
 }
 
 function sendNeutralResponse(

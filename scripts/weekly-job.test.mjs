@@ -79,6 +79,9 @@ test("every input must be for the week being published", () => {
   assert.deepEqual(verifyWeeklyData({ ...good, week: 14 }), ["NFLverse team metrics", "NFLverse player metrics", "player ratings", "external factors", "ESPN"]);
   assert.deepEqual(verifyWeeklyData({ ...good, external: { maxCompletedWeek: 11 } }), ["external factors"]);
   assert.deepEqual(verifyWeeklyData({ ...good, ratings: { predictionWeek: 12, latestCompletedWeek: 11 } }), ["player ratings"]);
+  assert.deepEqual(verifyWeeklyData({ ...good, logs: { latestWeek: good.week - 1 } }), []);
+  assert.deepEqual(verifyWeeklyData({ ...good, logs: { latestWeek: good.week - 2 } }), ["player game logs"]);
+  assert.deepEqual(verifyWeeklyData({ ...good, logs: null }), ["player game logs"]);
 });
 
 // ESPN payloads rebuilt from the stored rows, so the parser must reproduce them exactly.

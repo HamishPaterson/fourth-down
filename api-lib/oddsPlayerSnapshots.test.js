@@ -390,9 +390,11 @@ test("?props=1&source=snapshot reads stored player snapshots with zero SharpAPI 
   assert.equal(res.body.partialMarkets.length, 7);
 });
 
-test("player_anytime_td is not a snapshot market: refresh rejected, not required", async () => {
+test("player_anytime_td never refreshes from SharpAPI and is not a required SharpAPI market", async () => {
+  // It belongs to the SportsGameOdds daily refresh, which is off unless enabled.
   const res = await refresh("player_anytime_td", createFakeClient());
-  assert.equal(res.statusCode, 400);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.status, "disabled");
   assert.equal(fetchCalls.length, 0);
   const read1 = await read("/api/nfl/odds?props=1&source=snapshot", createFakeClient());
   assert.ok(!JSON.stringify(read1.body.markets).includes("player_anytime_td"));

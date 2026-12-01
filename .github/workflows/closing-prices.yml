@@ -1,0 +1,37 @@
+name: Closing prices
+
+# Takes the last head-to-head, line and total prices before each kickoff (api-lib/oddsHistory.js).
+# Runs every 15 minutes in the windows NFL games start (UTC). Each run calls SharpAPI only when a
+# game kicks off within 45 minutes; otherwise it reads Supabase and stops.
+# Off until the repository variable ODDS_HISTORY_ENABLED is "true" (Settings → Secrets and
+# variables → Actions → Variables). While off, the job is skipped and uses no Actions minutes.
+on:
+  schedule:
+    - cron: "*/15 13-23 * * 0,6"   # Saturday and Sunday US daytime games
+    - cron: "*/15 0-3 * * 0,1,2,5" # Night games (Sat, Sun, Mon and Thu US evenings)
+    - cron: "*/15 16-23 * * 4"     # Thanksgiving and other Thursday daytime games
+    - cron: "*/15 16-23 * * 3,5"   # Christmas and other weekday games
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: closing-prices
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: vars.ODDS_HISTORY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Capture closing prices
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://fourth-down-coral.vercel.app' }}
+        run: |
+          status=$(curl -sS -o /tmp/closing.json -w "%{http_code}" --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" "$PRODUCTION_URL/api/nfl/odds?captureClosing=1")
+          cat /tmp/closing.json; echo
+          case "$status" in 2*) ;; 429) echo "Rate limited; the next run tries again." ;; *) exit 1 ;; esac

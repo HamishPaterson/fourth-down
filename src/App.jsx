@@ -23,6 +23,7 @@ import { getAccentTheme } from "./services/teamAccent.js";
 import { getAuthClient } from "./services/supabaseAuth.js";
 import TeamPicker from "./components/TeamPicker.jsx";
 import { WhatsNewDialog } from "./components/PatchNotes.jsx";
+import { ResponsibleGamblingFooter } from "./components/ResponsibleGambling.jsx";
 import { LATEST_PATCH_NOTES, markPatchNotesSeen, shouldShowPatchNotes } from "./patchNotes.js";
 
 export default function App() {
@@ -276,6 +277,7 @@ export default function App() {
         {page === "results" && <Results />}
         {page === "data-health" && <DataHealth />}
         {page === "settings" && <Settings favoriteTeam={favoriteTeam} onSave={saveFavoriteTeam} onNavigate={navigateTo} />}
+        <ResponsibleGamblingFooter />
       </main>
     </div>
   );

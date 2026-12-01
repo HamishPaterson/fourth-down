@@ -19,9 +19,19 @@ import dataset from "../api/nfl/nflverse-team-metrics.js";
 import { buildBestBets, BEST_BETS_CANDIDATE_VERSION } from "../src/services/bestBetsService.js";
 import { validateOddsEvents } from "../src/services/quoteValidation.js";
 import { PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
+import playerGameLogs from "../data/player-game-logs-2026.js";
+import { createPropUsageModel } from "./propUsageModel.js";
+
+// One usage model per server instance, built from the weekly player game logs.
+let propModelInstance = null;
+export function serverPropModel(season = 2026) {
+  if (Number(playerGameLogs?.season) !== Number(season)) return null;
+  propModelInstance ||= createPropUsageModel(playerGameLogs);
+  return propModelInstance;
+}
 import { savedGameIdentity } from "../src/services/savedGameIdentity.js";
 
-export function refreshSavedBestBets(snapshot, odds, now, { displayOnly = false, holdPlayerProps = PLAYER_PROPS_HELD } = {}) {
+export function refreshSavedBestBets(snapshot, odds, now, { displayOnly = false, holdPlayerProps = PLAYER_PROPS_HELD, propModel = serverPropModel(snapshot?.season) } = {}) {
   if (!displayOnly && snapshot.bestBets?.candidateVersion === BEST_BETS_CANDIDATE_VERSION &&
       Array.isArray(snapshot.bestBets.candidates)) return snapshot;
   if (!completePrediction(snapshot) || (!displayOnly && Date.parse(snapshot.kickoff) <= now.getTime())) {
@@ -36,7 +46,7 @@ export function refreshSavedBestBets(snapshot, odds, now, { displayOnly = false,
     home: { team: snapshot.homeCode, ...dataset.metricsByWeek?.[snapshot.week]?.[snapshot.homeCode] },
   } : null;
   const bestBets = buildBestBets({
-    holdPlayerProps,
+    holdPlayerProps: holdPlayerProps || !propModel, propModel,
     game, prediction: snapshot.predictionPayload, playerProjections: snapshot.playerProjections,
     personnelViews: snapshot.personnelViews,
     oddsEvent: event, dataQuality: snapshot.dataQuality, teamMetrics, asOf: snapshot.generatedAt, quoteAsOf: now,
@@ -124,7 +134,7 @@ export function createServerPredictionGenerator(options = {}) {
     if (!oddsEvent?.bookmakers?.length) throw new Error(`Stored odds missing for ${game.away} at ${game.home}`);
     const result = await getFullGamePrediction(game, oddsEvent, {
       season: game.season, forceRefresh: true,
-      loadInputs,
+      loadInputs, propModel: options.propModel ?? serverPropModel(game.season),
     });
     const snapshot = buildPredictionSnapshot(game, result, oddsEvent, now);
     const completeness = predictionCompletenessStatus(snapshot);

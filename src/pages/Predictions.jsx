@@ -16,7 +16,9 @@ import {
   CURRENT_MODEL_VERSION,
 } from "../services/predictionLedger.js";
 import { findOddsForGame, getCoreMarket, getNflOddsWithProps } from "../services/oddsApi.js";
-import { combinedDecimalOdds, formatAustralianOdds, usableDecimalOdds } from "../services/oddsDisplay.js";
+import { CHECK_PRICE_NOTE, combinedDecimalOdds, formatAustralianOdds, multiWorthItPrice, usableDecimalOdds, worthItPrice } from "../services/oddsDisplay.js";
+
+const worthItText = (bet) => { const price = worthItPrice(bet?.modelProbability); return price ? `$${price.toFixed(2)} or better` : null; };
 import { getFullGamePrediction } from "../services/gamePredictionService.js";
 import { buildPredictionSnapshot } from "../services/predictionSnapshot.js";
 import { getPlayerRating, resolveFullPlayerName } from "../services/playerRatings.js";
@@ -340,8 +342,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
   const sorted = [...filtered].sort(sortPredictions);
   const days = [...new Set(sorted.map((row) => kickoffDay(row.kickoff)).filter(Boolean))];
-  const featured = day === "all" && filter === "all" ? pickOfTheWeek(sorted) : null;
-  const visible = sorted.filter((row) => row !== featured && (day === "all" || kickoffDay(row.kickoff) === day));
+  const featured = filter === "all" ? bestBetOfTheDay(sorted, { day }) : null;
+  const visible = sorted.filter((row) => day === "all" || kickoffDay(row.kickoff) === day);
   const groups = groupByDay(visible);
   const favouriteGame = favoriteTeam
     ? predictions.find((row) => [row.awayCode, row.homeCode].map(normalizeTeamCode).includes(normalizeTeamCode(favoriteTeam)))
@@ -389,7 +391,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         <YourTeamStrip team={favoriteTeam} game={favouriteGame} onOpenTeam={onOpenTeam} />
       )}
 
-      {featured && <FeaturedPick prediction={featured} onOpen={onOpen} />}
+      {featured && <FeaturedBet featured={featured} onOpen={onOpen} />}
 
       {sorted.length === 0 ? (
         <div className="card empty predictions-empty">
@@ -442,10 +444,42 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 }
 
 // The upcoming game Fourth Down is most confident about.
-function pickOfTheWeek(rows) {
-  return rows
-    .filter((row) => !hasFinalResult(row) && row.fourthDownPick && Number.isFinite(Number(row.fourthDownWinnerProbability)))
-    .sort((a, b) => Number(b.fourthDownWinnerProbability) - Number(a.fourthDownWinnerProbability))[0] || null;
+// The card at the top of Picks: the strongest qualified Best Bet of any market from one game
+// day: today's games, or the next day that still has games to play (or the day tab chosen).
+// Props only appear once Best Bets lets them qualify. If nothing qualifies, it falls back to
+// our most confident winner that day and says so.
+export function bestBetOfTheDay(rows, { day = "all", now = Date.now(), currentWeek = getCalendarWeek() } = {}) {
+  const upcoming = rows.filter((row) => !hasFinalResult(row) && Date.parse(row.kickoff) > now)
+    .sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
+  if (!upcoming.length) return null;
+  const dateKey = (value) => new Date(value).toDateString();
+  const scope = day === "all"
+    ? upcoming.filter((row) => dateKey(row.kickoff) === dateKey(upcoming[0].kickoff))
+    : upcoming.filter((row) => kickoffDay(row.kickoff) === day);
+  if (!scope.length) return null;
+  const isToday = dateKey(scope[0].kickoff) === dateKey(now);
+  const label = isToday ? "Today’s games" : `${kickoffDay(scope[0].kickoff)}’s games`;
+  const bets = scope.filter((row) => Number(row.week) === Number(currentWeek)).flatMap((row) => {
+    const seen = new Set();
+    return [...(row.bestBets?.recommendations || []), ...(row.bestBets?.candidates || [])]
+      .filter(isQualifiedBestBet)
+      .filter((bet) => {
+        const key = `${bet.market}|${bet.selection}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((bet) => ({ row, bet }));
+  });
+  const rank = (bet) => Number.isFinite(bet.score) ? bet.score : bet.edge;
+  const best = bets.sort((a, b) => rank(b.bet) - rank(a.bet))[0];
+  if (best) return { kind: "bet", ...best, label, isToday, games: scope.length };
+  // With no qualifying bet, show the strongest pick, but never a lean (a projected tie is no
+  // pick worth featuring). Nothing left means no card.
+  const pick = scope.filter((row) => row.fourthDownPick && Number.isFinite(Number(row.fourthDownWinnerProbability))
+    && projectedMargin(row) !== 0)
+    .sort((a, b) => Number(b.fourthDownWinnerProbability) - Number(a.fourthDownWinnerProbability))[0];
+  return pick ? { kind: "pick", row: pick, bet: null, label, isToday, games: scope.length } : null;
 }
 
 function kickoffDay(value) {
@@ -503,50 +537,56 @@ function teamCardStyle(prediction) {
   };
 }
 
-function FeaturedPick({ prediction, onOpen }) {
-  const awayChance = Number(prediction.fourthDownAwayWinProbability);
-  const homeChance = Number(prediction.fourthDownHomeWinProbability);
-  const pickIsHome = normalizeTeamCode(prediction.fourthDownPick) === normalizeTeamCode(prediction.homeCode);
-  const pickChanceValue = pickIsHome ? homeChance : awayChance;
+export function FeaturedBet({ featured, onOpen }) {
+  const { row: prediction, bet, label, isToday } = featured;
+  const betTeam = bet ? resolveBetTeamCode(bet, normalizeTeamCode(prediction.awayCode), normalizeTeamCode(prediction.homeCode)) : null;
+  const sideTeam = betTeam || normalizeTeamCode(prediction.fourthDownPick);
+  const pickIsHome = sideTeam === normalizeTeamCode(prediction.homeCode);
+  const pickIsAway = sideTeam === normalizeTeamCode(prediction.awayCode);
   const canOpen = typeof onOpen === "function" && prediction.game;
+  const moneylineTeam = bet && /moneyline|head to head/i.test(String(bet.market)) &&
+    [prediction.awayCode, prediction.homeCode].includes(String(bet.selection).toUpperCase()) ? String(bet.selection).toUpperCase() : null;
+  const headline = moneylineTeam ? `${nickname(moneylineTeam)} to win`
+    : bet ? formatFullPlayerSelection(bet.selection) : `${nickname(prediction.fourthDownPick)} to win`;
+  const scopeText = isToday ? "today’s games" : label;
   const content = (
     <>
       <span className="featured-pick-watermark away" aria-hidden="true"><TeamLogo team={normalizeTeamCode(prediction.awayCode)} size={240} /></span>
       <span className="featured-pick-watermark home" aria-hidden="true"><TeamLogo team={normalizeTeamCode(prediction.homeCode)} size={240} /></span>
       <div className="featured-pick-meta">
-        <span>{kickoffTime(prediction.kickoff)}{prediction.game?.venue ? ` · ${prediction.game.venue}` : ""}</span>
-        <span className="featured-pick-chip">Best pick</span>
+        <span className="featured-pick-chip">{bet ? "Best bet" : "Top pick"} · {label}</span>
+        <span>{kickoffTime(prediction.kickoff)}</span>
       </div>
-      <div className="featured-pick-teams">
-        <div className={`featured-pick-team${pickIsHome ? "" : " picked"}`}>
-          <span className="featured-pick-logo"><TeamLogo team={normalizeTeamCode(prediction.awayCode)} size={120} /></span>
-          <strong>{nickname(prediction.awayCode)}</strong>
+      <div className="featured-bet-body">
+        <div className="featured-bet-game">
+          <span className={`featured-bet-team${pickIsAway ? " picked" : ""}`}><TeamLogo team={normalizeTeamCode(prediction.awayCode)} size={44} />{nickname(prediction.awayCode)}</span>
+          <span className="featured-pick-at">at</span>
+          <span className={`featured-bet-team${pickIsHome ? " picked" : ""}`}><TeamLogo team={normalizeTeamCode(prediction.homeCode)} size={44} />{nickname(prediction.homeCode)}</span>
         </div>
-        <span className="featured-pick-at">at</span>
-        <div className={`featured-pick-team home${pickIsHome ? " picked" : ""}`}>
-          <span className="featured-pick-logo"><TeamLogo team={normalizeTeamCode(prediction.homeCode)} size={120} /></span>
-          <strong>{nickname(prediction.homeCode)}</strong>
+        <div className="featured-bet-selection">
+          {bet && <small>{bet.category === "Game" ? "Game" : "Player"} · {bet.market}</small>}
+          <strong>{headline}</strong>
         </div>
+        {bet
+          ? <span className="featured-bet-price">{formatAustralianOdds(bet.decimalOdds, bet.price)}</span>
+          : pickChance(prediction) && <span className="featured-bet-price">{pickChance(prediction)}</span>}
       </div>
-      <div className="featured-pick-result">
-        <strong>{pickLine(prediction)}</strong>
-        {Number.isFinite(awayChance) && Number.isFinite(homeChance) && (
-          <span>{Math.round(awayChance * 100)}% · {Math.round(homeChance * 100)}%</span>
-        )}
-      </div>
-      {Number.isFinite(pickChanceValue) && (
-        <div className="featured-pick-bar" aria-hidden="true">
-          <span style={{ width: `${Math.round((Number.isFinite(awayChance) ? awayChance : 0.5) * 100)}%` }} />
+      {bet && (
+        <div className="featured-bet-metrics">
+          <span><small>Our chance</small><strong>{formatPercent(bet.modelProbability)}</strong></span>
+          <span><small>Bookies’ chance</small><strong>{formatPercent(bet.marketProbability)}</strong></span>
+          <span><small>Edge</small><strong>+{formatPercent(bet.edge)}</strong></span>
+          {worthItText(bet) && <span><small>Worth it at</small><strong>{worthItText(bet)}</strong></span>}
         </div>
       )}
     </>
   );
+  const aria = `${bet ? "Best bet" : "Top pick"} from ${scopeText}: ${headline}, ${TEAM_NAMES[prediction.awayCode] || prediction.awayCode} at ${TEAM_NAMES[prediction.homeCode] || prediction.homeCode}. Open matchup`;
   return canOpen ? (
-    <button type="button" className="featured-pick" style={teamCardStyle(prediction)} onClick={() => onOpen({ ...prediction.game, savedPrediction: prediction })}
-      aria-label={`Best pick: ${TEAM_NAMES[prediction.awayCode] || prediction.awayCode} at ${TEAM_NAMES[prediction.homeCode] || prediction.homeCode}, ${pickLine(prediction)}. Open matchup`}>
+    <button type="button" className="featured-pick featured-bet" style={teamCardStyle(prediction)} onClick={() => onOpen({ ...prediction.game, savedPrediction: prediction })} aria-label={aria}>
       {content}
     </button>
-  ) : <div className="featured-pick" style={teamCardStyle(prediction)}>{content}</div>;
+  ) : <div className="featured-pick featured-bet" style={teamCardStyle(prediction)}>{content}</div>;
 }
 
 // One game. Tapping it opens a small panel underneath with the score prediction and Best Bets;
@@ -1055,6 +1095,7 @@ function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode }) {
                 <span><small>Market</small><strong>{formatPercent(bet.marketProbability)}</strong></span>
                 <span><small>Edge</small><strong>+{formatPercent(bet.edge)}</strong></span>
                 <span><small>Est. EV</small><strong>+{formatPercent(bet.expectedValue)}</strong></span>
+                {worthItText(bet) && <span className="best-bet-worth"><small>Worth it at</small><strong>{worthItText(bet)}</strong></span>}
               </div>
               <p>{bet.reason}</p>
               <p className="best-bet-why">
@@ -1064,12 +1105,18 @@ function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode }) {
                 {bet.confidenceLevel || "Cautious"} confidence
               </small>
               <small className="best-bet-risk">Risk: {bet.risk}</small>
+              {bet.propModel && (
+                <small className="best-bet-model-note">
+                  New player-prop model, used from Week 13. Unproven: it was about break-even in testing.
+                  Every prop it picks is graded on the Results page.
+                </small>
+              )}
               <footer>{bet.sportsbook || "Market"}{bet.updatedAt ? ` · Updated ${formatOddsTime(bet.updatedAt)}` : ""}</footer>
             </article>
 ))}
 </div>
       )}
-      <p className="best-bets-disclaimer">Model-based market comparison only. Odds can move and no outcome is guaranteed.</p>
+      <p className="best-bets-disclaimer">{CHECK_PRICE_NOTE} Model-based market comparison only. Odds can move and no outcome is guaranteed.</p>
     </div>
   );
 }
@@ -1126,6 +1173,7 @@ function AnytimeTdScorer({ scorer, awayCode, homeCode }) {
   const modelPick = scorer?.source === "model-only" && scorer.modelPickEligible === true;
   const selection = scorer?.selection || "No eligible scorer projection";
   const hasPrice = usableDecimalOdds(scorer?.decimalOdds, scorer?.price) !== null;
+  const priceNote = tdPriceNote(scorer);
 
   return (
     <article className="best-bet-card best-bet-td" style={getBetTeamStyle(scorer, awayCode, homeCode)}>
@@ -1141,9 +1189,10 @@ function AnytimeTdScorer({ scorer, awayCode, homeCode }) {
       <div className="best-bet-metrics three">
         <span><small>Model probability</small><strong>{scorerProbabilityLabel(scorer)}</strong></span>
         <span><small>Confidence</small><strong>{scorer?.confidenceLevel || "Cautious"}{modelPick ? ` · Role ${(scorer.roleConfidence * 100).toFixed(0)}%` : ""}</strong></span>
-        <span><small>Price</small><strong>{hasPrice ? formatAustralianOdds(scorer.decimalOdds, scorer.price) : "Unavailable"}</strong></span>
+        <span><small>Price</small><strong>{hasPrice ? `${formatAustralianOdds(scorer.decimalOdds, scorer.price)}${scorer.sportsbook ? ` · ${bookName(scorer.sportsbook)}` : ""}` : "Unavailable"}</strong></span>
       </div>
       <p>{scorer?.explanation || "Player touchdown projections are unavailable."}</p>
+      {priceNote && <p className="best-bet-td-price">{priceNote}</p>}
       {scorer?.qualificationReason && (
         <p className="best-bet-why">
           <strong>Why this scorer:</strong> {scorer.qualificationReason}
@@ -1152,6 +1201,22 @@ function AnytimeTdScorer({ scorer, awayCode, homeCode }) {
       <small className="best-bet-risk">Risk: {scorer?.risk || "Touchdowns are high-variance events."}</small>
     </article>
   );
+}
+
+const BOOK_NAMES = { fanduel: "FanDuel", draftkings: "DraftKings", betmgm: "BetMGM", caesars: "Caesars",
+  espnbet: "ESPN BET", bovada: "Bovada", unibet: "Unibet", pointsbet: "PointsBet", williamhill: "William Hill" };
+function bookName(key) {
+  return BOOK_NAMES[String(key || "").toLowerCase().replace(/[^a-z0-9]/g, "")] || key;
+}
+
+// The model's TD pick next to what the bookies think. The price never chooses the player, and
+// no value verdict is drawn: TD probabilities aren't yet calibrated against the market.
+export function tdPriceNote(scorer) {
+  const decimal = usableDecimalOdds(scorer?.decimalOdds, scorer?.price);
+  const model = Number(scorer?.modelProbability);
+  if (decimal === null || !Number.isFinite(model) || scorer?.source !== "model-only") return null;
+  const implied = 1 / decimal;
+  return `Bookies’ chance: ${Math.round(implied * 100)}% (best price ${formatAustralianOdds(scorer.decimalOdds, scorer.price)}${scorer.sportsbook ? ` at ${bookName(scorer.sportsbook)}` : ""}). Our model: ${Math.round(model * 100)}%. US bookmaker prices, updated once a day.`;
 }
 
 function BestBetHighlights({ highlights, awayCode, homeCode }) {
@@ -1167,7 +1232,7 @@ function BestBetHighlights({ highlights, awayCode, homeCode }) {
           {bet ? (
             <>
               <strong>{formatFullPlayerSelection(bet.selection)}</strong>
-              <span>{formatAustralianOdds(bet.decimalOdds, bet.price)} · Model probability {formatPercent(bet.modelProbability)}</span>
+              <span>{formatAustralianOdds(bet.decimalOdds, bet.price)}{worthItText(bet) ? ` (worth it at ${worthItText(bet)})` : ""} · Model probability {formatPercent(bet.modelProbability)}</span>
               <p>{bet.highlightExplanation}</p>
 
             </>
@@ -1574,6 +1639,11 @@ export function WeeklyParlay({ parlay, week }) {
               {formatPercent(parlay.modelProbability)} chance to land
             </span>
           )}
+          {multiWorthItPrice(legs) && (
+            <span style={{ display: "block", marginTop: "3px", color: "rgba(255,255,255,.72)", fontSize: "10px", fontWeight: 700 }}>
+              Worth it at ${multiWorthItPrice(legs).toFixed(2)} or better
+            </span>
+          )}
         </div>}
       </div>
 
@@ -1655,7 +1725,7 @@ export function WeeklyParlay({ parlay, week }) {
           fontSize: "9px",
         }}
       >
-        <span>Legs are chosen with the team news available when the Multi locks; players ruled out after that aren't reflected. Same-game and correlated legs may not be accepted by every sportsbook.</span>
+        <span>{CHECK_PRICE_NOTE} Legs are chosen with the team news available when the Multi locks; players ruled out after that aren't reflected. Same-game and correlated legs may not be accepted by every sportsbook.</span>
         {legs.length > 0 && !parlay.complete && (
           <strong style={{ color: "#ffd166" }}>{legs.length} of {WEEKLY_PARLAY_LEG_COUNT} selections available</strong>
         )}

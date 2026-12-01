@@ -769,6 +769,22 @@ test("unavailable WR1 is removed and supported WR2 receives only capped target o
   assert.ok(replacement.targets < result.away.passAttempts);
   assert.ok(result.away.players.reduce((sum, player) => sum + (player.targets || 0), 0) <= result.away.passAttempts + 0.1);
 });
+test("an absent WR1's touchdown share stays unallocated instead of inflating the remaining players", () => {
+  const healthy = fixture();
+  healthy.personnelViews = confirmedPersonnelViews(healthy);
+  const withOut = fixture();
+  withOut.personnelViews = confirmedPersonnelViews(withOut, { [ids.wr]: "Out" });
+  const before = run(healthy).away.players, after = run(withOut).away.players;
+  assert.equal(after.some((player) => player.playerId === ids.wr), false);
+  for (const player of after.filter((item) => item.position !== "QB")) {
+    const earlier = before.find((item) => item.playerId === player.playerId);
+    assert.ok(Math.abs(player.receivingTouchdowns - earlier.receivingTouchdowns) < .002,
+      `${player.playerId} keeps its own receiving TD share`);
+    assert.ok(Math.abs(player.anytimeTouchdownProbability - earlier.anytimeTouchdownProbability) < .002);
+  }
+  const receivingTds = after.reduce((sum, player) => sum + (player.receivingTouchdowns || 0), 0);
+  assert.ok(receivingTds < prediction.away.passingTD * .9, "the team's TDs are not stretched across whoever is left");
+});
 test("QB, WR1, RB1 and TE1 removals conserve supported opportunity without exceeding share caps", () => {
   const input = fixture();
   addSyntheticSkillProfiles(input, [

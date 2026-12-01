@@ -48,6 +48,7 @@ export async function getFullGamePrediction(game, oddsEvent, options = {}) {
     home,
     signal: options.signal,
     loadInputs: options.loadInputs,
+    propModel: options.propModel || null,
   })
     .then((value) => {
       cache.set(key, { value, savedAt: Date.now() });
@@ -81,7 +82,7 @@ function createOddsFingerprint(event) {
   return `${event?.id || "no-event"}:${books.length}:${marketCount}:${outcomeCount}`;
 }
 
-async function createPrediction({ game, oddsEvent, season, week, away, home, signal, loadInputs }) {
+async function createPrediction({ game, oddsEvent, season, week, away, home, signal, loadInputs, propModel = null }) {
   const weather = await resolveGameWeather(game, home, signal);
   const gameWithWeather = {
     ...game,
@@ -246,7 +247,9 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
   });
   dataQuality.playerProjections = playerProjections.available === true;
   const bestBets = buildBestBets({
-    holdPlayerProps: PLAYER_PROPS_HELD,
+    // Props need the server's usage model; without it (browser preview) they stay held.
+    holdPlayerProps: PLAYER_PROPS_HELD || !propModel,
+    propModel,
     game: { ...gameWithWeather, season, week, away, home },
     prediction,
     playerProjections,
