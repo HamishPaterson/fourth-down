@@ -56,7 +56,7 @@
   /* Full width on phones; on wide screens the five items stay grouped in the middle. */
   padding: 0 max(0px, calc((100vw - 640px) / 2)) env(safe-area-inset-bottom, 0px);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0;
   border: 0;
   border-top: 1px solid var(--fd-line, rgba(255, 255, 255, .1));
@@ -101,6 +101,7 @@
 .bottom-nav .nav-button.active svg,
 .premium-nav .nav-button.active svg { color: var(--accent); }
 @media (max-width: 760px) { :root { --bottom-nav-height: 62px; } } /* overrides the old floating sizes */
+@media (max-width: 420px) { .bottom-nav .nav-button span { font-size: 10px; letter-spacing: 0; } }
 
 /* ---------- Picks ---------- */
 .picks-page { display: grid; gap: 16px; }
@@ -828,9 +829,22 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .your-picks-list li { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.04); flex-wrap: wrap; }
 .your-pick-at { color: var(--fd-muted); font-size: 12px; }
 .your-pick-team { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
-.your-pick-team.chosen { border-color: var(--fd-accent, #e8402e); background: color-mix(in srgb, var(--fd-accent, #e8402e) 22%, transparent); }
+.your-pick-team.chosen { border-color: #22c55e; background: color-mix(in srgb, #22c55e 24%, transparent); color: #eafff1; }
+.your-pick-team.not-chosen { border-color: #ef4444; background: color-mix(in srgb, #ef4444 20%, transparent); }
 .your-pick-team:disabled { cursor: default; opacity: .7; }
-.your-pick-team.chosen:disabled { opacity: 1; }
+.your-pick-team.chosen:disabled, .your-pick-team.not-chosen:disabled { opacity: 1; }
+.your-picks-heading { cursor: default; }
+.your-picks-lock-row { display: grid; gap: 10px; margin-top: 14px; }
+.your-picks-lock-row p { margin: 0; font-size: 14px; }
+.your-picks-lock-row div { display: flex; gap: 10px; flex-wrap: wrap; }
+.your-picks-lock-button, .your-picks-lock-cancel { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.your-picks-lock-button { flex: 1 1 auto; border: 0; background: #22c55e; color: #05250f; text-transform: uppercase; letter-spacing: .04em; }
+.your-picks-lock-cancel { border: 1px solid rgba(255,255,255,.18); background: transparent; color: inherit; }
+.your-picks-lock-button:disabled, .your-picks-lock-cancel:disabled { opacity: .6; cursor: default; }
+.my-picks-weeks { display: inline-flex; align-items: center; gap: 6px; align-self: end; }
+.my-picks-weeks span { min-width: 72px; text-align: center; font-weight: 800; }
+.my-picks-weeks button { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.my-picks-weeks button:disabled { opacity: .35; cursor: default; }
 .your-pick-lock { display: inline-flex; align-items: center; gap: 4px; width: 100%; justify-content: center; color: var(--fd-muted); font-size: 12px; }
 .your-picks-error { color: #ff8a80; font-size: 14px; }
 .your-picks-record { margin: 18px 0; padding: 18px; }

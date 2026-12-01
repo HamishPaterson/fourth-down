@@ -29,7 +29,6 @@ import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsServi
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
-import YourPicks from "../components/YourPicks.jsx";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
@@ -401,7 +400,6 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
       {featured && <FeaturedBet featured={featured} onOpen={onOpen} />}
 
-      {predictions.length > 0 && <YourPicks games={predictions} />}
 
       {sorted.length === 0 ? (
         <div className="card empty predictions-empty">

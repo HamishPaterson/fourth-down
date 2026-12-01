@@ -1,8 +1,9 @@
-import { BarChart3, CheckCircle2, Home, Settings, Shield } from "lucide-react";
+import { BarChart3, CheckCircle2, Home, ListChecks, Settings, Shield } from "lucide-react";
 
-// Floating bottom menu: icons only, with the current page growing into a labelled pill.
+// Docked bottom menu: an icon and a name for each page.
 const ITEMS = [
   { id: "predictions", label: "Picks", icon: Home },
+  { id: "my-picks", label: "My Picks", icon: ListChecks },
   { id: "results", label: "Results", icon: CheckCircle2 },
   { id: "conference", label: "Standings", icon: BarChart3 },
   { id: "teams", label: "Teams", icon: Shield },

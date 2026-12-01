@@ -1,6 +1,6 @@
 -- Your picks: each approved user picks a winner for any game before kickoff. The Results page
 -- grades them against Fourth Down's pick and the bookmakers' favourite on the same games.
--- Run once in the Supabase SQL editor. Safe to re-run.
+-- Run once in the Supabase SQL editor. Safe to re-run (re-run it to add "Lock picks now").
 
 create table if not exists public.fan_picks (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -14,6 +14,9 @@ create table if not exists public.fan_picks (
   primary key (user_id, season, week, away_code, home_code),
   check (pick = away_code or pick = home_code)
 );
+
+-- "Lock picks now": once set, the pick can't be changed or cleared, even before kickoff.
+alter table public.fan_picks add column if not exists locked_at timestamptz;
 
 alter table public.fan_picks enable row level security;
 
@@ -41,8 +44,21 @@ begin
   if tg_op = 'UPDATE' and now() >= old.kickoff then
     raise exception 'Picks lock at kickoff';
   end if;
+  if tg_op = 'UPDATE' and old.locked_at is not null then
+    raise exception 'You locked this pick';
+  end if;
+  if tg_op = 'UPDATE' and new.locked_at is not null then
+    -- Locking keeps the pick and the time it was made; only the lock time is set.
+    if new.pick is distinct from old.pick then
+      raise exception 'Lock a pick without changing it';
+    end if;
+    new.locked_at := now();
+    new.picked_at := old.picked_at;
+  else
+    new.locked_at := null;
+    new.picked_at := now();
+  end if;
   new.kickoff := game_kickoff;
-  new.picked_at := now();
   new.user_id := auth.uid();
   return new;
 end;
@@ -72,9 +88,9 @@ create policy "own picks update" on public.fan_picks
     and exists (select 1 from public.app_users where app_users.user_id = auth.uid() and app_users.approved = true)
   );
 
--- Deleting a pick is allowed only before kickoff (clearing a choice).
+-- Deleting a pick is allowed only before kickoff (clearing a choice), and never once locked.
 drop policy if exists "own picks delete" on public.fan_picks;
 create policy "own picks delete" on public.fan_picks
-  for delete to authenticated using (user_id = auth.uid() and now() < kickoff);
+  for delete to authenticated using (user_id = auth.uid() and now() < kickoff and locked_at is null);
 
 grant select, insert, update, delete on public.fan_picks to authenticated;

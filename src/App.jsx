@@ -9,6 +9,7 @@ import Conference from "./pages/Conference.jsx";
 import Settings from "./pages/Settings.jsx";
 import Predictions from "./pages/Predictions.jsx";
 import Results from "./pages/Results.jsx";
+import MyPicks from "./pages/MyPicks.jsx";
 import DataHealth from "./pages/DataHealth.jsx";
 import { getTeamTheme } from "./services/teamThemes.js";
 import { getTeams } from "./services/nflApi.js";
@@ -290,6 +291,7 @@ export default function App() {
         {page === "team-detail" && <TeamDetail team={selectedTeam} onBack={goBack} />}
         {page === "conference" && <Conference onSelectTeam={openTeam} />}
         {page === "predictions" && <Predictions onOpen={openMatchup} favoriteTeam={favoriteTeam} onOpenTeam={openTeamByCode} />}
+        {page === "my-picks" && <MyPicks />}
         {page === "results" && <Results />}
         {page === "data-health" && <DataHealth />}
         {page === "settings" && <Settings favoriteTeam={favoriteTeam} onSave={saveFavoriteTeam} onNavigate={navigateTo}

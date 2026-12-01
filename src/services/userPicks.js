@@ -11,13 +11,36 @@ const notSetUp = (error) => /42P01|PGRST205|does not exist|schema cache/i.test(`
 
 export async function loadMyPicks(season, client = getAuthClient()) {
   const { data, error } = await client.from("fan_picks")
-    .select("season,week,away_code,home_code,pick,kickoff,picked_at").eq("season", season);
+    .select("season,week,away_code,home_code,pick,kickoff,picked_at,locked_at").eq("season", season);
   if (error) {
-    if (notSetUp(error)) return { available: false, picks: new Map() };
+    // Before the owner re-runs fan_picks.sql there's no locked_at column: load picks without locks.
+    // (Checked first: a missing column also says "does not exist".)
+    if (/locked_at/i.test(error.message || "")) {
+      const retry = await client.from("fan_picks").select("season,week,away_code,home_code,pick,kickoff,picked_at").eq("season", season);
+      if (retry.error) throw new Error("Your picks couldn't be loaded");
+      return { available: true, picks: picksFrom(retry.data), locked: new Set() };
+    }
+    if (notSetUp(error)) return { available: false, picks: new Map(), locked: new Set() };
     throw new Error("Your picks couldn't be loaded");
   }
-  return { available: true, picks: new Map((data || []).map((row) =>
-    [pickKey(row.season, row.week, row.away_code, row.home_code), code(row.pick)])) };
+  return { available: true, picks: picksFrom(data),
+    locked: new Set((data || []).filter((row) => row.locked_at).map((row) => pickKey(row.season, row.week, row.away_code, row.home_code))) };
+}
+
+const picksFrom = (rows) => new Map((rows || []).map((row) =>
+  [pickKey(row.season, row.week, row.away_code, row.home_code), code(row.pick)]));
+
+// "Lock picks now": locks every pick you've made for the week's games that haven't started.
+// The database then refuses any change or clearing of those picks.
+export async function lockMyPicks({ season, week }, client = getAuthClient(), now = new Date()) {
+  const { data, error } = await client.from("fan_picks").update({ locked_at: now.toISOString() })
+    .eq("season", season).eq("week", week).is("locked_at", null).gt("kickoff", now.toISOString())
+    .select("season,week,away_code,home_code");
+  if (error) {
+    if (/locked_at/i.test(error.message || "")) throw new Error("Locking isn't switched on yet");
+    throw new Error(/kickoff/i.test(error.message || "") ? "A game has started; try again" : "Your picks couldn't be locked");
+  }
+  return new Set((data || []).map((row) => pickKey(row.season, row.week, row.away_code, row.home_code)));
 }
 
 // pick: a team code, or null to clear the choice. The database refuses changes after kickoff.
@@ -33,7 +56,10 @@ export async function saveMyPick({ season, week, awayCode, homeCode, pick, kicko
   // The kickoff sent here is replaced by the database with the saved prediction's kickoff.
   const { error } = await client.from("fan_picks").upsert({ ...keys, pick: code(pick), kickoff },
     { onConflict: "user_id,season,week,away_code,home_code" });
-  if (error) throw new Error(/kickoff/i.test(error.message || "") ? "Picks lock at kickoff" : "Your pick couldn't be saved");
+  if (error) {
+    if (/locked this pick/i.test(error.message || "")) throw new Error("You locked this pick");
+    throw new Error(/kickoff/i.test(error.message || "") ? "Picks lock at kickoff" : "Your pick couldn't be saved");
+  }
 }
 
 // Your record next to Fourth Down's and the bookmakers' on exactly the games you picked.
@@ -52,4 +78,19 @@ export function compareMyPicks(rows, picks) {
   }
   const finish = (record) => ({ ...record, percentage: record.total ? (record.correct / record.total) * 100 : null });
   return { you: finish(you), model: finish(model), bookies: finish(bookies), games };
+}
+
+// My Picks tab: one game per matchup (a game can have more than one saved snapshot), earliest kickoff first.
+export function weekGames(snapshots, week) {
+  const games = new Map();
+  for (const row of snapshots || []) {
+    if (Number(row.week) !== Number(week) || !row.awayCode || !row.homeCode || !Number.isFinite(Date.parse(row.kickoff))) continue;
+    const key = `${code(row.awayCode)}@${code(row.homeCode)}`;
+    const current = games.get(key);
+    if (!current || Date.parse(row.kickoff) < Date.parse(current.kickoff)) {
+      games.set(key, { season: Number(row.season), week: Number(row.week), awayCode: code(row.awayCode),
+        homeCode: code(row.homeCode), kickoff: row.kickoff });
+    }
+  }
+  return [...games.values()].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
 }
