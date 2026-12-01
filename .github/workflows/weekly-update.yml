@@ -75,26 +75,38 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           WEEK: ${{ steps.week.outputs.week }}
         run: |
-          node scripts/update-nflverse.mjs 2026 > /tmp/nflverse.log || { tail -5 /tmp/nflverse.log; exit 1; }
-          node scripts/update-nflverse-players.mjs 2026 "$WEEK"
-          node scripts/update-player-game-logs.mjs 2026 "$WEEK"
-          node scripts/update-rosters.mjs 2026
-          node scripts/player-ratings.mjs 2026 "$WEEK"
-          node scripts/update-espn.mjs "$WEEK"
-          npm run -s audit:external-factors > /tmp/external.log || { tail -5 /tmp/external.log; exit 1; }
-          node scripts/verify-weekly-data.mjs
+          # Each command's last error line becomes a run annotation, which GitHub shows without
+          # signing in (logs need a sign-in). Error messages never contain the keys.
+          step() {
+            name="$1"; shift
+            if "$@" > /tmp/step.log 2>&1; then tail -3 /tmp/step.log | cut -c1-300; return 0; fi
+            tail -25 /tmp/step.log
+            message=$(grep -E "Error|refused|failed|missing|Missing" /tmp/step.log | tail -1 | cut -c1-400)
+            echo "::error title=$name failed::${message:-$(tail -1 /tmp/step.log | cut -c1-400)}"
+            exit 1
+          }
+          step "NFLverse team data" node scripts/update-nflverse.mjs 2026
+          step "NFLverse player data" node scripts/update-nflverse-players.mjs 2026 "$WEEK"
+          step "Player game logs" node scripts/update-player-game-logs.mjs 2026 "$WEEK"
+          step "Rosters" node scripts/update-rosters.mjs 2026
+          step "Player ratings" node scripts/player-ratings.mjs 2026 "$WEEK"
+          step "ESPN ratings" node scripts/update-espn.mjs "$WEEK"
+          step "External factors" npm run -s audit:external-factors
+          step "Week check" node scripts/verify-weekly-data.mjs
 
       - name: Test and build
         if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true'
         run: |
           git diff --check
-          node --test src/services/espnModelInputs.test.mjs src/services/weekLifecycle.test.js scripts/weekly-job.test.mjs \
+          node --test --test-reporter=tap src/services/espnModelInputs.test.mjs src/services/weekLifecycle.test.js scripts/weekly-job.test.mjs \
             scripts/externalFactorsData.test.mjs scripts/update-nflverse-players.test.mjs scripts/team-artifact-update.test.mjs \
             api-lib/candidateCoverage.test.js api-lib/playerBetDiagnostics.test.js api-lib/modelCorrectness.test.js \
             api-lib/weeklyMulti.test.js api-lib/weeklyMultiPreparation.test.js api-lib/weeklyMultiReadiness.test.js \
             api-lib/weeklyMultiValuePolicy.test.js api-lib/marketWeightLearning.test.js api-lib/oddsSnapshots.test.js api-lib/personnelView.test.js \
-            src/services/playerRatingsLayer.test.mjs api-lib/officialRosters.test.mjs api-lib/propUsageModel.test.js api-lib/playerGameLogsGuard.test.js
-          npm run build
+            src/services/playerRatingsLayer.test.mjs api-lib/officialRosters.test.mjs api-lib/propUsageModel.test.js api-lib/playerGameLogsGuard.test.js \
+            > /tmp/tests.log 2>&1 || { grep -E "^not ok|^# (pass|fail)" /tmp/tests.log | head -20; echo "::error title=Tests failed::$(grep -E "^not ok" /tmp/tests.log | head -3 | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+          grep -E "^# (tests|pass|fail)" /tmp/tests.log
+          npm run build > /tmp/build.log 2>&1 || { tail -25 /tmp/build.log; echo "::error title=Build failed::$(grep -iE "error" /tmp/build.log | head -1 | cut -c1-400)"; exit 1; }
 
       - name: Publish the week's data
         if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true' && env.PUBLISH == 'true'
@@ -109,6 +121,8 @@ jobs:
             src/services/espnSnapshotData.js src/services/externalFactors2026Data.js
           if git diff --cached --quiet; then echo "No data changes."; exit 0; fi
           git commit -m "Update Week $WEEK model inputs"
+          # Code may have been pushed while this run was going; put the data commit on top of it.
+          git pull --rebase origin main
           git push origin HEAD:main
           node scripts/wait-for-deployment.mjs "$GITHUB_REPOSITORY" "$(git rev-parse HEAD)"
 
@@ -116,4 +130,6 @@ jobs:
         if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true' && env.PUBLISH == 'true'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: node scripts/weekly-production.mjs
+        run: |
+          node scripts/weekly-production.mjs > /tmp/production.log 2>&1 || { tail -25 /tmp/production.log; echo "::error title=Refresh odds and predictions failed::$(grep -E "Error|failed|refused" /tmp/production.log | tail -1 | cut -c1-400)"; exit 1; }
+          tail -20 /tmp/production.log
