@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-25T01:48:11.473Z",
+  "generatedAt": "2026-12-01T10:05:37.241Z",
   "season": 2026,
   "status": "review-only report; production consumes src/services/externalFactors2026Data.js read-only",
   "productionDataset": "src/services/externalFactors2026Data.js",
-  "maxCompletedWeek": 11,
-  "gamesCompleted": 163,
-  "gamesWithValidPreGamePredictions": 147,
-  "gamesExcluded": 16,
-  "outdoorGamesWithWeather": 107,
+  "maxCompletedWeek": 12,
+  "gamesCompleted": 179,
+  "gamesWithValidPreGamePredictions": 17,
+  "gamesExcluded": 162,
+  "outdoorGamesWithWeather": 115,
   "currentProductionModelVersion": 12,
   "reconciliation": [
     {
@@ -15,7 +15,7 @@
       "week": 1,
       "reason": "prediction created after kickoff (backfill) - excluded",
       "modelVersion": null,
-      "createdAt": "2026-09-15T03:35:17.424Z",
+      "createdAt": "2026-09-25T00:00:26.486559+00:00",
       "kickoff": "2026-09-10T00:20:00+00:00"
     },
     {
@@ -31,7 +31,7 @@
       "week": 1,
       "reason": "prediction created after kickoff (backfill) - excluded",
       "modelVersion": null,
-      "createdAt": "2026-09-15T03:35:21.732Z",
+      "createdAt": "2026-09-25T00:00:28.538521+00:00",
       "kickoff": "2026-09-13T17:00:00+00:00"
     },
     {
@@ -55,7 +55,7 @@
       "week": 1,
       "reason": "prediction created after kickoff (backfill) - excluded",
       "modelVersion": null,
-      "createdAt": "2026-09-15T03:35:27.391Z",
+      "createdAt": "2026-09-25T00:00:30.530245+00:00",
       "kickoff": "2026-09-13T17:00:00+00:00"
     },
     {
@@ -131,12 +131,1180 @@
       "kickoff": "2026-09-14T00:20:00.000Z"
     },
     {
+      "game": "2026:1:DEN:KC",
+      "week": 1,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": null,
+      "createdAt": "2026-09-25T00:01:01.094831+00:00",
+      "kickoff": "2026-09-15T00:00:00+00:00"
+    },
+    {
       "game": "2026:2:DET:BUF",
       "week": 2,
       "reason": "prediction created after kickoff (backfill) - excluded",
       "modelVersion": "2",
-      "createdAt": "2026-09-18T03:52:55.697Z",
+      "createdAt": "2026-09-25T00:01:02.079797+00:00",
       "kickoff": "2026-09-18T00:15:00+00:00"
+    },
+    {
+      "game": "2026:2:CAR:ATL",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2",
+      "createdAt": "2026-09-25T00:01:03.063489+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:MIN:CHI",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2",
+      "createdAt": "2026-09-25T00:01:03.996122+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:PHI:TEN",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:05.289624+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:PIT:NE",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:06.310378+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:GB:NYJ",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:06.782759+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:CLE:TB",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:07.695531+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:NO:BAL",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:09.631459+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:CIN:HOU",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:08.645958+00:00",
+      "kickoff": "2026-09-20T17:00:00+00:00"
+    },
+    {
+      "game": "2026:2:JAX:DEN",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:10.448662+00:00",
+      "kickoff": "2026-09-20T20:05:00+00:00"
+    },
+    {
+      "game": "2026:2:LV:LAC",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2",
+      "createdAt": "2026-09-25T00:01:10.972689+00:00",
+      "kickoff": "2026-09-20T20:05:00+00:00"
+    },
+    {
+      "game": "2026:2:WSH:DAL",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:11.910963+00:00",
+      "kickoff": "2026-09-20T20:25:00+00:00"
+    },
+    {
+      "game": "2026:2:SEA:ARI",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2",
+      "createdAt": "2026-09-25T00:01:13.361185+00:00",
+      "kickoff": "2026-09-20T20:25:00+00:00"
+    },
+    {
+      "game": "2026:2:MIA:SF",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:14.287396+00:00",
+      "kickoff": "2026-09-20T20:25:00+00:00"
+    },
+    {
+      "game": "2026:2:IND:KC",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2.0.0",
+      "createdAt": "2026-09-25T00:01:14.78415+00:00",
+      "kickoff": "2026-09-21T00:20:00+00:00"
+    },
+    {
+      "game": "2026:2:NYG:LAR",
+      "week": 2,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "2",
+      "createdAt": "2026-09-25T00:01:15.632538+00:00",
+      "kickoff": "2026-09-22T00:15:00+00:00"
+    },
+    {
+      "game": "2026:4:PIT:CLE",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-02T00:15:00+00:00"
+    },
+    {
+      "game": "2026:4:IND:WSH",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T13:30:00+00:00"
+    },
+    {
+      "game": "2026:4:NE:BUF",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:NYJ:CHI",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:JAX:CIN",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:ARI:NYG",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:LAR:PHI",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:GB:TB",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:TEN:BAL",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:DAL:HOU",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T17:00:00+00:00"
+    },
+    {
+      "game": "2026:4:MIA:MIN",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T20:05:00+00:00"
+    },
+    {
+      "game": "2026:4:KC:LV",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T20:25:00+00:00"
+    },
+    {
+      "game": "2026:4:DEN:SF",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T20:25:00+00:00"
+    },
+    {
+      "game": "2026:4:LAC:SEA",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-04T20:25:00+00:00"
+    },
+    {
+      "game": "2026:4:DET:CAR",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-05T00:20:00+00:00"
+    },
+    {
+      "game": "2026:4:ATL:NO",
+      "week": 4,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "3",
+      "createdAt": null,
+      "kickoff": "2026-10-06T00:15:00+00:00"
+    },
+    {
+      "game": "2026:5:PHI:JAX",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T13:30:00+00:00"
+    },
+    {
+      "game": "2026:5:HOU:TEN",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:CIN:MIA",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:LV:NE",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:MIN:NO",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:CLE:NYJ",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:IND:PIT",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:NYG:WSH",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:CHI:GB",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T17:00:00+00:00"
+    },
+    {
+      "game": "2026:5:DEN:LAC",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T20:05:00+00:00"
+    },
+    {
+      "game": "2026:5:DET:ARI",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T20:25:00+00:00"
+    },
+    {
+      "game": "2026:5:SF:SEA",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-11T20:25:00+00:00"
+    },
+    {
+      "game": "2026:5:BAL:ATL",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-12T00:20:00+00:00"
+    },
+    {
+      "game": "2026:5:BUF:LAR",
+      "week": 5,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "6",
+      "createdAt": null,
+      "kickoff": "2026-10-13T00:15:00+00:00"
+    },
+    {
+      "game": "2026:6:SEA:DEN",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-16T00:15:00+00:00"
+    },
+    {
+      "game": "2026:6:HOU:JAX",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T13:30:00+00:00"
+    },
+    {
+      "game": "2026:6:CHI:ATL",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:BAL:CLE",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:TEN:IND",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:NYJ:NE",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:NO:NYG",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:CAR:PHI",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:PIT:TB",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T17:00:00+00:00"
+    },
+    {
+      "game": "2026:6:ARI:LAR",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T20:05:00+00:00"
+    },
+    {
+      "game": "2026:6:LAC:KC",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T20:25:00+00:00"
+    },
+    {
+      "game": "2026:6:BUF:LV",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-18T20:25:00+00:00"
+    },
+    {
+      "game": "2026:6:DAL:GB",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-19T00:20:00+00:00"
+    },
+    {
+      "game": "2026:6:WSH:SF",
+      "week": 6,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "11",
+      "createdAt": null,
+      "kickoff": "2026-10-20T00:15:00+00:00"
+    },
+    {
+      "game": "2026:7:NE:CHI",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-23T00:15:00+00:00"
+    },
+    {
+      "game": "2026:7:PIT:NO",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T13:30:00+00:00"
+    },
+    {
+      "game": "2026:7:SF:ATL",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:CLE:TEN",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:IND:MIN",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:MIA:NYJ",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:TB:CAR",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:CIN:BAL",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:NYG:HOU",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T17:00:00+00:00"
+    },
+    {
+      "game": "2026:7:DEN:ARI",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T20:05:00+00:00"
+    },
+    {
+      "game": "2026:7:GB:DET",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T20:25:00+00:00"
+    },
+    {
+      "game": "2026:7:LAR:LV",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-25T20:25:00+00:00"
+    },
+    {
+      "game": "2026:7:KC:SEA",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-26T00:20:00+00:00"
+    },
+    {
+      "game": "2026:7:DAL:PHI",
+      "week": 7,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-27T00:15:00+00:00"
+    },
+    {
+      "game": "2026:8:CAR:GB",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-10-30T00:15:00+00:00"
+    },
+    {
+      "game": "2026:8:BAL:BUF",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:TEN:CIN",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:ARI:DAL",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:MIN:DET",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:LV:NYJ",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:CLE:PIT",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:ATL:TB",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:IND:JAX",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T18:00:00+00:00"
+    },
+    {
+      "game": "2026:8:LAC:LAR",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T21:05:00+00:00"
+    },
+    {
+      "game": "2026:8:KC:DEN",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T21:25:00+00:00"
+    },
+    {
+      "game": "2026:8:NE:MIA",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-01T21:25:00+00:00"
+    },
+    {
+      "game": "2026:8:PHI:WSH",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-02T01:20:00+00:00"
+    },
+    {
+      "game": "2026:8:CHI:SEA",
+      "week": 8,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-03T01:15:00+00:00"
+    },
+    {
+      "game": "2026:9:JAX:BAL",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-06T01:15:00+00:00"
+    },
+    {
+      "game": "2026:9:CIN:ATL",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T14:30:00+00:00"
+    },
+    {
+      "game": "2026:9:DAL:IND",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:NYJ:KC",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:DET:MIA",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:CLE:NO",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:NYG:PHI",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:LAR:WSH",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:DEN:CAR",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T18:00:00+00:00"
+    },
+    {
+      "game": "2026:9:HOU:LAC",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T21:05:00+00:00"
+    },
+    {
+      "game": "2026:9:LV:SF",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T21:25:00+00:00"
+    },
+    {
+      "game": "2026:9:GB:NE",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T21:25:00+00:00"
+    },
+    {
+      "game": "2026:9:ARI:SEA",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-08T21:25:00+00:00"
+    },
+    {
+      "game": "2026:9:TB:CHI",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-09T01:20:00+00:00"
+    },
+    {
+      "game": "2026:9:BUF:MIN",
+      "week": 9,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-10T01:15:00+00:00"
+    },
+    {
+      "game": "2026:10:WSH:NYG",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-13T01:15:00+00:00"
+    },
+    {
+      "game": "2026:10:NE:DET",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T14:30:00+00:00"
+    },
+    {
+      "game": "2026:10:KC:ATL",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:HOU:CLE",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:MIN:GB",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:JAX:TEN",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:MIA:IND",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:CAR:NO",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:BUF:NYJ",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T18:00:00+00:00"
+    },
+    {
+      "game": "2026:10:SEA:LV",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T21:05:00+00:00"
+    },
+    {
+      "game": "2026:10:LAR:ARI",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T21:05:00+00:00"
+    },
+    {
+      "game": "2026:10:SF:DAL",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-15T21:25:00+00:00"
+    },
+    {
+      "game": "2026:10:PIT:CIN",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-16T01:20:00+00:00"
+    },
+    {
+      "game": "2026:10:LAC:BAL",
+      "week": 10,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-17T01:15:00+00:00"
+    },
+    {
+      "game": "2026:11:IND:HOU",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-20T01:15:00+00:00"
+    },
+    {
+      "game": "2026:11:MIA:BUF",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:NO:CHI",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:TEN:DAL",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:TB:DET",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:ARI:KC",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:BAL:CAR",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:PIT:PHI",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T18:00:00+00:00"
+    },
+    {
+      "game": "2026:11:NYJ:LAC",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T21:05:00+00:00"
+    },
+    {
+      "game": "2026:11:JAX:NYG",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T21:25:00+00:00"
+    },
+    {
+      "game": "2026:11:LV:DEN",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-22T21:25:00+00:00"
+    },
+    {
+      "game": "2026:11:MIN:SF",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-23T01:20:00+00:00"
+    },
+    {
+      "game": "2026:11:CIN:WSH",
+      "week": 11,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-24T01:15:00+00:00"
+    },
+    {
+      "game": "2026:12:GB:LAR",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-26T01:00:00+00:00"
+    },
+    {
+      "game": "2026:12:CHI:DET",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-26T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:PHI:DAL",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-26T21:30:00+00:00"
+    },
+    {
+      "game": "2026:12:KC:BUF",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-27T01:20:00+00:00"
+    },
+    {
+      "game": "2026:12:DEN:PIT",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-27T20:00:00+00:00"
+    },
+    {
+      "game": "2026:12:NO:CIN",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:NYG:IND",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:NYJ:MIA",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:ATL:MIN",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:BAL:HOU",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:TEN:JAX",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T18:00:00+00:00"
+    },
+    {
+      "game": "2026:12:NE:LAC",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T21:05:00+00:00"
+    },
+    {
+      "game": "2026:12:WSH:ARI",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T21:25:00+00:00"
+    },
+    {
+      "game": "2026:12:SEA:SF",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-29T21:25:00+00:00"
+    },
+    {
+      "game": "2026:12:LV:CLE",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-11-30T01:20:00+00:00"
+    },
+    {
+      "game": "2026:12:CAR:TB",
+      "week": 12,
+      "reason": "prediction created after kickoff (backfill) - excluded",
+      "modelVersion": "12",
+      "createdAt": null,
+      "kickoff": "2026-12-01T01:15:00+00:00"
     }
   ],
   "shrinkage": {
@@ -147,323 +1315,195 @@
     "note": "derivedAdjustment2026 = observed * n/(n+K), capped; small samples collapse toward 0. Team venue effects are shrunk toward the league baseline with K=8."
   },
   "variance": {
-    "games": 147,
+    "games": 17,
     "weeksCovered": [
-      1,
-      2,
       3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11
+      5
     ],
-    "winnerAccuracy": 0.692,
-    "marketWinnerAccuracy": 0.676,
-    "meanAbsMarginError": 9.93,
-    "residualSd": 12.39,
-    "residualMean": -1.93,
-    "marketMeanAbsMarginError": 9.87,
-    "marketResidualSd": 12.58,
-    "meanAbsModelVsMarket": 4.77,
-    "correctWinnerMarginError": 7.91,
-    "incorrectWinnerMarginError": 14.56,
-    "correctWinnerBigErrorShare": 0.307,
+    "winnerAccuracy": 0.529,
+    "marketWinnerAccuracy": 0.471,
+    "meanAbsMarginError": 9.65,
+    "residualSd": 14.09,
+    "residualMean": -1.06,
+    "marketMeanAbsMarginError": 8.87,
+    "marketResidualSd": 12.17,
+    "meanAbsModelVsMarket": 3.81,
+    "correctWinnerMarginError": 5.56,
+    "incorrectWinnerMarginError": 14.25,
+    "correctWinnerBigErrorShare": 0.111,
     "marginBuckets": [
       {
         "predictedMarginBand": "0-3",
-        "n": 24,
+        "n": 3,
         "winnerAccuracy": 0.667,
-        "meanAbsMarginError": 10.13,
-        "meanWinnerProb": 0.516
+        "meanAbsMarginError": 3.33,
+        "meanWinnerProb": 0.533
       },
       {
         "predictedMarginBand": "3-6",
-        "n": 36,
-        "winnerAccuracy": 0.543,
-        "meanAbsMarginError": 9.31,
-        "meanWinnerProb": 0.619
+        "n": 7,
+        "winnerAccuracy": 0.429,
+        "meanAbsMarginError": 9.71,
+        "meanWinnerProb": 0.581
       },
       {
         "predictedMarginBand": "6-9",
-        "n": 31,
-        "winnerAccuracy": 0.742,
-        "meanAbsMarginError": 10.32,
-        "meanWinnerProb": 0.707
+        "n": 1,
+        "winnerAccuracy": 0,
+        "meanAbsMarginError": 14,
+        "meanWinnerProb": 0.645
       },
       {
         "predictedMarginBand": "9-+",
-        "n": 56,
-        "winnerAccuracy": 0.768,
-        "meanAbsMarginError": 10.02,
-        "meanWinnerProb": 0.845
+        "n": 6,
+        "winnerAccuracy": 0.667,
+        "meanAbsMarginError": 12,
+        "meanWinnerProb": 0.795
       }
     ],
     "calibration": [
       {
         "probBand": "0.5-0.6",
-        "n": 40,
-        "meanPredicted": 0.558,
-        "actualWinRate": 0.6
+        "n": 10,
+        "meanPredicted": 0.567,
+        "actualWinRate": 0.5
       },
       {
         "probBand": "0.6-0.7",
-        "n": 31,
-        "meanPredicted": 0.659,
-        "actualWinRate": 0.645
+        "n": 1,
+        "meanPredicted": 0.645,
+        "actualWinRate": 0
       },
       {
         "probBand": "0.7-0.8",
-        "n": 34,
-        "meanPredicted": 0.749,
-        "actualWinRate": 0.735
+        "n": 4,
+        "meanPredicted": 0.771,
+        "actualWinRate": 0.75
       },
       {
         "probBand": "0.8-1.0",
-        "n": 40,
-        "meanPredicted": 0.877,
-        "actualWinRate": 0.775
+        "n": 2,
+        "meanPredicted": 0.843,
+        "actualWinRate": 0.5
       }
     ],
-    "rollingResidualSdLatest": 11.55,
+    "rollingResidualSdLatest": 11.99,
     "rollingResidualSdByWeek": [
-      {
-        "week": 1,
-        "rollingSd": null
-      },
-      {
-        "week": 2,
-        "rollingSd": 16.27
-      },
       {
         "week": 3,
         "rollingSd": 13.21
       },
       {
-        "week": 4,
-        "rollingSd": 11.16
-      },
-      {
         "week": 5,
-        "rollingSd": 14.07
-      },
-      {
-        "week": 6,
-        "rollingSd": 9.05
-      },
-      {
-        "week": 7,
-        "rollingSd": 13.6
-      },
-      {
-        "week": 8,
-        "rollingSd": 12.93
-      },
-      {
-        "week": 9,
-        "rollingSd": 8.18
-      },
-      {
-        "week": 10,
-        "rollingSd": 11.6
-      },
-      {
-        "week": 11,
-        "rollingSd": 11.55
+        "rollingSd": 11.99
       }
     ]
   },
   "varianceCurrentModel": {
-    "games": 70,
-    "weeksCovered": [
-      7,
-      8,
-      9,
-      10,
-      11
-    ],
-    "winnerAccuracy": 0.771,
-    "marketWinnerAccuracy": 0.739,
-    "meanAbsMarginError": 9.51,
-    "residualSd": 12.06,
-    "residualMean": -1.26,
-    "marketMeanAbsMarginError": 10.65,
-    "marketResidualSd": 13.28,
-    "meanAbsModelVsMarket": 5.89,
-    "correctWinnerMarginError": 7.22,
-    "incorrectWinnerMarginError": 17.25,
-    "correctWinnerBigErrorShare": 0.278,
+    "games": 0,
+    "weeksCovered": [],
+    "winnerAccuracy": null,
+    "marketWinnerAccuracy": null,
+    "meanAbsMarginError": null,
+    "residualSd": null,
+    "residualMean": null,
+    "marketMeanAbsMarginError": null,
+    "marketResidualSd": null,
+    "meanAbsModelVsMarket": null,
+    "correctWinnerMarginError": null,
+    "incorrectWinnerMarginError": null,
+    "correctWinnerBigErrorShare": null,
     "marginBuckets": [
       {
         "predictedMarginBand": "0-3",
-        "n": 5,
-        "winnerAccuracy": 0.8,
-        "meanAbsMarginError": 8.8,
-        "meanWinnerProb": 0.532
+        "n": 0,
+        "winnerAccuracy": null,
+        "meanAbsMarginError": null,
+        "meanWinnerProb": null
       },
       {
         "predictedMarginBand": "3-6",
-        "n": 14,
-        "winnerAccuracy": 0.714,
-        "meanAbsMarginError": 7.64,
-        "meanWinnerProb": 0.644
+        "n": 0,
+        "winnerAccuracy": null,
+        "meanAbsMarginError": null,
+        "meanWinnerProb": null
       },
       {
         "predictedMarginBand": "6-9",
-        "n": 17,
-        "winnerAccuracy": 0.706,
-        "meanAbsMarginError": 11.76,
-        "meanWinnerProb": 0.732
+        "n": 0,
+        "winnerAccuracy": null,
+        "meanAbsMarginError": null,
+        "meanWinnerProb": null
       },
       {
         "predictedMarginBand": "9-+",
-        "n": 34,
-        "winnerAccuracy": 0.824,
-        "meanAbsMarginError": 9.26,
-        "meanWinnerProb": 0.862
+        "n": 0,
+        "winnerAccuracy": null,
+        "meanAbsMarginError": null,
+        "meanWinnerProb": null
       }
     ],
     "calibration": [
       {
         "probBand": "0.5-0.6",
-        "n": 7,
-        "meanPredicted": 0.548,
-        "actualWinRate": 0.857
+        "n": 0,
+        "meanPredicted": null,
+        "actualWinRate": null
       },
       {
         "probBand": "0.6-0.7",
-        "n": 14,
-        "meanPredicted": 0.657,
-        "actualWinRate": 0.714
+        "n": 0,
+        "meanPredicted": null,
+        "actualWinRate": null
       },
       {
         "probBand": "0.7-0.8",
-        "n": 21,
-        "meanPredicted": 0.749,
-        "actualWinRate": 0.714
+        "n": 0,
+        "meanPredicted": null,
+        "actualWinRate": null
       },
       {
         "probBand": "0.8-1.0",
-        "n": 28,
-        "meanPredicted": 0.88,
-        "actualWinRate": 0.821
+        "n": 0,
+        "meanPredicted": null,
+        "actualWinRate": null
       }
     ]
   },
   "varianceByVersion": [
     {
-      "modelVersion": "null",
-      "modelKey": null,
-      "currentProduction": false,
-      "games": 1,
-      "weeksCovered": [
-        1
-      ],
-      "winnerAccuracy": 1,
-      "marketWinnerAccuracy": 1,
-      "meanAbsMarginError": 21,
-      "residualSd": null,
-      "residualMean": 21,
-      "marketMeanAbsMarginError": 21,
-      "marketResidualSd": null,
-      "meanAbsModelVsMarket": 0,
-      "correctWinnerMarginError": 21,
-      "incorrectWinnerMarginError": null,
-      "correctWinnerBigErrorShare": 1,
-      "marginBuckets": [
-        {
-          "predictedMarginBand": "0-3",
-          "n": 1,
-          "winnerAccuracy": 1,
-          "meanAbsMarginError": 21,
-          "meanWinnerProb": 0
-        },
-        {
-          "predictedMarginBand": "3-6",
-          "n": 0,
-          "winnerAccuracy": null,
-          "meanAbsMarginError": null,
-          "meanWinnerProb": null
-        },
-        {
-          "predictedMarginBand": "6-9",
-          "n": 0,
-          "winnerAccuracy": null,
-          "meanAbsMarginError": null,
-          "meanWinnerProb": null
-        },
-        {
-          "predictedMarginBand": "9-+",
-          "n": 0,
-          "winnerAccuracy": null,
-          "meanAbsMarginError": null,
-          "meanWinnerProb": null
-        }
-      ],
-      "calibration": [
-        {
-          "probBand": "0.5-0.6",
-          "n": 0,
-          "meanPredicted": null,
-          "actualWinRate": null
-        },
-        {
-          "probBand": "0.6-0.7",
-          "n": 0,
-          "meanPredicted": null,
-          "actualWinRate": null
-        },
-        {
-          "probBand": "0.7-0.8",
-          "n": 0,
-          "meanPredicted": null,
-          "actualWinRate": null
-        },
-        {
-          "probBand": "0.8-1.0",
-          "n": 0,
-          "meanPredicted": null,
-          "actualWinRate": null
-        }
-      ]
-    },
-    {
       "modelVersion": "2",
       "modelKey": null,
       "currentProduction": false,
-      "games": 8,
+      "games": 3,
       "weeksCovered": [
-        2,
         3
       ],
-      "winnerAccuracy": 0.5,
-      "marketWinnerAccuracy": 0.5,
-      "meanAbsMarginError": 17.38,
-      "residualSd": 17.33,
-      "residualMean": -12.62,
-      "marketMeanAbsMarginError": 15.75,
-      "marketResidualSd": 17.85,
-      "meanAbsModelVsMarket": 5.13,
-      "correctWinnerMarginError": 13.75,
-      "incorrectWinnerMarginError": 21,
-      "correctWinnerBigErrorShare": 0.5,
+      "winnerAccuracy": 0.667,
+      "marketWinnerAccuracy": 0.333,
+      "meanAbsMarginError": 12.67,
+      "residualSd": 16.86,
+      "residualMean": -12.67,
+      "marketMeanAbsMarginError": 10.33,
+      "marketResidualSd": 15.31,
+      "meanAbsModelVsMarket": 9,
+      "correctWinnerMarginError": 3,
+      "incorrectWinnerMarginError": 32,
+      "correctWinnerBigErrorShare": 0,
       "marginBuckets": [
         {
           "predictedMarginBand": "0-3",
-          "n": 1,
-          "winnerAccuracy": 1,
-          "meanAbsMarginError": 30,
-          "meanWinnerProb": 0.531
+          "n": 0,
+          "winnerAccuracy": null,
+          "meanAbsMarginError": null,
+          "meanWinnerProb": null
         },
         {
           "predictedMarginBand": "3-6",
-          "n": 5,
-          "winnerAccuracy": 0.4,
-          "meanAbsMarginError": 14.4,
-          "meanWinnerProb": 0.597
+          "n": 1,
+          "winnerAccuracy": 1,
+          "meanAbsMarginError": 1,
+          "meanWinnerProb": 0.595
         },
         {
           "predictedMarginBand": "6-9",
@@ -483,15 +1523,15 @@
       "calibration": [
         {
           "probBand": "0.5-0.6",
-          "n": 5,
-          "meanPredicted": 0.58,
-          "actualWinRate": 0.6
+          "n": 1,
+          "meanPredicted": 0.595,
+          "actualWinRate": 1
         },
         {
           "probBand": "0.6-0.7",
-          "n": 1,
-          "meanPredicted": 0.619,
-          "actualWinRate": 0
+          "n": 0,
+          "meanPredicted": null,
+          "actualWinRate": null
         },
         {
           "probBand": "0.7-0.8",
@@ -504,82 +1544,6 @@
           "n": 1,
           "meanPredicted": 0.829,
           "actualWinRate": 1
-        }
-      ]
-    },
-    {
-      "modelVersion": "2.0.0",
-      "modelKey": null,
-      "currentProduction": false,
-      "games": 10,
-      "weeksCovered": [
-        2
-      ],
-      "winnerAccuracy": 0.6,
-      "marketWinnerAccuracy": 0.7,
-      "meanAbsMarginError": 9.8,
-      "residualSd": 11.76,
-      "residualMean": 1.2,
-      "marketMeanAbsMarginError": 9.8,
-      "marketResidualSd": 11.97,
-      "meanAbsModelVsMarket": 4.8,
-      "correctWinnerMarginError": 8.33,
-      "incorrectWinnerMarginError": 12,
-      "correctWinnerBigErrorShare": 0.5,
-      "marginBuckets": [
-        {
-          "predictedMarginBand": "0-3",
-          "n": 3,
-          "winnerAccuracy": 0.333,
-          "meanAbsMarginError": 13,
-          "meanWinnerProb": 0.525
-        },
-        {
-          "predictedMarginBand": "3-6",
-          "n": 2,
-          "winnerAccuracy": 0.5,
-          "meanAbsMarginError": 11,
-          "meanWinnerProb": 0.587
-        },
-        {
-          "predictedMarginBand": "6-9",
-          "n": 3,
-          "winnerAccuracy": 1,
-          "meanAbsMarginError": 2.67,
-          "meanWinnerProb": 0.654
-        },
-        {
-          "predictedMarginBand": "9-+",
-          "n": 2,
-          "winnerAccuracy": 0.5,
-          "meanAbsMarginError": 14.5,
-          "meanWinnerProb": 0.724
-        }
-      ],
-      "calibration": [
-        {
-          "probBand": "0.5-0.6",
-          "n": 5,
-          "meanPredicted": 0.55,
-          "actualWinRate": 0.4
-        },
-        {
-          "probBand": "0.6-0.7",
-          "n": 3,
-          "meanPredicted": 0.654,
-          "actualWinRate": 1
-        },
-        {
-          "probBand": "0.7-0.8",
-          "n": 2,
-          "meanPredicted": 0.724,
-          "actualWinRate": 0.5
-        },
-        {
-          "probBand": "0.8-1.0",
-          "n": 0,
-          "meanPredicted": null,
-          "actualWinRate": null
         }
       ]
     },
@@ -660,977 +1624,745 @@
       ]
     },
     {
-      "modelVersion": "3",
-      "modelKey": "full-v3-qbr",
-      "currentProduction": false,
-      "games": 16,
-      "weeksCovered": [
-        4
-      ],
-      "winnerAccuracy": 0.563,
-      "marketWinnerAccuracy": 0.563,
-      "meanAbsMarginError": 9.56,
-      "residualSd": 11.16,
-      "residualMean": -4.19,
-      "marketMeanAbsMarginError": 7.41,
-      "marketResidualSd": 9.55,
-      "meanAbsModelVsMarket": 3.56,
-      "correctWinnerMarginError": 7.22,
-      "incorrectWinnerMarginError": 12.57,
-      "correctWinnerBigErrorShare": 0.333,
-      "marginBuckets": [
-        {
-          "predictedMarginBand": "0-3",
-          "n": 4,
-          "winnerAccuracy": 0.5,
-          "meanAbsMarginError": 9.75,
-          "meanWinnerProb": 0.558
-        },
-        {
-          "predictedMarginBand": "3-6",
-          "n": 3,
-          "winnerAccuracy": 0,
-          "meanAbsMarginError": 13.33,
-          "meanWinnerProb": 0.629
-        },
-        {
-          "predictedMarginBand": "6-9",
-          "n": 4,
-          "winnerAccuracy": 0.75,
-          "meanAbsMarginError": 5.5,
-          "meanWinnerProb": 0.69
-        },
-        {
-          "predictedMarginBand": "9-+",
-          "n": 5,
-          "winnerAccuracy": 0.8,
-          "meanAbsMarginError": 10.4,
-          "meanWinnerProb": 0.847
-        }
-      ],
-      "calibration": [
-        {
-          "probBand": "0.5-0.6",
-          "n": 5,
-          "meanPredicted": 0.561,
-          "actualWinRate": 0.4
-        },
-        {
-          "probBand": "0.6-0.7",
-          "n": 5,
-          "meanPredicted": 0.672,
-          "actualWinRate": 0.4
-        },
-        {
-          "probBand": "0.7-0.8",
-          "n": 2,
-          "meanPredicted": 0.735,
-          "actualWinRate": 1
-        },
-        {
-          "probBand": "0.8-1.0",
-          "n": 4,
-          "meanPredicted": 0.868,
-          "actualWinRate": 0.75
-        }
-      ]
-    },
-    {
       "modelVersion": "6",
-      "modelKey": "full-v6-best-bets-explanations",
+      "modelKey": null,
       "currentProduction": false,
-      "games": 15,
+      "games": 1,
       "weeksCovered": [
         5
       ],
-      "winnerAccuracy": 0.786,
-      "marketWinnerAccuracy": 0.786,
-      "meanAbsMarginError": 10.53,
-      "residualSd": 13.15,
-      "residualMean": -1.87,
-      "marketMeanAbsMarginError": 9.7,
-      "marketResidualSd": 13.2,
-      "meanAbsModelVsMarket": 3.03,
-      "correctWinnerMarginError": 10.73,
-      "incorrectWinnerMarginError": 11.67,
-      "correctWinnerBigErrorShare": 0.455,
+      "winnerAccuracy": 0,
+      "marketWinnerAccuracy": 0,
+      "meanAbsMarginError": 24,
+      "residualSd": null,
+      "residualMean": -24,
+      "marketMeanAbsMarginError": 17.5,
+      "marketResidualSd": null,
+      "meanAbsModelVsMarket": 6.5,
+      "correctWinnerMarginError": null,
+      "incorrectWinnerMarginError": 24,
+      "correctWinnerBigErrorShare": null,
       "marginBuckets": [
         {
           "predictedMarginBand": "0-3",
-          "n": 4,
-          "winnerAccuracy": 0.75,
-          "meanAbsMarginError": 10.5,
-          "meanWinnerProb": 0.542
+          "n": 0,
+          "winnerAccuracy": null,
+          "meanAbsMarginError": null,
+          "meanWinnerProb": null
         },
         {
           "predictedMarginBand": "3-6",
-          "n": 3,
-          "winnerAccuracy": 0.5,
-          "meanAbsMarginError": 4.67,
-          "meanWinnerProb": 0.607
+          "n": 0,
+          "winnerAccuracy": null,
+          "meanAbsMarginError": null,
+          "meanWinnerProb": null
         },
         {
           "predictedMarginBand": "6-9",
-          "n": 5,
-          "winnerAccuracy": 1,
-          "meanAbsMarginError": 13.4,
-          "meanWinnerProb": 0.685
+          "n": 0,
+          "winnerAccuracy": null,
+          "meanAbsMarginError": null,
+          "meanWinnerProb": null
         },
         {
           "predictedMarginBand": "9-+",
-          "n": 3,
-          "winnerAccuracy": 0.667,
-          "meanAbsMarginError": 11.67,
-          "meanWinnerProb": 0.823
-        }
-      ],
-      "calibration": [
-        {
-          "probBand": "0.5-0.6",
-          "n": 5,
-          "meanPredicted": 0.548,
-          "actualWinRate": 0.8
-        },
-        {
-          "probBand": "0.6-0.7",
-          "n": 4,
-          "meanPredicted": 0.653,
-          "actualWinRate": 0.75
-        },
-        {
-          "probBand": "0.7-0.8",
-          "n": 3,
-          "meanPredicted": 0.731,
-          "actualWinRate": 1
-        },
-        {
-          "probBand": "0.8-1.0",
-          "n": 2,
-          "meanPredicted": 0.846,
-          "actualWinRate": 0.5
-        }
-      ]
-    },
-    {
-      "modelVersion": "11",
-      "modelKey": "full-v11-week5-data-gap-audit",
-      "currentProduction": false,
-      "games": 14,
-      "weeksCovered": [
-        6
-      ],
-      "winnerAccuracy": 0.643,
-      "marketWinnerAccuracy": 0.571,
-      "meanAbsMarginError": 8.71,
-      "residualSd": 9.39,
-      "residualMean": -5.43,
-      "marketMeanAbsMarginError": 6.71,
-      "marketResidualSd": 7.82,
-      "meanAbsModelVsMarket": 4.71,
-      "correctWinnerMarginError": 6.22,
-      "incorrectWinnerMarginError": 13.2,
-      "correctWinnerBigErrorShare": 0.111,
-      "marginBuckets": [
-        {
-          "predictedMarginBand": "0-3",
-          "n": 3,
-          "winnerAccuracy": 0.667,
-          "meanAbsMarginError": 6,
-          "meanWinnerProb": 0.538
-        },
-        {
-          "predictedMarginBand": "3-6",
-          "n": 3,
-          "winnerAccuracy": 1,
-          "meanAbsMarginError": 4.33,
-          "meanWinnerProb": 0.644
-        },
-        {
-          "predictedMarginBand": "6-9",
           "n": 1,
           "winnerAccuracy": 0,
-          "meanAbsMarginError": 9,
-          "meanWinnerProb": 0.699
-        },
-        {
-          "predictedMarginBand": "9-+",
-          "n": 7,
-          "winnerAccuracy": 0.571,
-          "meanAbsMarginError": 11.71,
-          "meanWinnerProb": 0.855
+          "meanAbsMarginError": 24,
+          "meanWinnerProb": 0.858
         }
       ],
       "calibration": [
         {
           "probBand": "0.5-0.6",
-          "n": 4,
-          "meanPredicted": 0.552,
-          "actualWinRate": 0.75
+          "n": 0,
+          "meanPredicted": null,
+          "actualWinRate": null
         },
         {
           "probBand": "0.6-0.7",
-          "n": 3,
-          "meanPredicted": 0.679,
-          "actualWinRate": 0.667
+          "n": 0,
+          "meanPredicted": null,
+          "actualWinRate": null
         },
         {
           "probBand": "0.7-0.8",
-          "n": 2,
-          "meanPredicted": 0.767,
-          "actualWinRate": 0.5
+          "n": 0,
+          "meanPredicted": null,
+          "actualWinRate": null
         },
         {
           "probBand": "0.8-1.0",
-          "n": 5,
-          "meanPredicted": 0.89,
-          "actualWinRate": 0.6
-        }
-      ]
-    },
-    {
-      "modelVersion": "12",
-      "modelKey": "full-v12-special-teams-kicker-model",
-      "currentProduction": true,
-      "games": 70,
-      "weeksCovered": [
-        7,
-        8,
-        9,
-        10,
-        11
-      ],
-      "winnerAccuracy": 0.771,
-      "marketWinnerAccuracy": 0.739,
-      "meanAbsMarginError": 9.51,
-      "residualSd": 12.06,
-      "residualMean": -1.26,
-      "marketMeanAbsMarginError": 10.65,
-      "marketResidualSd": 13.28,
-      "meanAbsModelVsMarket": 5.89,
-      "correctWinnerMarginError": 7.22,
-      "incorrectWinnerMarginError": 17.25,
-      "correctWinnerBigErrorShare": 0.278,
-      "marginBuckets": [
-        {
-          "predictedMarginBand": "0-3",
-          "n": 5,
-          "winnerAccuracy": 0.8,
-          "meanAbsMarginError": 8.8,
-          "meanWinnerProb": 0.532
-        },
-        {
-          "predictedMarginBand": "3-6",
-          "n": 14,
-          "winnerAccuracy": 0.714,
-          "meanAbsMarginError": 7.64,
-          "meanWinnerProb": 0.644
-        },
-        {
-          "predictedMarginBand": "6-9",
-          "n": 17,
-          "winnerAccuracy": 0.706,
-          "meanAbsMarginError": 11.76,
-          "meanWinnerProb": 0.732
-        },
-        {
-          "predictedMarginBand": "9-+",
-          "n": 34,
-          "winnerAccuracy": 0.824,
-          "meanAbsMarginError": 9.26,
-          "meanWinnerProb": 0.862
-        }
-      ],
-      "calibration": [
-        {
-          "probBand": "0.5-0.6",
-          "n": 7,
-          "meanPredicted": 0.548,
-          "actualWinRate": 0.857
-        },
-        {
-          "probBand": "0.6-0.7",
-          "n": 14,
-          "meanPredicted": 0.657,
-          "actualWinRate": 0.714
-        },
-        {
-          "probBand": "0.7-0.8",
-          "n": 21,
-          "meanPredicted": 0.749,
-          "actualWinRate": 0.714
-        },
-        {
-          "probBand": "0.8-1.0",
-          "n": 28,
-          "meanPredicted": 0.88,
-          "actualWinRate": 0.821
+          "n": 1,
+          "meanPredicted": 0.858,
+          "actualWinRate": 0
         }
       ]
     }
   ],
   "teamVenueEffects": {
     "note": "Effect = actual margin minus pre-game expectation (market margin preferred, else valid pre-game Fourth Down margin); positive = beats expectation. Neutral-site games excluded. Venue effects are net of priced-in travel/rest/weather.",
-    "leagueHomeBaseline": -0.39,
-    "leagueAwayBaseline": 0.39,
+    "leagueHomeBaseline": -0.51,
+    "leagueAwayBaseline": 0.51,
     "teams": [
       {
         "team": "PIT",
-        "homeGames": 4,
+        "homeGames": 5,
         "homeWinPct": 1,
-        "meanHomeMargin": 10.75,
+        "meanHomeMargin": 13,
         "awayGames": 5,
         "awayWinPct": 0.2,
         "meanAwayMargin": -7.2,
-        "homeN": 3,
-        "homeEffect": 11.33,
-        "homeVsMarket": 11.33,
+        "homeN": 4,
+        "homeEffect": 14.88,
+        "homeVsMarket": 14.88,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": -8.4,
         "awayVsMarket": -8.4,
         "awayVsFourthDown": null,
-        "confidence": "very-low/low",
-        "shrunkHomeEffect": 2.81,
-        "shrunkAwayEffect": -2.99
+        "confidence": "low/low",
+        "shrunkHomeEffect": 4.62,
+        "shrunkAwayEffect": -2.92
       },
       {
         "team": "KC",
         "homeGames": 5,
         "homeWinPct": 1,
         "meanHomeMargin": 18,
-        "awayGames": 5,
-        "awayWinPct": 0.6,
-        "meanAwayMargin": 3.6,
+        "awayGames": 6,
+        "awayWinPct": 0.5,
+        "meanAwayMargin": 2.5,
         "homeN": 5,
         "homeEffect": 13.3,
         "homeVsMarket": 13.3,
         "homeVsFourthDown": null,
-        "awayN": 5,
-        "awayEffect": 0.1,
-        "awayVsMarket": 0.1,
+        "awayN": 6,
+        "awayEffect": 0.04,
+        "awayVsMarket": 0.04,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": 4.87,
-        "shrunkAwayEffect": 0.28
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": 4.8,
+        "shrunkAwayEffect": 0.31
       },
       {
         "team": "SEA",
         "homeGames": 6,
         "homeWinPct": 0.667,
         "meanHomeMargin": 3.5,
-        "awayGames": 4,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": 6.75,
+        "awayGames": 5,
+        "awayWinPct": 0.4,
+        "meanAwayMargin": 4.8,
         "homeN": 6,
         "homeEffect": 1.38,
         "homeVsMarket": 1.38,
         "homeVsFourthDown": null,
-        "awayN": 4,
-        "awayEffect": 5.25,
-        "awayVsMarket": 5.25,
+        "awayN": 5,
+        "awayEffect": 4.25,
+        "awayVsMarket": 4.25,
         "awayVsFourthDown": null,
         "confidence": "moderate/low",
-        "shrunkHomeEffect": 0.36,
-        "shrunkAwayEffect": 2.01
+        "shrunkHomeEffect": 0.3,
+        "shrunkAwayEffect": 1.95
       },
       {
         "team": "BUF",
-        "homeGames": 5,
-        "homeWinPct": 0.8,
-        "meanHomeMargin": 11.6,
+        "homeGames": 6,
+        "homeWinPct": 0.833,
+        "meanHomeMargin": 10.17,
         "awayGames": 5,
         "awayWinPct": 1,
         "meanAwayMargin": 9.4,
-        "homeN": 5,
-        "homeEffect": 6.25,
-        "homeVsMarket": 6.25,
+        "homeN": 6,
+        "homeEffect": 5.25,
+        "homeVsMarket": 5.25,
         "homeVsFourthDown": null,
         "awayN": 4,
         "awayEffect": 8,
         "awayVsMarket": 8,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": 2.16,
-        "shrunkAwayEffect": 2.93
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": 1.96,
+        "shrunkAwayEffect": 3.01
       },
       {
         "team": "DET",
-        "homeGames": 6,
-        "homeWinPct": 1,
-        "meanHomeMargin": 8.33,
+        "homeGames": 7,
+        "homeWinPct": 0.857,
+        "meanHomeMargin": 6.57,
         "awayGames": 4,
         "awayWinPct": 0.5,
         "meanAwayMargin": 4.5,
-        "homeN": 5,
-        "homeEffect": 5.3,
-        "homeVsMarket": 5.3,
+        "homeN": 6,
+        "homeEffect": 4.08,
+        "homeVsMarket": 4.08,
         "homeVsFourthDown": null,
         "awayN": 4,
         "awayEffect": 3.63,
         "awayVsMarket": 3.63,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": 1.8,
-        "shrunkAwayEffect": 1.47
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": 1.46,
+        "shrunkAwayEffect": 1.55
       },
       {
         "team": "DEN",
         "homeGames": 5,
         "homeWinPct": 1,
         "meanHomeMargin": 6.4,
-        "awayGames": 5,
-        "awayWinPct": 0.6,
-        "meanAwayMargin": -1.2,
+        "awayGames": 6,
+        "awayWinPct": 0.5,
+        "meanAwayMargin": -4.67,
         "homeN": 5,
         "homeEffect": 5.75,
         "homeVsMarket": 5.75,
         "homeVsFourthDown": null,
-        "awayN": 5,
-        "awayEffect": -1.95,
-        "awayVsMarket": -1.95,
+        "awayN": 6,
+        "awayEffect": -5.87,
+        "awayVsMarket": -5.87,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": 1.97,
-        "shrunkAwayEffect": -0.51
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": 1.9,
+        "shrunkAwayEffect": -2.23
       },
       {
         "team": "MIA",
-        "homeGames": 4,
+        "homeGames": 5,
         "homeWinPct": 0,
-        "meanHomeMargin": -9,
+        "meanHomeMargin": -9.4,
         "awayGames": 6,
         "awayWinPct": 0.167,
         "meanAwayMargin": -9.5,
-        "homeN": 4,
-        "homeEffect": -2.37,
-        "homeVsMarket": -2.37,
+        "homeN": 5,
+        "homeEffect": -3.4,
+        "homeVsMarket": -3.4,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": -1.8,
         "awayVsMarket": -1.8,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": -1.05,
-        "shrunkAwayEffect": -0.45
+        "shrunkHomeEffect": -1.62,
+        "shrunkAwayEffect": -0.38
       },
       {
         "team": "GB",
         "homeGames": 5,
         "homeWinPct": 0.6,
         "meanHomeMargin": 0.2,
-        "awayGames": 5,
-        "awayWinPct": 0.6,
-        "meanAwayMargin": 0.8,
+        "awayGames": 6,
+        "awayWinPct": 0.5,
+        "meanAwayMargin": -1.5,
         "homeN": 5,
         "homeEffect": -2.2,
         "homeVsMarket": -2.2,
         "homeVsFourthDown": null,
-        "awayN": 4,
-        "awayEffect": 5.25,
-        "awayVsMarket": 5.25,
+        "awayN": 5,
+        "awayEffect": 2.1,
+        "awayVsMarket": 2.1,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": -1.09,
-        "shrunkAwayEffect": 2.01
+        "shrunkHomeEffect": -1.16,
+        "shrunkAwayEffect": 1.12
       },
       {
         "team": "MIN",
-        "homeGames": 4,
-        "homeWinPct": 0.75,
-        "meanHomeMargin": 2.75,
+        "homeGames": 5,
+        "homeWinPct": 0.8,
+        "meanHomeMargin": 5,
         "awayGames": 6,
         "awayWinPct": 0.667,
         "meanAwayMargin": 2.33,
-        "homeN": 3,
-        "homeEffect": -7.67,
-        "homeVsMarket": -7.67,
+        "homeN": 4,
+        "homeEffect": -4,
+        "homeVsMarket": -4,
         "homeVsFourthDown": null,
         "awayN": 6,
         "awayEffect": 3.58,
         "awayVsMarket": 3.58,
         "awayVsFourthDown": null,
-        "confidence": "very-low/moderate",
-        "shrunkHomeEffect": -2.38,
-        "shrunkAwayEffect": 1.76
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": -1.67,
+        "shrunkAwayEffect": 1.83
       },
       {
         "team": "NO",
         "homeGames": 5,
         "homeWinPct": 0.2,
         "meanHomeMargin": -8.2,
-        "awayGames": 4,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": 1.25,
+        "awayGames": 5,
+        "awayWinPct": 0.4,
+        "meanAwayMargin": -1,
         "homeN": 5,
         "homeEffect": -9.25,
         "homeVsMarket": -9.25,
         "homeVsFourthDown": null,
-        "awayN": 3,
-        "awayEffect": 5.33,
-        "awayVsMarket": 5.33,
+        "awayN": 4,
+        "awayEffect": 3.94,
+        "awayVsMarket": 3.94,
         "awayVsFourthDown": null,
-        "confidence": "low/very-low",
-        "shrunkHomeEffect": -3.8,
-        "shrunkAwayEffect": 1.74
+        "confidence": "low/low",
+        "shrunkHomeEffect": -3.87,
+        "shrunkAwayEffect": 1.65
       },
       {
         "team": "BAL",
         "homeGames": 5,
         "homeWinPct": 0.2,
         "meanHomeMargin": -9.8,
-        "awayGames": 6,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": -0.5,
+        "awayGames": 7,
+        "awayWinPct": 0.429,
+        "meanAwayMargin": -0.86,
         "homeN": 5,
         "homeEffect": -13.7,
         "homeVsMarket": -13.7,
         "homeVsFourthDown": null,
-        "awayN": 6,
-        "awayEffect": -2.04,
-        "awayVsMarket": -2.04,
+        "awayN": 7,
+        "awayEffect": -1.21,
+        "awayVsMarket": -1.21,
         "awayVsFourthDown": null,
         "confidence": "low/moderate",
-        "shrunkHomeEffect": -5.51,
-        "shrunkAwayEffect": -0.65
+        "shrunkHomeEffect": -5.58,
+        "shrunkAwayEffect": -0.3
       },
       {
         "team": "PHI",
         "homeGames": 6,
         "homeWinPct": 0.333,
         "meanHomeMargin": -5.83,
-        "awayGames": 3,
-        "awayWinPct": 0.333,
-        "meanAwayMargin": -11,
+        "awayGames": 4,
+        "awayWinPct": 0.5,
+        "meanAwayMargin": -8,
         "homeN": 5,
         "homeEffect": -5.05,
         "homeVsMarket": -5.05,
         "homeVsFourthDown": null,
-        "awayN": 3,
-        "awayEffect": -11,
-        "awayVsMarket": -11,
+        "awayN": 4,
+        "awayEffect": -5.87,
+        "awayVsMarket": -5.87,
         "awayVsFourthDown": null,
-        "confidence": "low/very-low",
-        "shrunkHomeEffect": -2.18,
-        "shrunkAwayEffect": -2.71
+        "confidence": "low/low",
+        "shrunkHomeEffect": -2.25,
+        "shrunkAwayEffect": -1.62
       },
       {
         "team": "CHI",
         "homeGames": 6,
         "homeWinPct": 0.833,
         "meanHomeMargin": 7,
-        "awayGames": 4,
-        "awayWinPct": 0.75,
-        "meanAwayMargin": 5.75,
+        "awayGames": 5,
+        "awayWinPct": 0.8,
+        "meanAwayMargin": 5.4,
         "homeN": 6,
         "homeEffect": 4.83,
         "homeVsMarket": 4.83,
         "homeVsFourthDown": null,
-        "awayN": 3,
-        "awayEffect": 0.5,
-        "awayVsMarket": 0.5,
+        "awayN": 4,
+        "awayEffect": 0.88,
+        "awayVsMarket": 0.88,
         "awayVsFourthDown": null,
-        "confidence": "moderate/very-low",
-        "shrunkHomeEffect": 1.85,
-        "shrunkAwayEffect": 0.42
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": 1.78,
+        "shrunkAwayEffect": 0.63
       },
       {
         "team": "CLE",
-        "homeGames": 4,
-        "homeWinPct": 1,
-        "meanHomeMargin": 3,
+        "homeGames": 5,
+        "homeWinPct": 0.8,
+        "meanHomeMargin": 1.8,
         "awayGames": 6,
         "awayWinPct": 0.333,
         "meanAwayMargin": -7.33,
-        "homeN": 4,
-        "homeEffect": 6.75,
-        "homeVsMarket": 6.75,
+        "homeN": 5,
+        "homeEffect": 4.8,
+        "homeVsMarket": 4.8,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": -3.1,
         "awayVsMarket": -3.1,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": 1.99,
-        "shrunkAwayEffect": -0.95
+        "shrunkHomeEffect": 1.53,
+        "shrunkAwayEffect": -0.88
       },
       {
         "team": "NE",
         "homeGames": 4,
         "homeWinPct": 0.75,
         "meanHomeMargin": 8.5,
-        "awayGames": 6,
-        "awayWinPct": 0.333,
-        "meanAwayMargin": -9.17,
+        "awayGames": 7,
+        "awayWinPct": 0.429,
+        "meanAwayMargin": -4.29,
         "homeN": 4,
         "homeEffect": 5.75,
         "homeVsMarket": 5.75,
         "homeVsFourthDown": null,
-        "awayN": 6,
-        "awayEffect": -8,
-        "awayVsMarket": -8,
+        "awayN": 7,
+        "awayEffect": -3.07,
+        "awayVsMarket": -3.07,
         "awayVsFourthDown": null,
         "confidence": "low/moderate",
-        "shrunkHomeEffect": 1.65,
-        "shrunkAwayEffect": -3.2
+        "shrunkHomeEffect": 1.58,
+        "shrunkAwayEffect": -1.16
       },
       {
         "team": "CIN",
-        "homeGames": 4,
-        "homeWinPct": 0.75,
-        "meanHomeMargin": 7,
+        "homeGames": 5,
+        "homeWinPct": 0.8,
+        "meanHomeMargin": 7.6,
         "awayGames": 6,
         "awayWinPct": 0.667,
         "meanAwayMargin": 9.17,
-        "homeN": 4,
-        "homeEffect": 2.88,
-        "homeVsMarket": 2.88,
+        "homeN": 5,
+        "homeEffect": 2.35,
+        "homeVsMarket": 2.35,
         "homeVsFourthDown": null,
         "awayN": 6,
         "awayEffect": 6.5,
         "awayVsMarket": 6.5,
         "awayVsFourthDown": null,
         "confidence": "low/moderate",
-        "shrunkHomeEffect": 0.7,
-        "shrunkAwayEffect": 3.01
+        "shrunkHomeEffect": 0.59,
+        "shrunkAwayEffect": 3.08
       },
       {
         "team": "SF",
-        "homeGames": 6,
+        "homeGames": 7,
         "homeWinPct": 1,
-        "meanHomeMargin": 15,
+        "meanHomeMargin": 13.29,
         "awayGames": 4,
         "awayWinPct": 0.75,
         "meanAwayMargin": 5,
-        "homeN": 6,
-        "homeEffect": 12.79,
-        "homeVsMarket": 12.79,
+        "homeN": 7,
+        "homeEffect": 10.93,
+        "homeVsMarket": 10.93,
         "homeVsFourthDown": null,
         "awayN": 3,
         "awayEffect": -1.58,
         "awayVsMarket": -1.58,
         "awayVsFourthDown": null,
         "confidence": "moderate/very-low",
-        "shrunkHomeEffect": 5.26,
-        "shrunkAwayEffect": -0.15
+        "shrunkHomeEffect": 4.83,
+        "shrunkAwayEffect": -0.06
       },
       {
         "team": "DAL",
-        "homeGames": 6,
-        "homeWinPct": 0.333,
-        "meanHomeMargin": 3,
+        "homeGames": 7,
+        "homeWinPct": 0.286,
+        "meanHomeMargin": 2.43,
         "awayGames": 5,
         "awayWinPct": 0.6,
         "meanAwayMargin": 1.4,
-        "homeN": 6,
-        "homeEffect": 0.33,
-        "homeVsMarket": 0.33,
+        "homeN": 7,
+        "homeEffect": -1.07,
+        "homeVsMarket": -1.07,
         "homeVsFourthDown": null,
         "awayN": 4,
         "awayEffect": 3.63,
         "awayVsMarket": 3.63,
         "awayVsFourthDown": null,
         "confidence": "moderate/low",
-        "shrunkHomeEffect": -0.08,
-        "shrunkAwayEffect": 1.47
+        "shrunkHomeEffect": -0.77,
+        "shrunkAwayEffect": 1.55
       },
       {
         "team": "HOU",
-        "homeGames": 5,
-        "homeWinPct": 0.2,
-        "meanHomeMargin": -1.2,
+        "homeGames": 6,
+        "homeWinPct": 0.333,
+        "meanHomeMargin": -0.5,
         "awayGames": 4,
         "awayWinPct": 0.5,
         "meanAwayMargin": 10,
-        "homeN": 4,
-        "homeEffect": -6.25,
-        "homeVsMarket": -6.25,
+        "homeN": 5,
+        "homeEffect": -5.75,
+        "homeVsMarket": -5.75,
         "homeVsFourthDown": null,
         "awayN": 4,
         "awayEffect": 6.88,
         "awayVsMarket": 6.88,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": -2.35,
-        "shrunkAwayEffect": 2.55
+        "shrunkHomeEffect": -2.52,
+        "shrunkAwayEffect": 2.63
       },
       {
         "team": "TEN",
         "homeGames": 5,
         "homeWinPct": 0,
         "meanHomeMargin": -12,
-        "awayGames": 5,
-        "awayWinPct": 0.2,
-        "meanAwayMargin": -6.6,
+        "awayGames": 6,
+        "awayWinPct": 0.167,
+        "meanAwayMargin": -8.33,
         "homeN": 4,
         "homeEffect": -7.12,
         "homeVsMarket": -7.12,
         "homeVsFourthDown": null,
-        "awayN": 5,
-        "awayEffect": 1.2,
-        "awayVsMarket": 1.2,
+        "awayN": 6,
+        "awayEffect": 0.58,
+        "awayVsMarket": 0.58,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": -2.64,
-        "shrunkAwayEffect": 0.7
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": -2.71,
+        "shrunkAwayEffect": 0.54
       },
       {
         "team": "ATL",
         "homeGames": 6,
         "homeWinPct": 0.167,
         "meanHomeMargin": -12.67,
-        "awayGames": 4,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": 4.75,
+        "awayGames": 5,
+        "awayWinPct": 0.4,
+        "meanAwayMargin": 1,
         "homeN": 6,
         "homeEffect": -10.12,
         "homeVsMarket": -10.12,
         "homeVsFourthDown": null,
-        "awayN": 3,
-        "awayEffect": 10.42,
-        "awayVsMarket": 10.42,
+        "awayN": 4,
+        "awayEffect": 6.06,
+        "awayVsMarket": 6.06,
         "awayVsFourthDown": null,
-        "confidence": "moderate/very-low",
-        "shrunkHomeEffect": -4.56,
-        "shrunkAwayEffect": 3.13
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": -4.63,
+        "shrunkAwayEffect": 2.36
       },
       {
         "team": "ARI",
-        "homeGames": 4,
+        "homeGames": 5,
         "homeWinPct": 0,
-        "meanHomeMargin": -22.5,
+        "meanHomeMargin": -20,
         "awayGames": 7,
         "awayWinPct": 0.429,
         "meanAwayMargin": -6,
-        "homeN": 4,
-        "homeEffect": -19,
-        "homeVsMarket": -19,
+        "homeN": 5,
+        "homeEffect": -15.8,
+        "homeVsMarket": -15.8,
         "homeVsFourthDown": null,
         "awayN": 6,
         "awayEffect": -3.42,
         "awayVsMarket": -3.42,
         "awayVsFourthDown": null,
         "confidence": "low/moderate",
-        "shrunkHomeEffect": -6.6,
-        "shrunkAwayEffect": -1.24
+        "shrunkHomeEffect": -6.39,
+        "shrunkAwayEffect": -1.17
       },
       {
         "team": "IND",
-        "homeGames": 5,
-        "homeWinPct": 0.4,
-        "meanHomeMargin": -4.8,
+        "homeGames": 6,
+        "homeWinPct": 0.333,
+        "meanHomeMargin": -4.67,
         "awayGames": 5,
         "awayWinPct": 0,
         "meanAwayMargin": -15.8,
-        "homeN": 5,
-        "homeEffect": -6.3,
-        "homeVsMarket": -6.3,
+        "homeN": 6,
+        "homeEffect": -4.83,
+        "homeVsMarket": -4.83,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": -10.2,
         "awayVsMarket": -10.2,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": -2.66,
-        "shrunkAwayEffect": -3.68
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": -2.36,
+        "shrunkAwayEffect": -3.61
       },
       {
         "team": "JAX",
-        "homeGames": 3,
+        "homeGames": 4,
         "homeWinPct": 1,
-        "meanHomeMargin": 29.33,
+        "meanHomeMargin": 26.25,
         "awayGames": 5,
         "awayWinPct": 0.6,
         "meanAwayMargin": 6.6,
-        "homeN": 2,
-        "homeEffect": 26.88,
-        "homeVsMarket": 26.88,
+        "homeN": 3,
+        "homeEffect": 18.75,
+        "homeVsMarket": 18.75,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": 3.85,
         "awayVsMarket": 3.85,
         "awayVsFourthDown": null,
         "confidence": "very-low/low",
-        "shrunkHomeEffect": 5.06,
-        "shrunkAwayEffect": 1.72
+        "shrunkHomeEffect": 4.74,
+        "shrunkAwayEffect": 1.79
       },
       {
         "team": "LAR",
-        "homeGames": 5,
-        "homeWinPct": 0.4,
-        "meanHomeMargin": 2.4,
+        "homeGames": 6,
+        "homeWinPct": 0.5,
+        "meanHomeMargin": 4.17,
         "awayGames": 5,
         "awayWinPct": 0.8,
         "meanAwayMargin": 9.8,
-        "homeN": 4,
-        "homeEffect": 2.63,
-        "homeVsMarket": 2.63,
+        "homeN": 5,
+        "homeEffect": 4.2,
+        "homeVsMarket": 4.2,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": 5.95,
         "awayVsMarket": 5.95,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": 0.61,
-        "shrunkAwayEffect": 2.53
+        "shrunkHomeEffect": 1.3,
+        "shrunkAwayEffect": 2.6
       },
       {
         "team": "NYG",
         "homeGames": 6,
         "homeWinPct": 0.667,
         "meanHomeMargin": 3.33,
-        "awayGames": 4,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": -2,
+        "awayGames": 5,
+        "awayWinPct": 0.6,
+        "meanAwayMargin": -0.8,
         "homeN": 5,
         "homeEffect": 3.15,
         "homeVsMarket": 3.15,
         "homeVsFourthDown": null,
-        "awayN": 4,
-        "awayEffect": 1,
-        "awayVsMarket": 1,
+        "awayN": 5,
+        "awayEffect": 0.3,
+        "awayVsMarket": 0.3,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": 0.97,
-        "shrunkAwayEffect": 0.6
+        "shrunkHomeEffect": 0.9,
+        "shrunkAwayEffect": 0.43
       },
       {
         "team": "WSH",
         "homeGames": 5,
         "homeWinPct": 0.6,
         "meanHomeMargin": 2.8,
-        "awayGames": 4,
-        "awayWinPct": 0.25,
-        "meanAwayMargin": -5.5,
+        "awayGames": 5,
+        "awayWinPct": 0.4,
+        "meanAwayMargin": -2.4,
         "homeN": 5,
         "homeEffect": 2.7,
         "homeVsMarket": 2.7,
         "homeVsFourthDown": null,
-        "awayN": 3,
-        "awayEffect": -3.33,
-        "awayVsMarket": -3.33,
+        "awayN": 4,
+        "awayEffect": -1.75,
+        "awayVsMarket": -1.75,
         "awayVsFourthDown": null,
-        "confidence": "low/very-low",
-        "shrunkHomeEffect": 0.8,
-        "shrunkAwayEffect": -0.62
+        "confidence": "low/low",
+        "shrunkHomeEffect": 0.73,
+        "shrunkAwayEffect": -0.24
       },
       {
         "team": "TB",
-        "homeGames": 5,
-        "homeWinPct": 0.2,
-        "meanHomeMargin": -1,
+        "homeGames": 6,
+        "homeWinPct": 0.167,
+        "meanHomeMargin": -3.83,
         "awayGames": 5,
         "awayWinPct": 0.4,
         "meanAwayMargin": 3.8,
-        "homeN": 5,
-        "homeEffect": 0,
-        "homeVsMarket": 0,
+        "homeN": 6,
+        "homeEffect": -3,
+        "homeVsMarket": -3,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": 7.7,
         "awayVsMarket": 7.7,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": -0.24,
-        "shrunkAwayEffect": 3.2
+        "confidence": "moderate/low",
+        "shrunkHomeEffect": -1.58,
+        "shrunkAwayEffect": 3.27
       },
       {
         "team": "LV",
         "homeGames": 5,
         "homeWinPct": 0.2,
         "meanHomeMargin": -2.8,
-        "awayGames": 6,
-        "awayWinPct": 0.5,
-        "meanAwayMargin": -6.33,
+        "awayGames": 7,
+        "awayWinPct": 0.571,
+        "meanAwayMargin": -5,
         "homeN": 4,
         "homeEffect": -2.75,
         "homeVsMarket": -2.75,
         "homeVsFourthDown": null,
-        "awayN": 6,
-        "awayEffect": -3.37,
-        "awayVsMarket": -3.37,
+        "awayN": 7,
+        "awayEffect": -2.46,
+        "awayVsMarket": -2.46,
         "awayVsFourthDown": null,
         "confidence": "low/moderate",
-        "shrunkHomeEffect": -1.18,
-        "shrunkAwayEffect": -1.22
+        "shrunkHomeEffect": -1.26,
+        "shrunkAwayEffect": -0.88
       },
       {
         "team": "CAR",
         "homeGames": 5,
         "homeWinPct": 0.4,
         "meanHomeMargin": -9.8,
-        "awayGames": 5,
-        "awayWinPct": 0.6,
-        "meanAwayMargin": 6.8,
+        "awayGames": 6,
+        "awayWinPct": 0.667,
+        "meanAwayMargin": 8.67,
         "homeN": 4,
         "homeEffect": -7.37,
         "homeVsMarket": -7.37,
         "homeVsFourthDown": null,
-        "awayN": 5,
-        "awayEffect": 7.3,
-        "awayVsMarket": 7.3,
+        "awayN": 6,
+        "awayEffect": 9.08,
+        "awayVsMarket": 9.08,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": -2.72,
-        "shrunkAwayEffect": 3.05
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": -2.8,
+        "shrunkAwayEffect": 4.18
       },
       {
         "team": "NYJ",
         "homeGames": 5,
         "homeWinPct": 0.2,
         "meanHomeMargin": -5,
-        "awayGames": 6,
-        "awayWinPct": 0.333,
-        "meanAwayMargin": -5.33,
+        "awayGames": 7,
+        "awayWinPct": 0.429,
+        "meanAwayMargin": -3,
         "homeN": 5,
         "homeEffect": -5.1,
         "homeVsMarket": -5.1,
         "homeVsFourthDown": null,
-        "awayN": 5,
-        "awayEffect": -4.8,
-        "awayVsMarket": -4.8,
+        "awayN": 6,
+        "awayEffect": -2.75,
+        "awayVsMarket": -2.75,
         "awayVsFourthDown": null,
-        "confidence": "low/low",
-        "shrunkHomeEffect": -2.2,
-        "shrunkAwayEffect": -1.6
+        "confidence": "low/moderate",
+        "shrunkHomeEffect": -2.27,
+        "shrunkAwayEffect": -0.89
       },
       {
         "team": "LAC",
-        "homeGames": 5,
+        "homeGames": 6,
         "homeWinPct": 0,
-        "meanHomeMargin": -11,
+        "meanHomeMargin": -13.33,
         "awayGames": 5,
         "awayWinPct": 0.2,
         "meanAwayMargin": -8.6,
-        "homeN": 4,
-        "homeEffect": -11.12,
-        "homeVsMarket": -11.12,
+        "homeN": 5,
+        "homeEffect": -14.2,
+        "homeVsMarket": -14.2,
         "homeVsFourthDown": null,
         "awayN": 5,
         "awayEffect": -3.3,
         "awayVsMarket": -3.3,
         "awayVsFourthDown": null,
         "confidence": "low/low",
-        "shrunkHomeEffect": -3.97,
-        "shrunkAwayEffect": -1.03
+        "shrunkHomeEffect": -5.77,
+        "shrunkAwayEffect": -0.96
       }
     ]
   },
   "factors": {
     "homeFieldAdvantage": {
-      "n": 159,
+      "n": 175,
       "neutralSiteExcluded": 4,
-      "homeWinPct": 0.516,
+      "homeWinPct": 0.514,
       "observedHomeMargin": 0.62,
-      "zWin": 0.67,
+      "zWin": 0.64,
       "currentAdjustment": "venue base 0.35-2.50 (league mean ~1.6) + travel penalty",
       "leagueMeanCurrent": 1.64,
       "derivedAdjustment2026": 0.5,
       "byVenue": [
         {
           "venue": "PIT",
-          "n": 4,
+          "n": 5,
           "homeWinPct": 1,
-          "observedHomeMargin": 10.75,
+          "observedHomeMargin": 13,
           "currentHfaBase": 2.5,
           "reliability": "small-sample"
         },
@@ -1652,17 +2384,17 @@
         },
         {
           "venue": "BUF",
-          "n": 5,
-          "homeWinPct": 0.8,
-          "observedHomeMargin": 11.6,
+          "n": 6,
+          "homeWinPct": 0.833,
+          "observedHomeMargin": 10.17,
           "currentHfaBase": 2.3,
           "reliability": "small-sample"
         },
         {
           "venue": "DET",
-          "n": 6,
-          "homeWinPct": 1,
-          "observedHomeMargin": 8.33,
+          "n": 7,
+          "homeWinPct": 0.857,
+          "observedHomeMargin": 6.57,
           "currentHfaBase": 2.25,
           "reliability": "small-sample"
         },
@@ -1676,9 +2408,9 @@
         },
         {
           "venue": "MIA",
-          "n": 4,
+          "n": 5,
           "homeWinPct": 0,
-          "observedHomeMargin": -9,
+          "observedHomeMargin": -9.4,
           "currentHfaBase": 2,
           "reliability": "small-sample"
         },
@@ -1692,9 +2424,9 @@
         },
         {
           "venue": "MIN",
-          "n": 4,
-          "homeWinPct": 0.75,
-          "observedHomeMargin": 2.75,
+          "n": 5,
+          "homeWinPct": 0.8,
+          "observedHomeMargin": 5,
           "currentHfaBase": 2,
           "reliability": "small-sample"
         },
@@ -1732,9 +2464,9 @@
         },
         {
           "venue": "CLE",
-          "n": 4,
-          "homeWinPct": 1,
-          "observedHomeMargin": 3,
+          "n": 5,
+          "homeWinPct": 0.8,
+          "observedHomeMargin": 1.8,
           "currentHfaBase": 1.75,
           "reliability": "small-sample"
         },
@@ -1748,33 +2480,33 @@
         },
         {
           "venue": "CIN",
-          "n": 4,
-          "homeWinPct": 0.75,
-          "observedHomeMargin": 7,
+          "n": 5,
+          "homeWinPct": 0.8,
+          "observedHomeMargin": 7.6,
           "currentHfaBase": 1.65,
           "reliability": "small-sample"
         },
         {
           "venue": "SF",
-          "n": 6,
+          "n": 7,
           "homeWinPct": 1,
-          "observedHomeMargin": 15,
+          "observedHomeMargin": 13.29,
           "currentHfaBase": 1.65,
           "reliability": "small-sample"
         },
         {
           "venue": "DAL",
-          "n": 6,
-          "homeWinPct": 0.333,
-          "observedHomeMargin": 3,
+          "n": 7,
+          "homeWinPct": 0.286,
+          "observedHomeMargin": 2.43,
           "currentHfaBase": 1.6,
           "reliability": "small-sample"
         },
         {
           "venue": "HOU",
-          "n": 5,
-          "homeWinPct": 0.2,
-          "observedHomeMargin": -1.2,
+          "n": 6,
+          "homeWinPct": 0.333,
+          "observedHomeMargin": -0.5,
           "currentHfaBase": 1.6,
           "reliability": "small-sample"
         },
@@ -1796,33 +2528,33 @@
         },
         {
           "venue": "ARI",
-          "n": 4,
+          "n": 5,
           "homeWinPct": 0,
-          "observedHomeMargin": -22.5,
+          "observedHomeMargin": -20,
           "currentHfaBase": 1.5,
           "reliability": "small-sample"
         },
         {
           "venue": "IND",
-          "n": 5,
-          "homeWinPct": 0.4,
-          "observedHomeMargin": -4.8,
+          "n": 6,
+          "homeWinPct": 0.333,
+          "observedHomeMargin": -4.67,
           "currentHfaBase": 1.5,
           "reliability": "small-sample"
         },
         {
           "venue": "JAX",
-          "n": 3,
+          "n": 4,
           "homeWinPct": 1,
-          "observedHomeMargin": 29.33,
+          "observedHomeMargin": 26.25,
           "currentHfaBase": 1.45,
           "reliability": "small-sample"
         },
         {
           "venue": "LAR",
-          "n": 5,
-          "homeWinPct": 0.4,
-          "observedHomeMargin": 2.4,
+          "n": 6,
+          "homeWinPct": 0.5,
+          "observedHomeMargin": 4.17,
           "currentHfaBase": 1.35,
           "reliability": "small-sample"
         },
@@ -1844,9 +2576,9 @@
         },
         {
           "venue": "TB",
-          "n": 5,
-          "homeWinPct": 0.2,
-          "observedHomeMargin": -1,
+          "n": 6,
+          "homeWinPct": 0.167,
+          "observedHomeMargin": -3.83,
           "currentHfaBase": 1,
           "reliability": "small-sample"
         },
@@ -1876,24 +2608,24 @@
         },
         {
           "venue": "LAC",
-          "n": 5,
+          "n": 6,
           "homeWinPct": 0,
-          "observedHomeMargin": -11,
+          "observedHomeMargin": -13.33,
           "currentHfaBase": 0.35,
           "reliability": "small-sample"
         }
       ]
     },
     "domeVsOutdoor": {
-      "domeN": 56,
-      "outdoorN": 107,
-      "domeMeanTotal": 48.52,
-      "outdoorMeanTotal": 45.07,
-      "domeHomeWinPct": 0.339,
-      "outdoorHomeWinPct": 0.598,
-      "observedTotalEffect": 3.45,
-      "zMean": 1.47,
-      "reliability": "not-significant",
+      "domeN": 64,
+      "outdoorN": 115,
+      "domeMeanTotal": 49.23,
+      "outdoorMeanTotal": 44.53,
+      "domeHomeWinPct": 0.344,
+      "outdoorHomeWinPct": 0.6,
+      "observedTotalEffect": 4.7,
+      "zMean": 2.11,
+      "reliability": "significant",
       "currentAdjustment": "dome = neutral (no weather adjustment)",
       "derivedAdjustment2026": 0
     },
@@ -1901,14 +2633,14 @@
       {
         "factor": "calm (<10 mph)",
         "unit": "total-points",
-        "n": 87,
-        "winPct": 0.563,
-        "meanEffect": 45.57,
-        "baselineMean": 42.85,
-        "baselineN": 20,
-        "observedEffect": 2.72,
-        "zMean": 0.78,
-        "zWin": -1.54,
+        "n": 92,
+        "winPct": 0.554,
+        "meanEffect": 45.45,
+        "baselineMean": 40.87,
+        "baselineN": 23,
+        "observedEffect": 4.58,
+        "zMean": 1.39,
+        "zWin": -2,
         "reliability": "not-significant",
         "currentAdjustment": "none below 10 mph",
         "derivedAdjustment2026": 2
@@ -1916,32 +2648,32 @@
       {
         "factor": "breezy (10-15 mph)",
         "unit": "total-points",
-        "n": 20,
-        "winPct": 0.75,
-        "meanEffect": 42.85,
-        "baselineMean": 45.57,
-        "baselineN": 87,
-        "observedEffect": -2.72,
-        "zMean": -0.78,
-        "zWin": 1.54,
+        "n": 22,
+        "winPct": 0.773,
+        "meanEffect": 41.68,
+        "baselineMean": 45.2,
+        "baselineN": 93,
+        "observedEffect": -3.52,
+        "zMean": -1.07,
+        "zWin": 1.84,
         "reliability": "small-sample",
         "currentAdjustment": "windLoad ramps from 10 mph (small)",
-        "derivedAdjustment2026": -1.2
+        "derivedAdjustment2026": -1.6
       },
       {
         "factor": "windy (15-20 mph)",
         "unit": "total-points",
-        "n": 0,
-        "winPct": null,
-        "meanEffect": null,
-        "baselineMean": 45.07,
-        "baselineN": 107,
-        "observedEffect": null,
+        "n": 1,
+        "winPct": 1,
+        "meanEffect": 23,
+        "baselineMean": 44.72,
+        "baselineN": 114,
+        "observedEffect": -21.72,
         "zMean": null,
-        "zWin": null,
+        "zWin": 0.82,
         "reliability": "small-sample",
         "currentAdjustment": "moderate scoring reduction",
-        "derivedAdjustment2026": 0
+        "derivedAdjustment2026": -0.8
       },
       {
         "factor": "very windy (20+ mph)",
@@ -1949,8 +2681,8 @@
         "n": 0,
         "winPct": null,
         "meanEffect": null,
-        "baselineMean": 45.07,
-        "baselineN": 107,
+        "baselineMean": 44.53,
+        "baselineN": 115,
         "observedEffect": null,
         "zMean": null,
         "zWin": null,
@@ -1963,78 +2695,78 @@
       {
         "factor": "cold (<40F)",
         "unit": "total-points",
-        "n": 1,
+        "n": 3,
         "winPct": 1,
-        "meanEffect": 56,
-        "baselineMean": 44.96,
-        "baselineN": 106,
-        "observedEffect": 11.04,
-        "zMean": null,
-        "zWin": 0.82,
+        "meanEffect": 37,
+        "baselineMean": 44.73,
+        "baselineN": 112,
+        "observedEffect": -7.73,
+        "zMean": -0.78,
+        "zWin": 1.43,
         "reliability": "small-sample",
         "currentAdjustment": "extreme cold load only below -7C",
-        "derivedAdjustment2026": 0.4
+        "derivedAdjustment2026": -0.8
       },
       {
         "factor": "cool (40-60F)",
         "unit": "total-points",
-        "n": 37,
-        "winPct": 0.595,
-        "meanEffect": 44.86,
-        "baselineMean": 45.17,
-        "baselineN": 70,
-        "observedEffect": -0.31,
-        "zMean": -0.11,
-        "zWin": -0.05,
+        "n": 39,
+        "winPct": 0.59,
+        "meanEffect": 44.03,
+        "baselineMean": 44.79,
+        "baselineN": 76,
+        "observedEffect": -0.76,
+        "zMean": -0.28,
+        "zWin": -0.16,
         "reliability": "not-significant",
         "currentAdjustment": "none",
-        "derivedAdjustment2026": -0.2
+        "derivedAdjustment2026": -0.5
       },
       {
         "factor": "mild (60-75F)",
         "unit": "total-points",
-        "n": 48,
-        "winPct": 0.646,
-        "meanEffect": 45.35,
-        "baselineMean": 44.83,
-        "baselineN": 59,
-        "observedEffect": 0.52,
-        "zMean": 0.19,
-        "zWin": 0.91,
+        "n": 51,
+        "winPct": 0.647,
+        "meanEffect": 45.67,
+        "baselineMean": 43.63,
+        "baselineN": 64,
+        "observedEffect": 2.04,
+        "zMean": 0.77,
+        "zWin": 0.92,
         "reliability": "not-significant",
         "currentAdjustment": "none",
-        "derivedAdjustment2026": 0.3
+        "derivedAdjustment2026": 1.4
       },
       {
         "factor": "hot (75F+)",
         "unit": "total-points",
-        "n": 21,
-        "winPct": 0.476,
-        "meanEffect": 44.24,
-        "baselineMean": 45.27,
-        "baselineN": 86,
-        "observedEffect": -1.03,
-        "zMean": -0.3,
-        "zWin": -1.27,
+        "n": 22,
+        "winPct": 0.455,
+        "meanEffect": 43.82,
+        "baselineMean": 44.7,
+        "baselineN": 93,
+        "observedEffect": -0.88,
+        "zMean": -0.26,
+        "zWin": -1.55,
         "reliability": "small-sample",
         "currentAdjustment": "extreme heat load only above 32C",
-        "derivedAdjustment2026": -0.5
+        "derivedAdjustment2026": -0.4
       }
     ],
     "rain": {
       "factor": "rain >= 1mm in game window",
       "unit": "total-points",
-      "n": 19,
-      "winPct": 0.684,
-      "meanEffect": 42,
-      "baselineMean": 45.73,
-      "baselineN": 88,
-      "observedEffect": -3.73,
-      "zMean": -0.89,
-      "zWin": 0.84,
+      "n": 24,
+      "winPct": 0.708,
+      "meanEffect": 39.46,
+      "baselineMean": 45.87,
+      "baselineN": 91,
+      "observedEffect": -6.41,
+      "zMean": -1.8,
+      "zWin": 1.22,
       "reliability": "small-sample",
       "currentAdjustment": "rainLoad reduces passingTD/FG/XP, raises turnovers",
-      "derivedAdjustment2026": -1.6
+      "derivedAdjustment2026": -2
     },
     "snow": {
       "factor": "any snowfall in game window",
@@ -2042,8 +2774,8 @@
       "n": 0,
       "winPct": null,
       "meanEffect": null,
-      "baselineMean": 45.07,
-      "baselineN": 107,
+      "baselineMean": 44.53,
+      "baselineN": 115,
       "observedEffect": null,
       "zMean": null,
       "zWin": null,
@@ -2055,96 +2787,96 @@
       {
         "factor": "short (<500 mi)",
         "unit": "away-margin",
-        "n": 47,
-        "winPct": 0.426,
-        "meanEffect": -0.15,
-        "baselineMean": -0.59,
-        "baselineN": 116,
-        "observedEffect": 0.44,
-        "zMean": 0.18,
-        "zWin": -0.96,
-        "reliability": "not-significant",
-        "currentAdjustment": "none (distance itself not modeled)",
-        "derivedAdjustment2026": 0.3
-      },
-      {
-        "factor": "medium (500-1000 mi)",
-        "unit": "away-margin",
-        "n": 60,
-        "winPct": 0.483,
-        "meanEffect": -0.1,
-        "baselineMean": -0.67,
-        "baselineN": 103,
-        "observedEffect": 0.57,
-        "zMean": 0.25,
-        "zWin": -0.03,
+        "n": 48,
+        "winPct": 0.438,
+        "meanEffect": -0.06,
+        "baselineMean": -0.62,
+        "baselineN": 131,
+        "observedEffect": 0.56,
+        "zMean": 0.24,
+        "zWin": -0.79,
         "reliability": "not-significant",
         "currentAdjustment": "none (distance itself not modeled)",
         "derivedAdjustment2026": 0.4
       },
       {
-        "factor": "long (1000-2000 mi)",
+        "factor": "medium (500-1000 mi)",
         "unit": "away-margin",
-        "n": 36,
-        "winPct": 0.583,
-        "meanEffect": 0.42,
-        "baselineMean": -0.71,
-        "baselineN": 127,
-        "observedEffect": 1.13,
-        "zMean": 0.44,
-        "zWin": 1.34,
+        "n": 67,
+        "winPct": 0.463,
+        "meanEffect": -0.46,
+        "baselineMean": -0.47,
+        "baselineN": 112,
+        "observedEffect": 0.01,
+        "zMean": 0,
+        "zWin": -0.48,
         "reliability": "not-significant",
         "currentAdjustment": "none (distance itself not modeled)",
-        "derivedAdjustment2026": 0.7
+        "derivedAdjustment2026": 0
+      },
+      {
+        "factor": "long (1000-2000 mi)",
+        "unit": "away-margin",
+        "n": 43,
+        "winPct": 0.581,
+        "meanEffect": 0.05,
+        "baselineMean": -0.63,
+        "baselineN": 136,
+        "observedEffect": 0.68,
+        "zMean": 0.29,
+        "zWin": 1.44,
+        "reliability": "not-significant",
+        "currentAdjustment": "none (distance itself not modeled)",
+        "derivedAdjustment2026": 0.4
       },
       {
         "factor": "cross-country (2000+ mi)",
         "unit": "away-margin",
-        "n": 20,
-        "winPct": 0.45,
-        "meanEffect": -3.85,
-        "baselineMean": 0.01,
-        "baselineN": 143,
-        "observedEffect": -3.86,
-        "zMean": -1.38,
-        "zWin": -0.33,
+        "n": 21,
+        "winPct": 0.476,
+        "meanEffect": -2.48,
+        "baselineMean": -0.2,
+        "baselineN": 158,
+        "observedEffect": -2.28,
+        "zMean": -0.76,
+        "zWin": -0.1,
         "reliability": "small-sample",
         "currentAdjustment": "none (distance itself not modeled)",
-        "derivedAdjustment2026": -1.7
+        "derivedAdjustment2026": -1
       }
     ],
     "timezone": [
       {
         "factor": "away travels east 2+ zones",
-        "n": 13,
-        "awayWinPct": 0.538,
-        "baselineAwayWinPct": 0.48,
-        "meanAwayMargin": -2.85,
-        "observedAwayMarginEffect": -2.59,
-        "zMean": -0.8,
-        "zWin": 0.4,
+        "n": 15,
+        "awayWinPct": 0.533,
+        "baselineAwayWinPct": 0.482,
+        "meanAwayMargin": -3.73,
+        "observedAwayMarginEffect": -3.56,
+        "zMean": -1.13,
+        "zWin": 0.38,
         "reliability": "small-sample",
         "currentAdjustment": "travel penalty 0.25-1.0 pts to home",
-        "derivedAdjustment2026": -0.9
+        "derivedAdjustment2026": -1.3
       },
       {
         "factor": "away travels west 2+ zones",
-        "n": 15,
-        "awayWinPct": 0.467,
-        "baselineAwayWinPct": 0.486,
-        "meanAwayMargin": -2.73,
-        "observedAwayMarginEffect": -2.5,
-        "zMean": -0.6,
-        "zWin": -0.15,
+        "n": 18,
+        "awayWinPct": 0.5,
+        "baselineAwayWinPct": 0.484,
+        "meanAwayMargin": -1.06,
+        "observedAwayMarginEffect": -0.65,
+        "zMean": -0.17,
+        "zWin": 0.13,
         "reliability": "small-sample",
         "currentAdjustment": "none",
-        "derivedAdjustment2026": -0.9
+        "derivedAdjustment2026": -0.3
       }
     ],
     "rest": [
       {
         "factor": "very short week (<=4 days)",
-        "n": 20,
+        "n": 26,
         "winPct": 0.5,
         "meanMargin": 0,
         "observedMarginEffect": 0,
@@ -2156,36 +2888,36 @@
       },
       {
         "factor": "short week (5 days)",
-        "n": 0,
-        "winPct": null,
-        "meanMargin": null,
-        "observedMarginEffect": null,
-        "zMean": null,
-        "zWin": null,
+        "n": 2,
+        "winPct": 0.5,
+        "meanMargin": 0,
+        "observedMarginEffect": 0,
+        "zMean": 0,
+        "zWin": 0.01,
         "reliability": "small-sample",
         "currentAdjustment": "-0.4 pts",
         "derivedAdjustment2026": 0
       },
       {
         "factor": "extended rest (9-11 days)",
-        "n": 22,
-        "winPct": 0.773,
-        "meanMargin": 9.14,
-        "observedMarginEffect": 9.88,
-        "zMean": 4.11,
-        "zWin": 2.69,
+        "n": 26,
+        "winPct": 0.731,
+        "meanMargin": 7.69,
+        "observedMarginEffect": 8.36,
+        "zMean": 3.65,
+        "zWin": 2.49,
         "reliability": "small-sample",
         "currentAdjustment": "+0.3 pts",
         "derivedAdjustment2026": 2
       },
       {
         "factor": "post-bye (12+ days)",
-        "n": 20,
-        "winPct": 0.8,
-        "meanMargin": 7.7,
-        "observedMarginEffect": 8.26,
-        "zMean": 2.42,
-        "zWin": 2.81,
+        "n": 24,
+        "winPct": 0.708,
+        "meanMargin": 6.63,
+        "observedMarginEffect": 7.15,
+        "zMean": 2.27,
+        "zWin": 2.15,
         "reliability": "small-sample",
         "currentAdjustment": "+0.6 pts",
         "derivedAdjustment2026": 2
@@ -2194,33 +2926,33 @@
     "restDifferential": [
       {
         "factor": "home rest edge 3-6 days",
-        "n": 13,
-        "homeWinPct": 0.692,
-        "meanHomeMargin": 6.15,
-        "observedHomeMarginEffect": 6.72,
-        "zMean": 1.9,
+        "n": 15,
+        "homeWinPct": 0.667,
+        "meanHomeMargin": 5.27,
+        "observedHomeMarginEffect": 5.6,
+        "zMean": 1.76,
         "reliability": "small-sample",
         "currentAdjustment": "+0.4 pts home",
         "derivedAdjustment2026": 2
       },
       {
         "factor": "home rest edge 7+ days",
-        "n": 11,
-        "homeWinPct": 1,
-        "meanHomeMargin": 13.64,
-        "observedHomeMarginEffect": 14.2,
-        "zMean": 4.08,
+        "n": 12,
+        "homeWinPct": 0.917,
+        "meanHomeMargin": 12.25,
+        "observedHomeMarginEffect": 12.59,
+        "zMean": 3.61,
         "reliability": "small-sample",
         "currentAdjustment": "+0.8 pts home",
         "derivedAdjustment2026": 2
       },
       {
         "factor": "away rest edge 3+ days",
-        "n": 17,
-        "homeWinPct": 0.294,
-        "meanHomeMargin": -6.35,
-        "observedHomeMarginEffect": -5.79,
-        "zMean": -1.59,
+        "n": 20,
+        "homeWinPct": 0.35,
+        "meanHomeMargin": -5.8,
+        "observedHomeMarginEffect": -5.46,
+        "zMean": -1.57,
         "reliability": "small-sample",
         "currentAdjustment": "-0.4/-0.8 pts home",
         "derivedAdjustment2026": -2
@@ -2229,24 +2961,24 @@
     "consecutiveRoadGames": [
       {
         "factor": "2nd consecutive road game",
-        "n": 45,
-        "awayWinPct": 0.489,
-        "meanAwayMargin": -1.33,
-        "observedAwayMarginEffect": -1.26,
-        "zMean": -0.51,
-        "zWin": -0.03,
+        "n": 52,
+        "awayWinPct": 0.481,
+        "meanAwayMargin": -1.04,
+        "observedAwayMarginEffect": -0.85,
+        "zMean": -0.37,
+        "zWin": -0.18,
         "reliability": "not-significant",
         "currentAdjustment": "-0.2 pts away",
-        "derivedAdjustment2026": -0.8
+        "derivedAdjustment2026": -0.6
       },
       {
         "factor": "3rd+ consecutive road game",
         "n": 2,
         "awayWinPct": 0,
         "meanAwayMargin": -3,
-        "observedAwayMarginEffect": -2.92,
-        "zMean": -1.24,
-        "zWin": -1.38,
+        "observedAwayMarginEffect": -2.81,
+        "zMean": -1.2,
+        "zWin": -1.39,
         "reliability": "small-sample",
         "currentAdjustment": "-0.4 pts away",
         "derivedAdjustment2026": -0.2
@@ -2257,10 +2989,10 @@
     {
       "week": 1,
       "gamesCompleted": 16,
-      "gamesWithValidPredictions": 1,
-      "winnerAccuracy": 1,
-      "marginMae": 21,
-      "residualMean": 21,
+      "gamesWithValidPredictions": 0,
+      "winnerAccuracy": null,
+      "marginMae": null,
+      "residualMean": null,
       "residualSd": null,
       "leagueHomeWinPct": 0.625,
       "leagueHomeMargin": 0.81,
@@ -2277,11 +3009,11 @@
     {
       "week": 2,
       "gamesCompleted": 32,
-      "gamesWithValidPredictions": 16,
-      "winnerAccuracy": 0.563,
-      "marginMae": 13.75,
-      "residualMean": -1.87,
-      "residualSd": 16.27,
+      "gamesWithValidPredictions": 0,
+      "winnerAccuracy": null,
+      "marginMae": null,
+      "residualMean": null,
+      "residualSd": null,
       "leagueHomeWinPct": 0.531,
       "leagueHomeMargin": 0.19,
       "domeMeanTotal": 46.08,
@@ -2297,11 +3029,11 @@
     {
       "week": 3,
       "gamesCompleted": 48,
-      "gamesWithValidPredictions": 32,
+      "gamesWithValidPredictions": 16,
       "winnerAccuracy": 0.563,
-      "marginMae": 11.25,
-      "residualMean": -0.75,
-      "residualSd": 14.62,
+      "marginMae": 8.75,
+      "residualMean": 0.38,
+      "residualSd": 13.21,
       "leagueHomeWinPct": 0.583,
       "leagueHomeMargin": 0.88,
       "domeMeanTotal": 48.06,
@@ -2317,11 +3049,11 @@
     {
       "week": 4,
       "gamesCompleted": 64,
-      "gamesWithValidPredictions": 48,
+      "gamesWithValidPredictions": 16,
       "winnerAccuracy": 0.563,
-      "marginMae": 10.69,
-      "residualMean": -1.9,
-      "residualSd": 13.54,
+      "marginMae": 8.75,
+      "residualMean": 0.38,
+      "residualSd": 13.21,
       "leagueHomeWinPct": 0.571,
       "leagueHomeMargin": 0.94,
       "domeMeanTotal": 49.14,
@@ -2337,11 +3069,11 @@
     {
       "week": 5,
       "gamesCompleted": 79,
-      "gamesWithValidPredictions": 63,
-      "winnerAccuracy": 0.613,
-      "marginMae": 10.65,
-      "residualMean": -1.89,
-      "residualSd": 13.35,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.519,
       "leagueHomeMargin": 0.48,
       "domeMeanTotal": 49.56,
@@ -2357,11 +3089,11 @@
     {
       "week": 6,
       "gamesCompleted": 93,
-      "gamesWithValidPredictions": 77,
-      "winnerAccuracy": 0.618,
-      "marginMae": 10.3,
-      "residualMean": -2.53,
-      "residualSd": 12.74,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.511,
       "leagueHomeMargin": 0.42,
       "domeMeanTotal": 49.52,
@@ -2377,11 +3109,11 @@
     {
       "week": 7,
       "gamesCompleted": 107,
-      "gamesWithValidPredictions": 91,
-      "winnerAccuracy": 0.622,
-      "marginMae": 10.57,
-      "residualMean": -3.27,
-      "residualSd": 13,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.495,
       "leagueHomeMargin": -0.29,
       "domeMeanTotal": 48.57,
@@ -2397,11 +3129,11 @@
     {
       "week": 8,
       "gamesCompleted": 121,
-      "gamesWithValidPredictions": 105,
-      "winnerAccuracy": 0.654,
-      "marginMae": 10.56,
-      "residualMean": -2.62,
-      "residualSd": 13.02,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.521,
       "leagueHomeMargin": 0.79,
       "domeMeanTotal": 48.18,
@@ -2417,11 +3149,11 @@
     {
       "week": 9,
       "gamesCompleted": 136,
-      "gamesWithValidPredictions": 120,
-      "winnerAccuracy": 0.689,
-      "marginMae": 10.01,
-      "residualMean": -2.57,
-      "residualSd": 12.45,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.5,
       "leagueHomeMargin": 0.18,
       "domeMeanTotal": 48.18,
@@ -2437,11 +3169,11 @@
     {
       "week": 10,
       "gamesCompleted": 150,
-      "gamesWithValidPredictions": 134,
-      "winnerAccuracy": 0.692,
-      "marginMae": 9.91,
-      "residualMean": -2.36,
-      "residualSd": 12.4,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.479,
       "leagueHomeMargin": -0.38,
       "domeMeanTotal": 48.15,
@@ -2457,11 +3189,11 @@
     {
       "week": 11,
       "gamesCompleted": 163,
-      "gamesWithValidPredictions": 147,
-      "winnerAccuracy": 0.692,
-      "marginMae": 9.93,
-      "residualMean": -1.93,
-      "residualSd": 12.39,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
       "leagueHomeWinPct": 0.516,
       "leagueHomeMargin": 0.62,
       "domeMeanTotal": 48.52,
@@ -2473,6 +3205,26 @@
       "secondRoadGameAwayMargin": -1.33,
       "tzEastN": 13,
       "tzEastAwayMargin": -2.85
+    },
+    {
+      "week": 12,
+      "gamesCompleted": 179,
+      "gamesWithValidPredictions": 17,
+      "winnerAccuracy": 0.529,
+      "marginMae": 9.65,
+      "residualMean": -1.06,
+      "residualSd": 14.09,
+      "leagueHomeWinPct": 0.514,
+      "leagueHomeMargin": 0.62,
+      "domeMeanTotal": 49.23,
+      "outdoorMeanTotal": 44.53,
+      "rainMeanTotal": 39.46,
+      "postByeN": 24,
+      "postByeMeanMargin": 6.63,
+      "secondRoadGameN": 52,
+      "secondRoadGameAwayMargin": -1.04,
+      "tzEastN": 15,
+      "tzEastAwayMargin": -3.73
     }
   ]
 }
