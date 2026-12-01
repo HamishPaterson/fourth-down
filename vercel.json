@@ -99,6 +99,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "0 9 * * *"
+    },
+    {
       "path": "/api/nfl/odds?refreshMarket=player_anytime_td",
       "schedule": "30 19 * * *"
     }

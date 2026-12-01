@@ -47,6 +47,9 @@ export async function handler(req, res) {
   if (String(req.query?.action || "").toLowerCase() === "track-record") {
     return handleTrackRecord(req, res);
   }
+  if (String(req.query?.action || "").toLowerCase() === "weekly-backup") {
+    return handleWeeklyBackup(req, res);
+  }
   if (String(req.query?.action || "").toLowerCase() === "winning-splits") {
     return handleWinningSplits(req, res);
   }
@@ -323,6 +326,19 @@ async function handleWinningSplits(req, res, { loadGames = loadSeasonGames } = {
   }
 }
 export { handleWinningSplits };
+
+// Daily Vercel cron: starts the weekly GitHub job if GitHub skipped it (see api-lib/weeklyRunBackup.js).
+async function handleWeeklyBackup(req, res, { run } = {}) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isTrustedJob(req.headers?.authorization)) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const runBackup = run || (await import("../../api-lib/weeklyRunBackup.js")).runWeeklyBackup;
+    return res.status(200).json(await runBackup());
+  } catch (error) {
+    return res.status(502).json({ error: error instanceof Error ? error.message : "Backup check failed" });
+  }
+}
+export { handleWeeklyBackup };
 
 // Every Best Bet and Weekly Multi graded at the saved price, for the Results page. Read only.
 async function handleTrackRecord(req, res, { createClient = createServerClient, load = loadTrackRecord } = {}) {
