@@ -87,7 +87,9 @@ export async function readPredictionOdds(client, now, context) {
   return merged;
 }
 
-export function createServerPredictionInputLoader({ weeklyNetwork, sourceGames, weeklyCutoff } = {}) {
+// personnelCutoffs: optional Map of `${away}:${home}` to that game's kickoff, used by the late injury
+// refresh so each game reads injury news up to its own kickoff (still never after it).
+export function createServerPredictionInputLoader({ weeklyNetwork, sourceGames, weeklyCutoff, personnelCutoffs = null } = {}) {
   if (weeklyNetwork) validateWeeklyOpponentNetwork(weeklyNetwork, weeklyNetwork.season, weeklyNetwork.week);
   const networkHandler = weeklyNetwork ? createOpponentNetworkHandler({
     loadNetwork: async (season, week) => {
@@ -106,7 +108,8 @@ export function createServerPredictionInputLoader({ weeklyNetwork, sourceGames, 
       // Standings (home/road records) do not feed predictions: home field uses its prior and the
       // 2026 external venue factors. Turning them on changes predictions and needs testing first.
       standings: STANDINGS_AVAILABLE ? once(`standings:${season}`, () => invoke(standings, { season }).then((body) => body.data)) : Promise.resolve(null),
-      personnel: invoke(personnel, query, weeklyCutoff ? { predictionCutoff: weeklyCutoff } : {}),
+      personnel: invoke(personnel, query, (personnelCutoffs?.get(`${away}:${home}`) || weeklyCutoff)
+        ? { predictionCutoff: personnelCutoffs?.get(`${away}:${home}`) || weeklyCutoff } : {}),
       kicker: invoke(kicker, { ...query, season: season - 1 }),
       teamForm: invoke(teamForm, query, sourceGames ? { predictionSeasonGames: sourceGames } : {}),
       opponentNetwork: invoke(networkHandler, query),

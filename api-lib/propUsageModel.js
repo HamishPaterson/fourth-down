@@ -187,9 +187,21 @@ export function createPropUsageModel(logs, options = {}) {
       games: (byPlayer[playerId] || []).filter((game) => game.week < week).length, version: PROP_MODEL_VERSION };
   }
 
+  // How often the player's real stat cleared this line in the most recent games before the week
+  // (every game played, low-snap ones included: a hit rate should hide nothing).
+  function hitRate({ playerId, week, marketKey, line, last = 10 }) {
+    const value = Number(line);
+    if (!ACTUAL[marketKey] || line === null || line === undefined || line === "" || !Number.isFinite(value)) return null;
+    const games = (byPlayer[playerId] || []).filter((row) => row.week < Number(week)).slice(-last);
+    if (!games.length) return null;
+    const results = games.map((row) => ACTUAL[marketKey](row));
+    return { games: games.length, over: results.filter((result) => result > value).length,
+      under: results.filter((result) => result < value).length, line: value };
+  }
+
   function game(playerId, week) {
     return (byPlayer[playerId] || []).find((row) => row.week === Number(week)) || null;
   }
 
-  return { probability, project, game, markets: PROP_MODEL_MARKETS, latestWeek: logs?.latestWeek ?? null, version: PROP_MODEL_VERSION };
+  return { probability, project, game, hitRate, markets: PROP_MODEL_MARKETS, latestWeek: logs?.latestWeek ?? null, version: PROP_MODEL_VERSION };
 }

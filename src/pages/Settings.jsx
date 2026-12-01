@@ -6,8 +6,11 @@ import TeamPicker from "../components/TeamPicker.jsx";
 import { PatchNotesList } from "../components/PatchNotes.jsx";
 import { PATCH_NOTES } from "../patchNotes.js";
 import { ResponsibleGamblingSettings } from "../components/ResponsibleGambling.jsx";
+import PushAlertsSetting from "../components/PushAlertsSetting.jsx";
+import { GAMBLING_REGIONS, isRegion } from "../services/gamblingRegions.js";
 
-export default function Settings({ favoriteTeam, onSave, onNavigate }) {
+export default function Settings({ favoriteTeam, onSave, onNavigate, gamblingRegion = "OTHER", onChangeGamblingRegion, savingRegion = false }) {
+  const legalAge = GAMBLING_REGIONS[isRegion(gamblingRegion) ? gamblingRegion : "OTHER"].age;
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [picking, setPicking] = useState(false);
@@ -54,6 +57,7 @@ export default function Settings({ favoriteTeam, onSave, onNavigate }) {
             </button>
           </div>
           <p className="note settings-team-note">The app uses your team's colours. Your choice is saved to your account.</p>
+          <PushAlertsSetting />
           {saved && <p className="success">Favourite team saved</p>}
           {saveError && <p role="alert">{saveError}</p>}
         </section>
@@ -74,9 +78,9 @@ export default function Settings({ favoriteTeam, onSave, onNavigate }) {
         <section className="card settings-card" id="gambling-help">
           <div className="settings-card-heading">
             <span className="settings-icon"><HeartHandshake size={20} /></span>
-            <div><small>18+ ONLY</small><h2>Gambling help</h2></div>
+            <div><small>{legalAge}+ ONLY</small><h2>Gambling help</h2></div>
           </div>
-          <ResponsibleGamblingSettings />
+          <ResponsibleGamblingSettings region={gamblingRegion} onChangeRegion={onChangeGamblingRegion} saving={savingRegion} />
         </section>
 
         <section className="card settings-card settings-patch-notes-card" id="patch-notes">

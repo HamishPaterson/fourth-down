@@ -29,6 +29,10 @@ import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsServi
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
+import YourPicks from "../components/YourPicks.jsx";
+import WeekRecap from "../components/WeekRecap.jsx";
+import { weekRecap } from "../services/weekRecap.js";
+import { sameGameIdea } from "../services/sameGameIdeas.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 
 const SEASON = 2026;
@@ -334,6 +338,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
     (row) => row.oddsPick && row.oddsPick !== row.fourthDownPick
   ).length;
 
+  const recap = useMemo(() => weekRecap(predictions), [predictions]);
+
   const closeGames = predictions.filter(
     (row) => projectedMargin(row) <= 3
   ).length;
@@ -376,6 +382,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         </div>
       </div>
 
+      {recap && <WeekRecap recap={recap} week={week} />}
+
       {days.length > 1 && (
         <nav className="picks-days" aria-label="Game day">
           {["all", ...days].map((value) => (
@@ -392,6 +400,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
       )}
 
       {featured && <FeaturedBet featured={featured} onOpen={onOpen} />}
+
+      {predictions.length > 0 && <YourPicks games={predictions} />}
 
       {sorted.length === 0 ? (
         <div className="card empty predictions-empty">
@@ -422,6 +432,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
       {weeklyParlay?.status !== "none" && <WeeklyParlay parlay={weeklyParlay} week={weeklyParlay?.week} />}
 
+      {!recap && (
       <section className="picks-glance" aria-label="This week at a glance">
         <h2>At a glance</h2>
         <div className="predictions-summary-grid">
@@ -431,6 +442,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           <PredictionSummary icon={<CircleHelp size={20} />} label="Close games" value={closeGames} />
         </div>
       </section>
+      )}
 
       <div className="schedule-status">{status}</div>
 
@@ -661,7 +673,7 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle }) {
             )}
           </div>
           {tab === "bets" && bestBetsAvailable
-            ? <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
+            ? <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} pick={prediction.fourthDownPick} />
             : <PickScorePanel prediction={prediction} />}
           <TeamNewsNote prediction={prediction} />
           {canOpen && (
@@ -1023,7 +1035,7 @@ export function PredictionCard({ prediction, onOpen, oddsEvent }) {
 
         </>
       ) : (
-        <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
+        <BestBetsPanel bestBets={prediction.bestBets} kickoff={prediction.kickoff} awayCode={prediction.awayCode} homeCode={prediction.homeCode} pick={prediction.fourthDownPick} />
       )}
       <TeamNewsNote prediction={prediction} />
       {typeof onOpen === "function" && prediction.game && (
@@ -1049,7 +1061,37 @@ export function PredictionCard({ prediction, onOpen, oddsEvent }) {
   );
 }
 
-function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode }) {
+// "Over 60.5 in 5 of the last 8 games": how often this line would have won recently.
+export function hitRateText(bet) {
+  const rate = bet?.hitRate;
+  if (!rate?.games) return null;
+  const under = /\bUnder\b/.test(String(bet.selection || ""));
+  const hits = under ? rate.under : rate.over;
+  return `Hit rate: ${under ? "under" : "over"} ${rate.line} in ${hits} of the last ${rate.games} game${rate.games === 1 ? "" : "s"}`;
+}
+
+// Linked legs from this game's Best Bets, with no combined price (see sameGameIdeas.js).
+function SameGameIdea({ idea }) {
+  return (
+    <section className="same-game-idea" aria-label="Same-game multi idea">
+      <small>SAME-GAME MULTI IDEA</small>
+      <strong>Legs that tell the same story: {idea.pick} win</strong>
+      <ol>
+        {idea.legs.map((leg) => (
+          <li key={leg.selection}>
+            <span>{formatFullPlayerSelection(leg.selection)}<em>{leg.market}</em></span>
+            <b>{formatAustralianOdds(leg.decimalOdds, leg.price)}</b>
+          </li>
+        ))}
+      </ol>
+      <p>These legs are linked, so bookmakers price them together for less than multiplying the prices above, and some
+        won't allow the combination. Check your bookmaker's same-game multi price; there's no combined price or chance here.</p>
+    </section>
+  );
+}
+
+function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode, pick }) {
+  const idea = sameGameIdea(bestBets, { pick, awayCode, homeCode });
   const recommendations = bestBets?.recommendations || [];
   const started = Number.isFinite(new Date(kickoff || 0).getTime()) && Date.now() >= new Date(kickoff).getTime();
   return (
@@ -1065,6 +1107,7 @@ function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode }) {
           {playerDiagnosticSummary(bestBets)}
         </p>
       )}
+      {idea && <SameGameIdea idea={idea} />}
       {!recommendations.length ? (
         <div className="best-bets-empty">
           <strong>No Best Bets</strong>
@@ -1097,6 +1140,7 @@ function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode }) {
                 <span><small>Est. EV</small><strong>+{formatPercent(bet.expectedValue)}</strong></span>
                 {worthItText(bet) && <span className="best-bet-worth"><small>Worth it at</small><strong>{worthItText(bet)}</strong></span>}
               </div>
+              {hitRateText(bet) && <p className="best-bet-hit-rate">{hitRateText(bet)}</p>}
               <p>{bet.reason}</p>
               <p className="best-bet-why">
                 <strong>Why it qualified:</strong> {bet.qualificationReason}

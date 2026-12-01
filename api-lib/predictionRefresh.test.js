@@ -113,7 +113,7 @@ afterEach(() => {
   if (key === undefined) delete process.env.BALLDONTLIE_API_KEY; else process.env.BALLDONTLIE_API_KEY = key;
 });
 async function run({ db = database(), dryRun = true, method = "POST", authorization = "Bearer mock-refresh-secret",
-  build = fixture, ...overrides } = {}) {
+  build = fixture, body = {}, ...overrides } = {}) {
   let loads = 0, generators = 0, generated = 0;
   const dependencies = {
     batchLimit: 14,
@@ -127,7 +127,7 @@ async function run({ db = database(), dryRun = true, method = "POST", authorizat
   };
   const handler = createPredictionRefreshHandler(dependencies);
   const res = response();
-  await handler({ method, headers: { authorization }, body: { dryRun } }, res);
+  await handler({ method, headers: { authorization }, body: { dryRun, ...body } }, res);
   return { db, res, loads, generators, generated };
 }
 
@@ -934,4 +934,41 @@ test("separate production requests share one schedule instead of refetching it",
   }
   assert.equal(seen.length, 3);
   assert.equal(providerCalls, 1);
+});
+
+test("late injury refresh re-runs only games more than an hour away, with each game's own personnel cutoff", async () => {
+  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
+  const weekend = [
+    { ...games[0], sourceDate: at(-40) },   // Thursday night: already played
+    { ...games[1], sourceDate: at(0.5) },   // kicks off in 30 minutes
+    { ...games[2], sourceDate: at(20) },    // Sunday
+    { ...games[3], sourceDate: at(44) },    // Monday
+  ];
+  const old = new Date(NOW.getTime() - 3 * 3600000);
+  const saved = weekend.map((game) => ({ ...fixture(game, old), authoritative: true }));
+  saved[0].actualWinner = saved[0].homeCode;
+  let cutoffs = null;
+  const { res, db } = await run({
+    db: database(saved), dryRun: true, body: { injuryRefresh: true },
+    resolveContext: (_, __, ___, options) => { assert.equal(options?.afterFirstKickoff, true); return { ...context, cutoff: weekend[0].sourceDate, games: weekend }; },
+    createGenerator: ({ personnelCutoffs }) => { cutoffs = personnelCutoffs; return async (game) => fixture(game, NOW); },
+  });
+  assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
+  assert.equal(res.body.injuryRefresh, true);
+  assert.equal(res.body.processed, 2, "only the Sunday and Monday games");
+  assert.equal(res.body.reused, 2);
+  assert.equal(cutoffs.get(`${weekend[2].away}:${weekend[2].home}`), weekend[2].sourceDate);
+  assert.deepEqual(db.writes, []);
+});
+
+test("late injury refresh leaves a game alone when it was refreshed in the last two hours, and can't prepare the Multi", async () => {
+  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
+  const weekend = [{ ...games[2], sourceDate: at(20) }];
+  const recent = new Date(NOW.getTime() - 3600000);
+  const { res } = await run({ db: database([{ ...fixture(weekend[0], recent), authoritative: true }]), body: { injuryRefresh: true },
+    resolveContext: () => ({ ...context, games: weekend }) });
+  assert.equal(res.statusCode, 200, res.body?.error);
+  assert.equal(res.body.processed, 0);
+  const refused = await run({ body: { injuryRefresh: true, prepareWeeklyLock: true } });
+  assert.equal(refused.res.statusCode, 400);
 });

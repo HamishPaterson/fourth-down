@@ -1,48 +1,87 @@
-// Responsible-gambling information shown on every page and in Settings. Fourth Down publishes
-// tips and statistics; it takes no bets. These are the national Australian services.
+// Responsible-gambling information for the user's region: a footer on every page, a Settings
+// section, and the notice new accounts accept once. Fourth Down publishes tips; it takes no bets.
+import { useState } from "react";
+import { ABOUT_OUR_TIPS, GAMBLING_REGIONS, isRegion } from "../services/gamblingRegions.js";
 
-export const GAMBLING_HELP = {
-  phone: "1800 858 858",
-  phoneHref: "tel:1800858858",
-  site: "https://www.gamblinghelponline.org.au",
-  betStop: "https://www.betstop.gov.au",
-};
+const regionInfo = (region) => GAMBLING_REGIONS[isRegion(region) ? region : "OTHER"];
+const telHref = (phone) => `tel:${String(phone).replace(/[^0-9+]/g, "")}`;
 
-export function ResponsibleGamblingFooter() {
+function HelpLink({ item }) {
+  return <>
+    <a href={item.href} target="_blank" rel="noreferrer">{item.label}</a>
+    {item.phone && <> (<a href={telHref(item.phone)}>{item.phone}</a>)</>}
+  </>;
+}
+
+export function ResponsibleGamblingFooter({ region }) {
+  const info = regionInfo(region);
+  const [first, ...rest] = info.help;
   return (
     <footer className="responsible-gambling" aria-label="Gambling help">
-      <strong>18+ only.</strong>{" "}
+      <strong>{info.age}+ only.</strong>{" "}
       Fourth Down's tips are opinions built from statistics, not guarantees. Only bet what you can afford to lose.{" "}
-      Free, confidential help 24/7: <a href={GAMBLING_HELP.phoneHref}>{GAMBLING_HELP.phone}</a> or{" "}
-      <a href={GAMBLING_HELP.site} target="_blank" rel="noreferrer">Gambling Help Online</a>.{" "}
-      Block yourself from every Australian betting site with{" "}
-      <a href={GAMBLING_HELP.betStop} target="_blank" rel="noreferrer">BetStop</a>.
+      Free help: <HelpLink item={first} />
+      {rest.map((item) => <span key={item.label}>{" · "}<HelpLink item={item} /></span>)}.
     </footer>
   );
 }
 
-export function ResponsibleGamblingSettings() {
+export function RegionSelect({ value, onChange, disabled = false, id = "gambling-region" }) {
+  return (
+    <label className="gambling-region-select" htmlFor={id}>
+      <span>Where do you live?</span>
+      <select id={id} value={isRegion(value) ? value : "OTHER"} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+        {Object.entries(GAMBLING_REGIONS).map(([code, item]) => <option key={code} value={code}>{item.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function RegionGamblingDetails({ region }) {
+  const info = regionInfo(region);
   return (
     <ul className="responsible-gambling-list">
-      <li>
-        <strong>Talk to someone</strong>
-        <span>Gambling Help Online is free and confidential, any time: call <a href={GAMBLING_HELP.phoneHref}>{GAMBLING_HELP.phone}</a> or
-          chat at <a href={GAMBLING_HELP.site} target="_blank" rel="noreferrer">gamblinghelponline.org.au</a>.</span>
+      <li><strong>The law where you live</strong>{info.rules.map((rule) => <span key={rule}>{rule}</span>)}</li>
+      <li><strong>Talk to someone</strong>
+        {info.help.map((item) => <span key={item.label}><HelpLink item={item} />: {item.detail}.</span>)}
       </li>
-      <li>
-        <strong>Take a break from betting</strong>
-        <span><a href={GAMBLING_HELP.betStop} target="_blank" rel="noreferrer">BetStop</a> is the national self-exclusion
-          register: one sign-up blocks you from every licensed Australian betting site for 3 months to life.</span>
-      </li>
-      <li>
-        <strong>Set limits with your bookmaker</strong>
-        <span>Every licensed Australian bookmaker must let you set a deposit limit. Set it before you bet, not after a loss.</span>
-      </li>
-      <li>
-        <strong>What our tips are</strong>
-        <span>Fourth Down's picks come from a statistical model and lose often. Our own record is on the Results page.
-          We take no bets and earn nothing when you bet.</span>
-      </li>
+      <li><strong>What our tips are</strong>{ABOUT_OUR_TIPS.map((line) => <span key={line}>{line}</span>)}</li>
     </ul>
+  );
+}
+
+export function ResponsibleGamblingSettings({ region, onChangeRegion, saving = false }) {
+  return <>
+    {onChangeRegion && <RegionSelect value={region} onChange={onChangeRegion} disabled={saving} id="settings-gambling-region" />}
+    <RegionGamblingDetails region={region} />
+  </>;
+}
+
+// The notice a new account accepts once: region, its rules and help, and an age confirmation.
+// onAccept(region) is called only when the box is ticked.
+export function GamblingNoticeForm({ initialRegion, onAccept, busy = false, submitLabel = "Accept and continue", embedded = false }) {
+  const [region, setRegion] = useState(isRegion(initialRegion) ? initialRegion : "OTHER");
+  const [agreed, setAgreed] = useState(false);
+  const info = regionInfo(region);
+  const accept = (
+    <label className="gambling-notice-agree">
+      <input type="checkbox" name="gamblingNotice" checked={agreed} required onChange={(event) => setAgreed(event.target.checked)} />
+      <span>I am {info.age} or over (or the legal betting age where I live, if higher), and I understand Fourth Down's tips
+        are not advice and can lose.</span>
+    </label>
+  );
+  const body = <>
+    <h2>Before you start: gambling and the law</h2>
+    <RegionSelect value={region} onChange={(value) => { setRegion(value); setAgreed(false); }} disabled={busy} />
+    <input type="hidden" name="gamblingRegion" value={region} />
+    <RegionGamblingDetails region={region} />
+    {accept}
+  </>;
+  if (embedded) return <div className="gambling-notice">{body}</div>;
+  return (
+    <form className="gambling-notice" onSubmit={(event) => { event.preventDefault(); if (agreed) onAccept(region); }}>
+      {body}
+      <button className="primary" type="submit" disabled={busy || !agreed}>{submitLabel}</button>
+    </form>
   );
 }

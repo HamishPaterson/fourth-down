@@ -24,6 +24,7 @@ import { getAuthClient } from "./services/supabaseAuth.js";
 import TeamPicker from "./components/TeamPicker.jsx";
 import { WhatsNewDialog } from "./components/PatchNotes.jsx";
 import { ResponsibleGamblingFooter } from "./components/ResponsibleGambling.jsx";
+import { currentRegion, isRegion, rememberRegion } from "./services/gamblingRegions.js";
 import { LATEST_PATCH_NOTES, markPatchNotesSeen, shouldShowPatchNotes } from "./patchNotes.js";
 
 export default function App() {
@@ -34,6 +35,18 @@ export default function App() {
   const favoriteTeam = teamChoice.team;
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showWhatsNew, setShowWhatsNew] = useState(() => shouldShowPatchNotes());
+  const [gamblingRegion, setGamblingRegion] = useState(() => currentRegion());
+  const [savingRegion, setSavingRegion] = useState(false);
+
+  async function changeGamblingRegion(region) {
+    if (!isRegion(region)) return;
+    setGamblingRegion(region);
+    rememberRegion(region);
+    setSavingRegion(true);
+    try { await getAuthClient().auth.updateUser({ data: { gambling_region: region } }); }
+    catch (error) { console.warn("Region could not be saved to your account", error); }
+    finally { setSavingRegion(false); }
+  }
 
   function closeWhatsNew() {
     markPatchNotesSeen(LATEST_PATCH_NOTES.id);
@@ -54,6 +67,9 @@ export default function App() {
         const auth = getAuthClient();
         const { data } = await auth.auth.getSession();
         if (!active || !data?.session?.user) return;
+        const region = currentRegion(data.session.user);
+        setGamblingRegion(region);
+        rememberRegion(region);
         const saved = accountFavoriteTeam(data.session.user);
         const local = readFavoriteTeamChoice();
         if (saved !== undefined) {
@@ -276,8 +292,9 @@ export default function App() {
         {page === "predictions" && <Predictions onOpen={openMatchup} favoriteTeam={favoriteTeam} onOpenTeam={openTeamByCode} />}
         {page === "results" && <Results />}
         {page === "data-health" && <DataHealth />}
-        {page === "settings" && <Settings favoriteTeam={favoriteTeam} onSave={saveFavoriteTeam} onNavigate={navigateTo} />}
-        <ResponsibleGamblingFooter />
+        {page === "settings" && <Settings favoriteTeam={favoriteTeam} onSave={saveFavoriteTeam} onNavigate={navigateTo}
+          gamblingRegion={gamblingRegion} onChangeGamblingRegion={changeGamblingRegion} savingRegion={savingRegion} />}
+        <ResponsibleGamblingFooter region={gamblingRegion} />
       </main>
     </div>
   );

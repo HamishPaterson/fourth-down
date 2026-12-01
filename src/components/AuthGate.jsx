@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { getAuthClient } from "../services/supabaseAuth.js";
 import { createAuthSession } from "../services/authSession.js";
+import { GamblingNoticeForm } from "./ResponsibleGambling.jsx";
+import { detectRegion, gamblingNoticeRecord, needsGamblingNotice, rememberRegion } from "../services/gamblingRegions.js";
 
 const ApprovedApp = lazy(() => import("../App.jsx"));
 
@@ -10,6 +12,7 @@ export default function AuthGate() {
   const [busy, setBusy] = useState(false);
   const [createAccount, setCreateAccount] = useState(false);
   const [message, setMessage] = useState(null);
+  const [noticeAccepted, setNoticeAccepted] = useState(null);
   const controller = useRef(null);
   useEffect(() => {
     let auth;
@@ -42,14 +45,34 @@ export default function AuthGate() {
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email")).trim();
     const password = String(fields.get("password"));
+    const region = String(fields.get("gamblingRegion") || "");
     void act(async () => {
       if (createAccount) {
-        await controller.current.signUp(email, password);
+        if (fields.get("gamblingNotice") !== "on") throw new Error("Please read and accept the gambling notice.");
+        const notice = gamblingNoticeRecord(region);
+        await controller.current.signUp(email, password, { gambling_notice: notice, gambling_region: region });
+        rememberRegion(region);
         setMessage("Account created. Check your email if confirmation is required. Access requires administrator approval.");
       } else {
         await controller.current.signIn(email, password);
       }
     });
+  }
+  // New accounts accept the gambling notice once, on first sign-in, if they didn't at sign-up.
+  const user = state.session?.user;
+  if (state.status === "approved" && needsGamblingNotice(user) && noticeAccepted !== user.id) {
+    return <main className="auth-page">
+      <section className="card auth-card gambling-notice-card">
+        <h1>Fourth Down</h1>
+        <GamblingNoticeForm initialRegion={detectRegion()} busy={busy} onAccept={(region) => act(async () => {
+          await controller.current.updateMetadata({ gambling_notice: gamblingNoticeRecord(region), gambling_region: region });
+          rememberRegion(region);
+          setNoticeAccepted(user.id);
+        })} />
+        {actionError && <p role="alert">{actionError}</p>}
+        <button type="button" disabled={busy} onClick={() => act(() => controller.current.signOut())}>Sign out</button>
+      </section>
+    </main>;
   }
   if (state.status === "approved") {
     return <>
@@ -83,6 +106,7 @@ export default function AuthGate() {
           <label>Email<input name="email" type="email" autoComplete="email" required /></label>
           <label>Password<input name="password" type="password" minLength={6}
             autoComplete={createAccount ? "new-password" : "current-password"} required /></label>
+          {createAccount && <GamblingNoticeForm embedded initialRegion={detectRegion()} />}
           <button className="primary" type="submit" disabled={busy}>{createAccount ? "Create account" : "Sign in"}</button>
         </form>
         <button type="button" disabled={busy} onClick={() => {

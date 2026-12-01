@@ -39,29 +39,68 @@
 .header-team-button { box-shadow: 0 0 0 2px var(--accent); }
 .header-team-button img { width: 30px; height: 30px; object-fit: contain; }
 
-/* ---------- Bottom menu: icons, with the current page as a labelled pill ---------- */
+/* ---------- Bottom menu: a bar docked to the bottom edge, icon over name ---------- */
+:root { --bottom-nav-height: 62px; }
 .bottom-nav,
 .premium-nav.bottom-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: min(440px, calc(100vw - 24px));
-  padding: 0 8px;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  /* Full width on phones; on wide screens the five items stay grouped in the middle. */
+  padding: 0 max(0px, calc((100vw - 640px) / 2)) env(safe-area-inset-bottom, 0px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  border: 0;
+  border-top: 1px solid var(--fd-line, rgba(255, 255, 255, .1));
+  border-radius: 0;
+  background: var(--fd-surface);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, .35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .bottom-nav .nav-button,
 .premium-nav .nav-button {
-  flex: 0 0 52px;
-  flex-direction: row;
-  width: 52px;
-  min-height: 52px;
-  padding: 0;
-  gap: 8px;
-  border-radius: 26px;
+  height: var(--bottom-nav-height);
+  min-height: 0;
+  width: auto;
+  padding: 8px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  color: var(--fd-muted, #9ca3af);
+  background: transparent;
+  box-shadow: none;
 }
-.bottom-nav .nav-button span { display: none; }
+.bottom-nav .nav-button span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.bottom-nav .nav-button:hover,
+.premium-nav .nav-button:hover { color: var(--fd-text, #fff); background: transparent; }
 .bottom-nav .nav-button.active,
-.premium-nav .nav-button.active { flex: 0 0 auto; width: auto; padding: 0 20px; }
-.bottom-nav .nav-button.active span { display: inline; font-size: 14px; font-weight: 700; }
+.premium-nav .nav-button.active { color: var(--accent); background: transparent; box-shadow: none; }
+.bottom-nav .nav-button.active svg,
+.premium-nav .nav-button.active svg { color: var(--accent); }
+@media (max-width: 760px) { :root { --bottom-nav-height: 62px; } } /* overrides the old floating sizes */
 
 /* ---------- Picks ---------- */
 .picks-page { display: grid; gap: 16px; }
@@ -766,3 +805,75 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .line-movement-backed { color: #4ade80; }
 .line-movement-drifted { color: #f87171; }
 .line-movement-steady { color: var(--fd-muted); }
+
+/* Gambling notice: accepted once by new accounts (sign-up or first sign-in), and the region picker in Settings. */
+.gambling-notice { display: grid; gap: 14px; margin: 16px 0; padding: 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 18px; background: rgba(255,255,255,.04); text-align: left; }
+.gambling-notice h2 { margin: 0; font-size: 22px; }
+.gambling-notice-card { max-width: 620px; }
+.gambling-region-select { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.gambling-region-select select { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: var(--fd-ground, #0b0d12); color: var(--fd-text, #fff); font: inherit; }
+#settings-gambling-region { max-width: 320px; }
+.settings-card .gambling-region-select { margin-bottom: 14px; }
+.gambling-notice-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.gambling-notice-agree input { width: 20px; height: 20px; min-height: 0; margin-top: 2px; flex: none; accent-color: var(--fd-accent, #e8402e); }
+
+/* Your picks (Picks page) and your record (Results page). */
+.your-picks { margin: 18px 0; padding: 18px; }
+.your-picks-heading { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.your-picks-heading small, .your-picks-record-head small { display: block; color: var(--fd-muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.your-picks-heading strong { font-family: "Barlow Condensed", sans-serif; font-size: 26px; text-transform: uppercase; }
+.your-picks-heading em { color: var(--fd-muted); font-style: normal; font-size: 14px; font-weight: 600; }
+.your-picks-note { margin: 10px 0 12px; color: var(--fd-muted); font-size: 14px; line-height: 1.5; }
+.your-picks-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.your-picks-list li { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.04); flex-wrap: wrap; }
+.your-pick-at { color: var(--fd-muted); font-size: 12px; }
+.your-pick-team { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.your-pick-team.chosen { border-color: var(--fd-accent, #e8402e); background: color-mix(in srgb, var(--fd-accent, #e8402e) 22%, transparent); }
+.your-pick-team:disabled { cursor: default; opacity: .7; }
+.your-pick-team.chosen:disabled { opacity: 1; }
+.your-pick-lock { display: inline-flex; align-items: center; gap: 4px; width: 100%; justify-content: center; color: var(--fd-muted); font-size: 12px; }
+.your-picks-error { color: #ff8a80; font-size: 14px; }
+.your-picks-record { margin: 18px 0; padding: 18px; }
+.your-picks-record-head h3 { margin: 2px 0 12px; }
+.your-picks-record-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.your-picks-record-cell { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.04); text-align: center; }
+.your-picks-record-cell.you { background: color-mix(in srgb, var(--fd-accent, #e8402e) 18%, transparent); }
+.your-picks-record-cell small { color: var(--fd-muted); font-size: 12px; font-weight: 700; }
+.your-picks-record-cell strong { font-family: "Barlow Condensed", sans-serif; font-size: 32px; }
+.your-picks-record-cell span { color: var(--fd-muted); font-size: 13px; }
+@media (max-width: 560px) { .your-picks-record-cell strong { font-size: 26px; } .your-picks-record-grid { gap: 6px; } }
+.best-bet-hit-rate { display: inline-block; margin: 8px 0 0; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 700; }
+
+/* Push alerts switch in Settings. */
+.push-alerts-setting { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.04); }
+.push-alerts-setting div { display: grid; gap: 3px; }
+.push-alerts-setting span { color: var(--fd-muted); font-size: 13px; line-height: 1.45; }
+.push-alerts-toggle { min-width: 64px; min-height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.push-alerts-toggle.on { background: var(--fd-accent, #e8402e); border-color: transparent; }
+.push-alerts-toggle:disabled { opacity: .5; cursor: default; }
+
+/* Same-game multi idea in Best Bets. */
+.same-game-idea { display: grid; gap: 8px; margin: 14px 0; padding: 16px; border: 1px dashed rgba(255,255,255,.22); border-radius: 18px; background: rgba(255,255,255,.03); }
+.same-game-idea small { color: var(--fd-muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.same-game-idea strong { font-size: 17px; }
+.same-game-idea ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: leg; }
+.same-game-idea li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.same-game-idea li span { display: grid; gap: 2px; font-weight: 600; }
+.same-game-idea li em { color: var(--fd-muted); font-size: 12px; font-style: normal; font-weight: 500; }
+.same-game-idea p { margin: 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
+.auth-card .gambling-notice-agree, .gambling-notice .gambling-notice-agree { display: flex; gap: 10px; align-items: flex-start; }
+.auth-card .gambling-notice-agree input, .gambling-notice .gambling-notice-agree input { width: 20px; height: 20px; padding: 0; border-radius: 4px; flex: none; margin-top: 2px; }
+.auth-card .gambling-notice .responsible-gambling-list span { font-weight: 400; }
+
+/* How the week went: replaces At a glance once every game is final. */
+.week-recap .predictions-summary-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.week-recap-tile strong { font-variant-numeric: tabular-nums; }
+.week-recap-tile.is-up strong { color: #4ade80; }
+.week-recap-tile.is-down strong { color: #f87171; }
+.week-recap-detail { display: block; margin-top: 2px; color: var(--fd-muted); font-size: 13px; line-height: 1.3; }
+.week-recap-lines { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.week-recap-lines li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); line-height: 1.4; }
+.week-recap-lines li svg { flex: 0 0 auto; margin-top: 2px; }
+.week-recap-lines .is-best svg { color: #4ade80; }
+.week-recap-lines .is-miss svg { color: #f87171; }
+.week-recap-note { margin: 10px 4px 0; color: var(--fd-muted); font-size: 13px; }

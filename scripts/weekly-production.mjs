@@ -55,11 +55,12 @@ export async function refreshOdds(call, { sleep = pause, log = () => {}, markets
   return results;
 }
 
-export async function refreshPredictions(call, week, { sleep = pause, log = () => {}, maxCalls = 40, maxFailures = 6 } = {}) {
+// injuryRefresh: the weekend run after the NFL's final injury reports (late-injury-refresh.yml).
+export async function refreshPredictions(call, week, { sleep = pause, log = () => {}, maxCalls = 40, maxFailures = 6, injuryRefresh = false } = {}) {
   let failures = 0;
   for (let index = 0; index < maxCalls; index += 1) {
     const { status, body } = await call("/api/nfl/game-stats?action=refresh-predictions",
-      { method: "POST", body: { dryRun: false, prepareWeeklyLock: true } });
+      { method: "POST", body: injuryRefresh ? { dryRun: false, injuryRefresh: true } : { dryRun: false, prepareWeeklyLock: true } });
     if (status === 401 || status === 403) throw new Error("Production rejected the job credentials");
     if (status !== 200) {
       failures += 1;
@@ -96,9 +97,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   if (!inSeason(new Date())) { console.log("Outside the 2026 regular season; nothing to do."); process.exit(0); }
   const week = getCalendarWeek(), log = (line) => console.log(new Date().toISOString(), line);
   const call = createClient({ base: process.env.PRODUCTION_URL || "https://fourth-down-coral.vercel.app", secret: process.env.CRON_SECRET });
+  if (process.argv.includes("--injury-refresh")) {
+    // Odds come from the daily snapshot crons; the locked Multi is never touched.
+    await refreshPredictions(call, week, { log, injuryRefresh: true });
+    const summary = `## Week ${week} late injury refresh
+
+Complete: every game more than an hour from kickoff now uses the latest injury reports. Started games and the locked Multi were left alone.`;
+    console.log(summary);
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+    process.exit(0);
+  }
   const odds = await refreshOdds(call, { log });
   await refreshPredictions(call, week, { log });
   const multi = await proposeMulti(call);
+  // Push alert that the week's picks are out (sent once; off until VAPID keys are set).
+  const alert = await call(`/api/nfl/game-stats?action=send-alert&kind=picks-ready&week=${week}`);
+  log(`push alert: ${alert.body?.status || alert.body?.error || alert.status}`);
   const summary = [`## Week ${week} is ready`, "", "| Market | Result | Rows |", "|---|---|---|",
     ...odds.map((row) => `| ${row.market} | ${row.status} | ${row.rows} |`), "", `**Weekly Multi:** ${multi.status} ${(multi.blocking || []).join(", ")}`,
     ...(multi.legs?.length ? ["", "| Game | Pick | Odds | Realistic chance |", "|---|---|---|---|",

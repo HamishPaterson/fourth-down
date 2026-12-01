@@ -18,8 +18,12 @@ import externalFactors from "../src/services/externalFactors2026Data.js";
 const finiteTree = (value) => typeof value === "number" ? Number.isFinite(value)
   : !value || typeof value !== "object" || Object.values(value).every(finiteTree);
 const identity = (game) => `${game.away}:${game.home}`;
+export const INJURY_REFRESH_MIN_LEAD_MS = 60 * 60 * 1000;
+export const INJURY_REFRESH_MIN_AGE_MS = 2 * 60 * 60 * 1000;
 
-export function predictionRefreshContext(sourceGames, now, external = externalFactors) {
+// afterFirstKickoff: the late injury refresh may run after the week's first game has started;
+// started games are then skipped, never refreshed.
+export function predictionRefreshContext(sourceGames, now, external = externalFactors, { afterFirstKickoff = false } = {}) {
   const season = dataset.season;
   const { week } = getCurrentWeekWindow(now.getTime());
   const selected = new Map(), teams = new Set(), scheduleIds = new Map();
@@ -60,7 +64,7 @@ export function predictionRefreshContext(sourceGames, now, external = externalFa
   const games = [...selected.values()].sort((a, b) => Date.parse(a.sourceDate) - Date.parse(b.sourceDate) || identity(a).localeCompare(identity(b)));
   if (!games.length) throw new Error("Current-week prediction schedule unavailable");
   const cutoff = games[0].sourceDate;
-  if (Date.parse(cutoff) <= now.getTime()) throw new Error("Prediction refresh prohibited after the weekly first kickoff");
+  if (!afterFirstKickoff && Date.parse(cutoff) <= now.getTime()) throw new Error("Prediction refresh prohibited after the weekly first kickoff");
   const metrics = dataset.metricsByWeek?.[week];
   if (!metrics || games.some((g) => [g.away, g.home].some((code) =>
     Date.parse(metrics[code]?.situational?.cutoff) !== Date.parse(cutoff)))) {
@@ -135,7 +139,12 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const now = getNow();
       const dryRun = req.method !== "POST" || req.body?.dryRun !== false;
       const sourceGames = await readSchedule(dataset.season, { deadline: Date.now() + 55000 });
-      const context = await resolveContext(sourceGames, now);
+      // Late injury refresh (after the NFL's final injury reports): re-runs only games more than an
+      // hour from kickoff whose prediction is over two hours old, reading injury news up to each
+      // game's own kickoff. It never touches the locked Multi, started or graded games.
+      const injuryRefresh = req.body?.injuryRefresh === true;
+      if (injuryRefresh && req.body?.prepareWeeklyLock === true) return res.status(400).json({ error: "Injury refresh can't prepare the Multi" });
+      const context = await resolveContext(sourceGames, now, undefined, { afterFirstKickoff: injuryRefresh });
       context.games = [...context.games].sort((a, b) =>
         Date.parse(a.sourceDate) - Date.parse(b.sourceDate) || identity(a).localeCompare(identity(b)));
       if (context.season === 2026 && context.week === 7) throw new Error("HISTORICAL_WEEK_7_PRESERVED");
@@ -168,6 +177,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
           .then((network) => createGenerator({
             weeklyNetwork: validateWeeklyOpponentNetwork(network, context.season, context.week),
             sourceGames, weeklyCutoff: context.cutoff,
+            personnelCutoffs: injuryRefresh ? new Map(context.games.map((entry) => [identity(entry), entry.sourceDate])) : null,
           }));
         return (await generator)(game, odds, now);
       };
@@ -178,6 +188,24 @@ export function createPredictionRefreshHandler(overrides = {}) {
       for (let index = 0; index < context.games.length; index += 3) {
         generated.push(...await Promise.all(context.games.slice(index, index + 3).map(async (game) => {
           const existing = prior.get(identity(game));
+          if (injuryRefresh) {
+            const due = existing?.authoritative && !existing.frozenAt && !existing.actualWinner && !existing.gradedAt &&
+              Date.parse(existing.kickoff) === Date.parse(game.sourceDate) &&
+              Date.parse(game.sourceDate) > now.getTime() + INJURY_REFRESH_MIN_LEAD_MS &&
+              !(Date.parse(existing.generatedAt) >= now.getTime() - INJURY_REFRESH_MIN_AGE_MS);
+            if (!due) { reused++; return null; }
+            if (selected >= batchLimit) { remaining++; return null; }
+            selected++;
+            processedGames.push(game);
+            repriced.set(identity(game), existing.generatedAt);
+            try {
+              const snapshot = await generate(game);
+              if (predictionMissingExternalFactors(snapshot)) throw new Error("Missing current active external-factor evidence");
+              return snapshot;
+            } catch (error) {
+              throw new Error(`${game.away} at ${game.home}: ${error instanceof Error ? error.message : "Prediction generation failed"}`, { cause: error });
+            }
+          }
           const currentEvent = findOddsForGame(odds?.events, game);
           const currentOddsAvailable = currentEvent?.bookmakers?.some((book) => book.markets?.some((market) =>
             market.key && market.outcomes?.some((outcome) => Number(outcome.price) > 1)));
@@ -255,7 +283,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
         }
       }
       return res.status(200).json({
-        status: dryRun ? "dry run" : "refreshed", dryRun, prepareWeeklyLock, season: context.season, week: context.week,
+        status: dryRun ? "dry run" : "refreshed", dryRun, prepareWeeklyLock, injuryRefresh, season: context.season, week: context.week,
         predictionFeatureVersion: PREDICTION_FEATURE_VERSION, networkComputations: generator ? 1 : 0,
         processed: snapshots.length, regenerated: snapshots.length, remaining, complete: remaining === 0,
         generated: snapshots.length, reused, writes: dryRun ? 0 : snapshots.length,

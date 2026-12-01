@@ -50,6 +50,9 @@ export async function handler(req, res) {
   if (String(req.query?.action || "").toLowerCase() === "weekly-backup") {
     return handleWeeklyBackup(req, res);
   }
+  if (String(req.query?.action || "").toLowerCase() === "send-alert") {
+    return handleSendAlert(req, res);
+  }
   if (String(req.query?.action || "").toLowerCase() === "winning-splits") {
     return handleWinningSplits(req, res);
   }
@@ -326,6 +329,30 @@ async function handleWinningSplits(req, res, { loadGames = loadSeasonGames } = {
   }
 }
 export { handleWinningSplits };
+
+// Push alerts, for scheduled jobs only (off until VAPID keys are set; see api-lib/pushAlerts.js).
+// kind=picks-ready after the weekly job; kind=multi-locked runs daily and sends once the week's Multi has locked.
+async function handleSendAlert(req, res, { createClient = createServerClient, now = () => new Date() } = {}) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isTrustedJob(req.headers?.authorization)) return res.status(401).json({ error: "Unauthorized" });
+  const kind = String(req.query.kind || "");
+  const { getCalendarWeek } = await import("../../src/services/weekLifecycle.js");
+  const { sendAlert, pushAlertsConfig } = await import("../../api-lib/pushAlerts.js");
+  if (!pushAlertsConfig()) return res.status(200).json({ status: "disabled", sent: 0 });
+  const season = 2026, week = Number(req.query.week) || getCalendarWeek(now());
+  try {
+    const client = createClient();
+    if (kind === "multi-locked") {
+      const { data, error } = await client.from("weekly_best_multis").select("locked_at,legs").eq("season", season).eq("week", week);
+      if (error) throw new Error("Multi state unavailable");
+      if (!(data || []).some((row) => row.locked_at && row.legs?.length)) return res.status(200).json({ status: "not locked", sent: 0 });
+    }
+    return res.status(200).json(await sendAlert(client, kind, { season, week }));
+  } catch (error) {
+    return res.status(502).json({ error: error instanceof Error ? error.message : "Alert not sent" });
+  }
+}
+export { handleSendAlert };
 
 // Daily Vercel cron: starts the weekly GitHub job if GitHub skipped it (see api-lib/weeklyRunBackup.js).
 async function handleWeeklyBackup(req, res, { run } = {}) {

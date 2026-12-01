@@ -1,0 +1,39 @@
+name: Late injury refresh
+
+# Re-runs predictions after the NFL's final injury reports, so a player ruled out late is in the pick.
+# Brisbane time (UTC+10):
+#   Saturday 7:37 am  after Friday's final reports (Sunday games)
+#   Sunday 8:37 am    after Saturday's reports (Monday games, and late-season Saturday games)
+# Only games more than an hour from kickoff are re-run; started games and the locked Weekly Multi
+# are never touched. Odds come from the daily snapshot jobs.
+# Off until the repository variable LATE_INJURY_REFRESH_ENABLED is "true" (Settings → Secrets and
+# variables → Actions → Variables). While off, the job is skipped and uses no Actions minutes.
+on:
+  schedule:
+    - cron: "37 21 * * 5"
+    - cron: "37 22 * * 6"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: vars.LATE_INJURY_REFRESH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Re-run predictions with the latest injury reports
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: node scripts/weekly-production.mjs --injury-refresh

@@ -55,10 +55,17 @@ export function createAuthSession(client, onChange) {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
     },
-    async signUp(email, password) {
-      const { error } = await client.auth.signUp({ email, password });
+    // metadata: preferences saved on the new account (the accepted gambling notice).
+    async signUp(email, password, metadata = null) {
+      const { error } = await client.auth.signUp({ email, password, ...(metadata ? { options: { data: metadata } } : {}) });
       if (error) throw error;
       // Approval is exclusively the server-managed app_users value.
+    },
+    // Saves preferences on the signed-in account, then re-reads the session.
+    async updateMetadata(data) {
+      const { data: result, error } = await client.auth.updateUser({ data });
+      if (error) throw error;
+      return result?.user || null;
     },
     async signOut() {
       const { error } = await client.auth.signOut();

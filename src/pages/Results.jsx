@@ -1,5 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { isValidCompletedResult, normalizeResultTeam as normalizeTeamCode } from "../services/gameResults.js";
+import { YourPicksRecord } from "../components/YourPicks.jsx";
+import { compareMyPicks } from "../services/userPicks.js";
 import {
   hasMigratedSharedLedger,
   migrateLocalPredictionLedger,
@@ -177,6 +179,8 @@ export default function Results() {
           detail={`Weeks 2+ · ${marketScoring.totalGraded} market-total games`}
         />
       </div>
+
+      <YourPicksRecord rows={filtered} compare={compareMyPicks} />
 
       <BettingRecord week={week} />
 

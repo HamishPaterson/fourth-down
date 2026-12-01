@@ -716,7 +716,9 @@ function buildPlayerBets(playerProjections, markets, personnelViews, game, propM
             : bet.expectedValue < MIN_PROP_EV ? "ev_below_threshold" : null;
       diagnostic(reason);
       result.push({ ...bet, playerId: player.playerId, personnelId: personnel.canonicalId, playerTeam: player.team,
-        ...(propModelView ? { propModel: propModelView.version, propModelGames: propModelView.games } : {}) });
+        ...(propModelView ? { propModel: propModelView.version, propModelGames: propModelView.games,
+          hitRate: propModel.hitRate?.({ playerId: personnel.canonicalId || player.personnelId || player.playerId,
+            week: Number(game?.week), marketKey: market.marketKey, line }) || null } : {}) });
     }
   }
 

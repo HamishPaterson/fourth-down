@@ -99,6 +99,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/nfl/game-stats?action=send-alert&kind=multi-locked",
+      "schedule": "45 23 * * *"
+    },
+    {
       "path": "/api/nfl/game-stats?action=weekly-backup",
       "schedule": "0 9 * * *"
     },

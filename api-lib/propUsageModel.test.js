@@ -77,3 +77,14 @@ test("props settle on the full-game stat", () => {
   assert.equal(propResult("player_anytime_td", game), null);
   assert.equal(propResult("player_receptions", null), null);
 });
+
+test("hit rates count how often the line was cleared in the latest earlier games", () => {
+  const model = createPropUsageModel(league());
+  const rate = model.hitRate({ playerId: "P0", week: 9, marketKey: "player_reception_yds", line: 15.5, last: 5 });
+  assert.equal(rate.games, 5);
+  assert.equal(rate.over + rate.under, 5);
+  const rows = league().players.P0.filter((row) => row[0] < 9).slice(-5);
+  assert.equal(rate.over, rows.filter((row) => row[5] > 15.5).length);
+  assert.equal(model.hitRate({ playerId: "P0", week: 1, marketKey: "player_reception_yds", line: 15.5 }), null);
+  assert.equal(model.hitRate({ playerId: "P0", week: 9, marketKey: "player_anytime_td", line: 0.5 }), null);
+});
