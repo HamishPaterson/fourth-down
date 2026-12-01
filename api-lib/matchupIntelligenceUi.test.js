@@ -143,8 +143,12 @@ test("Seattle-Denver shows the pressure matchup and only safe situational edges"
   assert.match(markup, /Broncos/);
   assert.match(markup, /Pressure \(sacks \+ hits\)/);
   const thirdDown = input.matchupIntelligence.signals.find((signal) => signal.layer === "thirdDownMatchup");
-  assert.equal(thirdDown.explanationSafe, false);
-  assert.doesNotMatch(markup, /Third down: \w+ edge/);
-  assert.match(markup, /Red zone: \w+ edge/);
+  // Third down is shown only when its effect on the final margin is safe to explain. (Before the
+  // simulation used fixed draws per drive, noise made this edge look reversed, so it was hidden.)
+  // A safe edge can still be left out when bigger ones fill the list, so: shown means safe.
+  assert.ok(!/Third down: \w+ edge/.test(markup) || thirdDown.explanationSafe);
+  const redZone = input.matchupIntelligence.signals.find((signal) => signal.layer === "redZoneMatchup");
+  assert.ok(!/Red zone: \w+ edge/.test(markup) || redZone.explanationSafe);
+  assert.match(markup, /(Third down|Red zone): \w+ edge/, "a safe situational edge is shown");
   assert.doesNotMatch(markup, /ablation|metric-specific|NaN|undefined|the opponent|the opposing team/i);
 });

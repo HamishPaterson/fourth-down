@@ -22,6 +22,8 @@ const RATING_BASELINE = 75;
 // Existing ingestion scale, now applied only inside the model, never stored as ESPN data.
 const FPI_MODEL_SCALE = 3;
 const BASE_PASS_RATIO = 0.6;
+// Possessions are clamped to 12.8 and rounded up at most once, so 13 drive slots always suffice.
+const MAX_SIMULATED_DRIVES = 13;
 const CORRELATED_MATCHUP_LAYERS = ["rushMatchup", "passMatchup", "successMatchup", "explosiveMatchup"];
 const SITUATIONAL_MATCHUP_LAYERS = ["thirdDownMatchup", "redZoneMatchup"];
 
@@ -1343,21 +1345,32 @@ function simulateScoringOutcomes({
   const random = createSeededRandom(seed);
   const outcomes = [];
 
+  // Every simulated game uses the same random draws in the same places, whatever happens on each
+  // drive: one for possessions, two for a defensive score, and three per drive slot. A small change
+  // in a rate then only changes the drives it should; with a variable number of draws, one flipped
+  // drive reshuffled every later draw and the average moved in jagged steps (up to 0.08 points
+  // the wrong way for a 0.01-point change).
   for (let simulation = 0; simulation < count; simulation += 1) {
     const possessions = stochasticRound(expectedPossessions, random);
     let passingTD = 0;
     let rushingTD = 0;
     let defensiveTD = random() < defensiveTouchdownRate ? 1 : 0;
+    const defensiveExtraPointDraw = random();
     let fieldGoalAttempts = 0;
     let fieldGoals = 0;
+    let offensiveExtraPoints = 0;
     const attemptBuckets = [];
 
-    for (let drive = 0; drive < possessions; drive += 1) {
+    for (let drive = 0; drive < MAX_SIMULATED_DRIVES; drive += 1) {
       const outcome = random();
+      const detail = random();
+      const extraPointDraw = random();
+      if (drive >= possessions) continue;
 
       if (outcome < touchdownDriveRate) {
-        if (random() < passingTouchdownShare) passingTD += 1;
+        if (detail < passingTouchdownShare) passingTD += 1;
         else rushingTD += 1;
+        if (extraPointDraw < extraPointMakeRate) offensiveExtraPoints += 1;
         continue;
       }
 
@@ -1366,7 +1379,7 @@ function simulateScoringOutcomes({
         const distanceDraw = (outcome - touchdownDriveRate) / fieldGoalAttemptRate;
         const bucket = chooseKickBucket(fieldGoalDistanceShares, distanceDraw);
         attemptBuckets.push(bucket);
-        if (random() < fieldGoalRatesByBucket[bucket]) fieldGoals += 1;
+        if (detail < fieldGoalRatesByBucket[bucket]) fieldGoals += 1;
       }
     }
 
@@ -1382,10 +1395,8 @@ function simulateScoringOutcomes({
     );
 
     const touchdowns = passingTD + rushingTD + defensiveTD;
-    let extraPoints = 0;
-    for (let attempt = 0; attempt < touchdowns; attempt += 1) {
-      if (random() < extraPointMakeRate) extraPoints += 1;
-    }
+    const extraPoints = offensiveExtraPoints
+      + (defensiveTD && defensiveExtraPointDraw < extraPointMakeRate ? 1 : 0);
 
     const twoPoint = 0;
     const safeties = 0;

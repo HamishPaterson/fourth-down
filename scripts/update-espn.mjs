@@ -87,19 +87,27 @@ export function buildQbrRows(seasonPayload, weekPayload, { referenceWeek, resolv
 }
 
 // ESPN athlete ids are the depth-chart player ids, which already carry the GSIS identity.
+// A player listed under two GSIS ids is refused when ESPN data is looked up for them (the
+// quarterbacks in QBR), so their ratings can't attach to the wrong player. Conflicts for anyone
+// else, such as an offensive lineman whose id NFLverse corrected mid-season, don't stop the update.
 export function identityResolver(teamArtifact, predictionWeek) {
   const byEspn = new Map();
+  const conflicts = new Map();
   for (let week = predictionWeek; week >= 2; week -= 1) {
     for (const metrics of Object.values(teamArtifact.metricsByWeek?.[week] || {})) {
       for (const player of metrics.expectedLineup?.roster || []) {
         if (!player.playerId || !/^00-\d{7}$/.test(player.gsisId || "")) continue;
-        const known = byEspn.get(String(player.playerId));
-        if (known && known !== player.gsisId) fail(`conflicting identity for ${player.name}`);
-        byEspn.set(String(player.playerId), player.gsisId);
+        const espnId = String(player.playerId);
+        const known = byEspn.get(espnId);
+        if (known && known !== player.gsisId) conflicts.set(espnId, player.name);
+        if (!known) byEspn.set(espnId, player.gsisId);
       }
     }
   }
-  return (espnId) => byEspn.get(espnId) || null;
+  return (espnId) => {
+    if (conflicts.has(String(espnId))) fail(`conflicting identity for ${conflicts.get(String(espnId))}`);
+    return byEspn.get(String(espnId)) || null;
+  };
 }
 
 export function serialize(data) {

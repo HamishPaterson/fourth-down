@@ -142,7 +142,9 @@ test("identities come from depth charts and conflicting ones are refused", () =>
     3: { A: { expectedLineup: { roster: [{ playerId: "9", gsisId: second, name: "X" }] } } } } });
   assert.equal(identityResolver(artifact("00-0000001"), 3)("9"), "00-0000001");
   assert.equal(identityResolver(artifact("00-0000001"), 3)("8"), null);
-  assert.throws(() => identityResolver(artifact("00-0000002"), 3), /conflicting identity/);
+  // A player with two ids is refused when looked up; anyone else still resolves.
+  assert.throws(() => identityResolver(artifact("00-0000002"), 3)("9"), /conflicting identity for X/);
+  assert.equal(identityResolver(artifact("00-0000002"), 3)("8"), null);
 });
 
 test("ESPN never runs before NFLverse, and nothing is written on failure", async () => {

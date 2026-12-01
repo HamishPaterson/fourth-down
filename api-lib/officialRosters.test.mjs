@@ -23,12 +23,13 @@ test("players off the official roster drop out; players on it are matched by any
   assert.equal(officiallyUnavailable(officialEntry("PIT", { gsis_id: "00-ir" }, index)), true);
 });
 
-test("a reported release removes a player even while the official roster still lists him", () => {
+// The official roster listed Rodgers for days after his release; the reported release keeps him
+// off either way (the official file dropped him in the Week 13 update).
+test("a reported release removes a player whether or not the official roster still lists him", () => {
   const rodgers = { playerId: "96", gsis_id: "00-0023459", full_name: "Aaron Rodgers" };
   assert.equal(reportedDeparture("PIT", rodgers).change, "released");
   assert.equal(reportedDeparture("NYJ", rodgers), null, "only at the team he left");
   assert.equal(onTeam("PIT", rodgers), false);
-  assert.ok(rosters.teams.PIT.some((p) => p.name === "Aaron Rodgers"), "the official file still has him");
 });
 
 test("the roster build keeps only the latest week and drops departures", () => {
