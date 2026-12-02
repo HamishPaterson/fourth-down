@@ -3,6 +3,19 @@ export function normalizeResultTeam(code) {
   return { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" }[normalized] || normalized;
 }
 
+// The bookies' pick comes from the moneyline. When a saved game has no moneyline but does have a
+// spread (Week 8 LV at NYJ), the spread favourite counts as the bookies' pick (owner's rule,
+// 2 Dec 2026). marketSpread is the home team's line: negative means the home team is favoured.
+// Applied when counting results only; the saved record isn't changed.
+export function withSpreadFavourite(row) {
+  if (!row || row.oddsPick) return row;
+  const spread = row.marketSpread === null || row.marketSpread === undefined || row.marketSpread === "" ? NaN : Number(row.marketSpread);
+  if (!Number.isFinite(spread) || spread === 0) return row;
+  const oddsPick = normalizeResultTeam(spread < 0 ? row.homeCode : row.awayCode);
+  const winner = normalizeResultTeam(row.actualWinner);
+  return { ...row, oddsPick, oddsPickFromSpread: true, oddsCorrect: winner ? oddsPick === winner : null };
+}
+
 export function isFinalGame(game) {
   if (game.completed === true) return true;
   const status = String(game.status || game.status_state || game.state || "").toLowerCase();

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from "react";
-import { isValidCompletedResult, normalizeResultTeam as normalizeTeamCode } from "../services/gameResults.js";
+import { isValidCompletedResult, normalizeResultTeam as normalizeTeamCode, withSpreadFavourite } from "../services/gameResults.js";
 import { YourPicksRecord } from "../components/YourPicks.jsx";
 import { compareMyPicks } from "../services/userPicks.js";
 import {
@@ -98,7 +98,7 @@ export default function Results() {
   }, []);
 
   const completed = useMemo(
-    () => rows.filter(isValidCompletedResult),
+    () => rows.filter(isValidCompletedResult).map(withSpreadFavourite),
     [rows]
   );
 
@@ -403,8 +403,10 @@ function isMissingScore(value) {
   return value === null || value === undefined || value === "";
 }
 
+// A tied game counts for nobody (owner's rule, 2 Dec 2026), the same as the leaderboard: nobody
+// picks a tie, and a tied moneyline is refunded.
 function calculateRecord(rows, correctKey, pickKey) {
-  const graded = rows.filter((row) => row[pickKey]);
+  const graded = rows.filter((row) => row[pickKey] && normalizeTeamCode(row.actualWinner) !== "TIE");
   const correct = graded.filter((row) => row[correctKey] === true).length;
   return {
     correct,

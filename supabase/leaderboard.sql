@@ -88,7 +88,9 @@ as $$
   ),
   finished as (
     select distinct on (season, week, away_code, home_code)
-      season, week, away_code, home_code, actual_winner, upper(market_pick) as favourite, fourth_down_correct, market_correct
+      season, week, away_code, home_code, actual_winner, fourth_down_correct,
+      -- The bookies' pick; with no moneyline saved, the spread favourite (home line negative = home).
+      coalesce(upper(market_pick), case when market_spread < 0 then home_code when market_spread > 0 then away_code end) as favourite
     from public.prediction_snapshots
     where season = p_season and (p_week is null or week = p_week) and actual_winner is not null
       and actual_winner <> 'TIE' -- a tie counts for nobody
@@ -122,8 +124,8 @@ as $$
     select 'fourth-down', 'Fourth Down', false, count(*) filter (where fourth_down_correct)::integer,
       count(*) filter (where fourth_down_correct is not null)::integer, null from finished
     union all
-    select 'bookies', 'Bookies'' favourite', false, count(*) filter (where market_correct)::integer,
-      count(*) filter (where market_correct is not null)::integer, null from finished
+    select 'bookies', 'Bookies'' favourite', false, count(*) filter (where favourite = actual_winner)::integer,
+      count(*) filter (where favourite is not null)::integer, null from finished
   )
   select ranked.* from ranked, allowed where allowed.ok
   order by ranked.rank nulls last, ranked.nickname;
