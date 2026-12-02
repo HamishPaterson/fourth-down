@@ -21,9 +21,11 @@ function PlayerPicks({ nickname, season, week }) {
   const shown = games.filter((game) => game.pick);
   if (!state.canView) {
     return <p className="leaderboard-picks-note"><EyeOff size={14} aria-hidden="true" />
-      {hidden ? `${hidden} Week ${week} pick${hidden === 1 ? "" : "s"} made. ` : ""}Lock in all your Week {week} picks to see everyone's, or wait for Thursday's kickoff.</p>;
+      Lock in all your Week {week} picks to see the picks of everyone else who has locked theirs.</p>;
   }
-  if (!shown.length) return <p className="leaderboard-picks-note">No Week {week} picks yet.</p>;
+  if (!shown.length) {
+    return <p className="leaderboard-picks-note">{hidden ? `They haven't locked their Week ${week} picks.` : `No Week ${week} picks yet.`}</p>;
+  }
   return (
     <div className="leaderboard-picks">
       <small>Week {week}</small>
@@ -34,11 +36,12 @@ function PlayerPicks({ nickname, season, week }) {
             <li key={`${game.awayCode}@${game.homeCode}`} className={result}>
               <span className="leaderboard-picks-game">{game.awayCode} at {game.homeCode}</span>
               <span className="leaderboard-picks-pick"><TeamLogo team={game.pick} size={20} />{game.pick}
-                {game.defaulted ? <em>home team</em> : !game.locked ? <em>not locked yet</em> : null}</span>
+                {game.defaulted && <em>home team</em>}</span>
             </li>
           );
         })}
       </ul>
+      {hidden > 0 && <p className="leaderboard-picks-note"><EyeOff size={14} aria-hidden="true" /> {hidden} more not locked yet.</p>}
     </div>
   );
 }
@@ -148,7 +151,7 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
           </ul>
         )}
       </>}
-      <p className="leaderboard-note">One point for each winner picked right. Ties share a place. A tied game counts for nobody. Lock in your picks for the week, then tap a name to see theirs; everyone's open up at Thursday's kickoff.</p>
+      <p className="leaderboard-note">One point for each winner picked right. Ties share a place. A tied game counts for nobody. Lock in your picks for the week, then tap a name to see theirs once they've locked too.</p>
     </section>
   );
 }

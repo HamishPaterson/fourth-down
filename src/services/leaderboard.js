@@ -57,9 +57,9 @@ export async function loadLeaderboard({ season, week = "all" }, client = getAuth
 
 export const percentRight = (row) => (row.picked ? Math.round((row.correct / row.picked) * 100) : null);
 
-// Another player's picks for a week. You see them once your own picks for that week are locked,
-// or once the week has locked (canView); until then they come back hidden. Unlocked picks of theirs
-// show with locked: false. Once the week locks, an unpicked game shows as the home team (defaulted).
+// Another player's picks for a week, locked for locked: once your own picks for that week are all
+// locked (canView), you see the picks they've locked too; anything they haven't locked comes back
+// hidden. Your own unpicked games show as the home team once the week locks (defaulted).
 export async function loadPlayerPicks({ nickname, season, week }, client = getAuthClient()) {
   const { data, error } = await client.rpc("fourth_down_player_picks", { p_nickname: nickname, p_season: season, p_week: Number(week) });
   if (error) {

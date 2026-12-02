@@ -115,12 +115,12 @@ $$;
 revoke all on function public.fourth_down_leaderboard(integer, integer) from public, anon;
 grant execute on function public.fourth_down_leaderboard(integer, integer) to authenticated;
 
--- Another player's picks for one week (tap a nickname on the leaderboard). Before the week locks
--- (its first kickoff), you see them only once all your own picks for that week are locked, so
--- nobody can look first and then pick (owner's rule, 2 Dec 2026). Once the week locks, anyone can
--- look. Your own picks always show. Picks the other player hasn't locked yet are shown and marked
--- (locked = false). Once the week locks, from Week 13, a game they didn't pick shows as the home
--- team (defaulted = true), as it's scored. Only players with a nickname can be viewed.
+-- Another player's picks for one week (tap a nickname on the leaderboard). Locked for locked
+-- (owner's rule, 2 Dec 2026): you see anyone's picks only once you've locked all your own picks for
+-- that week, and then only the picks they have locked too. A pick they haven't locked stays hidden,
+-- even after the week locks at its first kickoff. Your own picks always show, and once the week
+-- locks, from Week 13, a game you didn't pick shows as the home team (defaulted = true), as it's
+-- scored. Only players with a nickname can be viewed.
 drop function if exists public.fourth_down_player_picks(text, integer, integer);
 create function public.fourth_down_player_picks(p_nickname text, p_season integer, p_week integer)
 returns table (away_code text, home_code text, kickoff timestamptz, pick text, hidden boolean, locked boolean,
@@ -146,8 +146,8 @@ as $$
     select coalesce(now() >= (select min(kickoff) from public.prediction_snapshots where season = p_season and week = p_week), false) as passed
   ),
   viewer as (
-    select (select user_id from player) = auth.uid()
-      or week_lock.passed
+    select (select user_id from player) = auth.uid() as is_self,
+      (select user_id from player) = auth.uid()
       or not exists (
         select 1 from games g
         where not exists (
@@ -162,12 +162,11 @@ as $$
     where f.user_id = player.user_id and f.season = p_season and f.week = p_week
   )
   select g.away_code, g.home_code, g.kickoff,
-    case when not viewer.can_view then null
-         when p.pick is not null then p.pick
-         when week_lock.passed and p_week >= 13 then g.home_code end as pick,
-    p.pick is not null and not viewer.can_view as hidden,
+    case when viewer.is_self then coalesce(p.pick, case when week_lock.passed and p_week >= 13 then g.home_code end)
+         when viewer.can_view and p.locked_at is not null then p.pick end as pick,
+    p.pick is not null and not viewer.is_self and not (viewer.can_view and p.locked_at is not null) as hidden,
     p.locked_at is not null or week_lock.passed as locked,
-    viewer.can_view and p.pick is null and week_lock.passed and p_week >= 13 as defaulted,
+    viewer.is_self and p.pick is null and week_lock.passed and p_week >= 13 as defaulted,
     g.actual_winner,
     viewer.can_view
   from games g
