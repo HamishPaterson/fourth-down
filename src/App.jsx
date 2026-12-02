@@ -24,6 +24,8 @@ import {
 import { getAccentTheme } from "./services/teamAccent.js";
 import { getAuthClient } from "./services/supabaseAuth.js";
 import TeamPicker from "./components/TeamPicker.jsx";
+import PullToRefresh from "./components/PullToRefresh.jsx";
+import { refreshUrl } from "./services/pullToRefresh.js";
 import { WhatsNewDialog } from "./components/PatchNotes.jsx";
 import { ResponsibleGamblingFooter } from "./components/ResponsibleGambling.jsx";
 import { currentRegion, isRegion, rememberRegion } from "./services/gamblingRegions.js";
@@ -286,6 +288,7 @@ export default function App() {
           </button>
         </div>
       )}
+      <PullToRefresh onRefresh={() => refreshPage(page)} />
       {!teamChoice.decided && (
         <TeamPicker onConfirm={answerTeamPicker} onSkip={() => answerTeamPicker(null)} />
       )}
@@ -330,6 +333,11 @@ function getAppAssetSignature(sourceDocument) {
     .filter(Boolean)
     .sort();
   return assets.join("|");
+}
+
+// Pull-to-refresh reloads the app (fresh data and the latest version) on the same menu page.
+function refreshPage(page) {
+  window.location.replace(refreshUrl(window.location.href, page, LINKABLE_PAGES));
 }
 
 function reloadLatestAppVersion() {
