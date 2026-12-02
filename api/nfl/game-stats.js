@@ -331,7 +331,8 @@ async function handleWinningSplits(req, res, { loadGames = loadSeasonGames } = {
 export { handleWinningSplits };
 
 // Push alerts, for scheduled jobs only (off until VAPID keys are set; see api-lib/pushAlerts.js).
-// kind=picks-ready after the weekly job; kind=multi-locked runs daily and sends once the week's Multi has locked.
+// kind=picks-ready after the weekly job; kind=multi-locked runs daily and sends once the week's Multi has locked;
+// kind=lock-picks is sent by the owner and skips users who have already locked a pick this week.
 async function handleSendAlert(req, res, { createClient = createServerClient, now = () => new Date() } = {}) {
   res.setHeader("Cache-Control", "no-store");
   if (!isTrustedJob(req.headers?.authorization)) return res.status(401).json({ error: "Unauthorized" });
@@ -347,7 +348,13 @@ async function handleSendAlert(req, res, { createClient = createServerClient, no
       if (error) throw new Error("Multi state unavailable");
       if (!(data || []).some((row) => row.locked_at && row.legs?.length)) return res.status(200).json({ status: "not locked", sent: 0 });
     }
-    return res.status(200).json(await sendAlert(client, kind, { season, week }));
+    let skipUsers = new Set();
+    if (kind === "lock-picks") {
+      const { data, error } = await client.from("fan_picks").select("user_id").eq("season", season).eq("week", week).not("locked_at", "is", null);
+      if (error) throw new Error("Locked picks unavailable");
+      skipUsers = new Set((data || []).map((row) => row.user_id));
+    }
+    return res.status(200).json(await sendAlert(client, kind, { season, week, skipUsers }));
   } catch (error) {
     return res.status(502).json({ error: error instanceof Error ? error.message : "Alert not sent" });
   }

@@ -10,10 +10,11 @@ test("your picks are compared with Fourth Down and the bookies on the same finis
     row(12, "DAL", "PHI", null, "PHI", "PHI")];
   const picks = new Map([[pickKey(2026, 12, "SEA", "SF"), "SEA"], [pickKey(2026, 12, "KC", "LV"), "LV"], [pickKey(2026, 12, "DAL", "PHI"), "DAL"]]);
   const result = compareMyPicks(rows, picks);
-  assert.deepEqual([result.you.correct, result.you.total], [1, 2]);
-  assert.deepEqual([result.model.correct, result.model.total], [1, 2]);
-  assert.deepEqual([result.bookies.correct, result.bookies.total], [1, 2]);
-  assert.equal(result.games.length, 2, "an unpicked game and an unfinished game are left out");
+  // NE at NYJ wasn't picked, so it counts as the bookies' favourite (NE, right).
+  assert.deepEqual([result.you.correct, result.you.total], [2, 3]);
+  assert.deepEqual([result.model.correct, result.model.total], [1, 3]);
+  assert.deepEqual([result.bookies.correct, result.bookies.total], [2, 3]);
+  assert.equal(result.games.length, 3, "the unfinished game is left out");
 });
 
 test("a pick can't be saved after kickoff, or for a team not in the game", async () => {
@@ -62,7 +63,15 @@ test("My Picks lists each saved game once, earliest kickoff first, for the chose
     { season: 2026, week: 13, awayCode: "NE", homeCode: "NYJ", kickoff: "not a date" },
   ];
   assert.deepEqual(weekGames(snapshots, 13), [
-    { season: 2026, week: 13, awayCode: "SEA", homeCode: "SF", kickoff: "2026-12-05T01:15:00Z" },
-    { season: 2026, week: 13, awayCode: "KC", homeCode: "LV", kickoff: "2026-12-07T21:25:00Z" },
+    { season: 2026, week: 13, awayCode: "SEA", homeCode: "SF", kickoff: "2026-12-05T01:15:00Z", favourite: null },
+    { season: 2026, week: 13, awayCode: "KC", homeCode: "LV", kickoff: "2026-12-07T21:25:00Z", favourite: null },
   ]);
+});
+
+test("a game you skipped in a week you played counts as the bookies' favourite", () => {
+  const rows = [row(12, "SEA", "SF", "SF", "SF", "SF"), row(12, "KC", "LV", "LV", "KC", "KC"), row(11, "NE", "NYJ", "NE", "NYJ", "NE")];
+  const picks = new Map([[pickKey(2026, 12, "SEA", "SF"), "SF"]]);
+  const result = compareMyPicks(rows, picks);
+  assert.deepEqual([result.you.correct, result.you.total], [1, 2], "KC favourite counted as a miss; week 11 not played");
+  assert.deepEqual(result.games.map((game) => [game.pick, game.favourite]), [["SF", false], ["KC", true]]);
 });

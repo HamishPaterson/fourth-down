@@ -99,7 +99,8 @@ export default function YourPicks({ games, now = () => Date.now() }) {
                 </button>
               )))}
               {locked && <span className="your-pick-lock"><Lock size={14} aria-hidden="true" />
-                {!mine ? "No pick" : kickedOff ? "Locked at kickoff" : "Locked in"}</span>}
+                {!mine ? (picked > 0 && game.favourite ? `No pick: favourite ${game.favourite}` : "No pick")
+                  : kickedOff ? "Locked at kickoff" : "Locked in"}</span>}
             </li>
           );
         })}

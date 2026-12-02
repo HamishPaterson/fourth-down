@@ -29,8 +29,21 @@ import { ResponsibleGamblingFooter } from "./components/ResponsibleGambling.jsx"
 import { currentRegion, isRegion, rememberRegion } from "./services/gamblingRegions.js";
 import { LATEST_PATCH_NOTES, markPatchNotesSeen, shouldShowPatchNotes } from "./patchNotes.js";
 
+// A notification can link to a top-level page (/?page=my-picks). Only menu pages are allowed.
+const LINKABLE_PAGES = new Set(["predictions", "my-picks", "results", "conference", "teams", "bet-results", "settings"]);
+function pageFromLink() {
+  try {
+    const url = new URL(window.location.href);
+    const linked = url.searchParams.get("page");
+    if (!linked) return "predictions";
+    url.searchParams.delete("page");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    return LINKABLE_PAGES.has(linked) ? linked : "predictions";
+  } catch { return "predictions"; }
+}
+
 export default function App() {
-  const [page, setPage] = useState("predictions");
+  const [page, setPage] = useState(pageFromLink);
   const [selectedGame, setSelectedGame] = useState(null);
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [teamChoice, setTeamChoice] = useState(readFavoriteTeamChoice);

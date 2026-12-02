@@ -33,3 +33,15 @@ test("each alert goes out once, and expired subscriptions are removed", async ()
   assert.equal((await sendAlert(client, "picks-ready", { season: 2026, week: 13 }, { env: ENV, send })).status, "already sent");
   await assert.rejects(sendAlert(client, "made-up", { season: 2026, week: 13 }, { env: ENV, send }));
 });
+
+test("the lock-your-picks reminder skips people who already locked, and opens My Picks", async () => {
+  const client = fakeClient([{ endpoint: "https://push.example/locked", p256dh: "k", auth: "a", user_id: "u-locked" },
+    { endpoint: "https://push.example/open", p256dh: "k", auth: "a", user_id: "u-open" }]);
+  const payloads = [];
+  const result = await sendAlert(client, "lock-picks", { season: 2026, week: 13, skipUsers: new Set(["u-locked"]) },
+    { env: ENV, send: async (subscription, payload) => payloads.push([subscription.endpoint, JSON.parse(payload)]) });
+  assert.deepEqual([result.sent, result.skipped], [1, 1]);
+  assert.equal(payloads[0][0], "https://push.example/open");
+  assert.equal(payloads[0][1].title, "Lock in your Week 13 picks");
+  assert.equal(payloads[0][1].url, "/?page=my-picks");
+});

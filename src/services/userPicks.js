@@ -68,12 +68,18 @@ export function compareMyPicks(rows, picks) {
   const tally = () => ({ correct: 0, total: 0 });
   const you = tally(), model = tally(), bookies = tally();
   const games = [];
+  // A game you didn't pick, in a week you picked at least one game, counts as the bookies'
+  // favourite (the same rule as the leaderboard, supabase/leaderboard.sql).
+  const weeksPlayed = new Set([...(picks?.keys() || [])].map((key) => key.split(":").slice(0, 2).join(":")));
   for (const row of rows || []) {
-    const mine = picks?.get(pickKey(Number(row.season) || new Date(row.kickoff).getUTCFullYear(), row.week, row.awayCode, row.homeCode));
+    const season = Number(row.season) || new Date(row.kickoff).getUTCFullYear();
+    const chosen = picks?.get(pickKey(season, row.week, row.awayCode, row.homeCode));
+    const favourite = !chosen && weeksPlayed.has(`${season}:${row.week}`) ? code(row.oddsPick) || null : null;
+    const mine = chosen || favourite;
     const winner = code(row.actualWinner);
     if (!mine || !winner || winner === "TIE") continue;
     const add = (target, choice) => { if (!choice) return null; target.total += 1; const right = code(choice) === winner; if (right) target.correct += 1; return right; };
-    games.push({ week: Number(row.week), awayCode: row.awayCode, homeCode: row.homeCode, winner, pick: mine,
+    games.push({ week: Number(row.week), awayCode: row.awayCode, homeCode: row.homeCode, winner, pick: mine, favourite: Boolean(favourite),
       you: add(you, mine), model: add(model, row.fourthDownPick), bookies: add(bookies, row.oddsPick) });
   }
   const finish = (record) => ({ ...record, percentage: record.total ? (record.correct / record.total) * 100 : null });
@@ -89,7 +95,7 @@ export function weekGames(snapshots, week) {
     const current = games.get(key);
     if (!current || Date.parse(row.kickoff) < Date.parse(current.kickoff)) {
       games.set(key, { season: Number(row.season), week: Number(row.week), awayCode: code(row.awayCode),
-        homeCode: code(row.homeCode), kickoff: row.kickoff });
+        homeCode: code(row.homeCode), kickoff: row.kickoff, favourite: code(row.oddsPick) || null });
     }
   }
   return [...games.values()].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
