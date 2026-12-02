@@ -1150,7 +1150,7 @@ function BestBetsPanel({ bestBets, kickoff, awayCode, homeCode, pick }) {
               {bet.propModel && (
                 <small className="best-bet-model-note">
                   New player-prop model, used from Week 13. Unproven: it was about break-even in testing.
-                  Every prop it picks is graded on the Results page.
+                  Every prop it picks is graded on the Bet Results tab.
                 </small>
               )}
               <footer>{bet.sportsbook || "Market"}{bet.updatedAt ? ` · Updated ${formatOddsTime(bet.updatedAt)}` : ""}</footer>

@@ -3,10 +3,10 @@ import { CheckCircle2, Layers, Scale, Target, TrendingUp, XCircle } from "lucide
 import { apiFetch as fetch } from "../services/supabaseAuth.js";
 import { summariseBets } from "./BettingRecord.jsx";
 import { multiRecapText } from "../services/weekRecap.js";
+import { STAKE, upDown } from "../services/betMoney.js";
 
 // Replaces "At a glance" once every game in the selected week is final: how the week went,
 // misses included. Best Bets and the Multi come from the same graded record as Results.
-const units = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(2)} units`;
 const share = ({ correct, total }) => total ? `${Math.round((correct / total) * 100)}%` : "";
 
 function Tile({ icon, label, value, detail, tone = "" }) {
@@ -53,7 +53,7 @@ export default function WeekRecap({ recap, week, season = 2026, initialRecord = 
           : record === false ? <Tile icon={<TrendingUp size={20} />} label="Best Bets" value="–" detail="Couldn't load the record" />
           : <Tile icon={<TrendingUp size={20} />} label="Best Bets"
               value={totals.bets ? `${totals.won}–${totals.lost}${totals.push ? `–${totals.push}` : ""}` : "None"}
-              detail={totals.staked ? units(totals.profit) : totals.bets ? "Not graded yet" : "None shown this week"}
+              detail={totals.staked ? `${upDown(totals.profit)} at $${STAKE} a bet` : totals.bets ? "Not graded yet" : "None shown this week"}
               tone={totals.staked ? (totals.profit >= 0 ? "is-up" : "is-down") : ""} />}
         {record && multi && <Tile icon={<Layers size={20} />} label="Weekly Multi" value={multi.result === "won" ? "Won" : multi.result === "lost" ? "Lost" : "–"}
           detail={multiRecapText(multi)} tone={multi.result === "won" ? "is-up" : multi.result === "lost" ? "is-down" : ""} />}
@@ -64,7 +64,7 @@ export default function WeekRecap({ recap, week, season = 2026, initialRecord = 
           {worstMiss && <li className="is-miss"><XCircle size={16} /><span><strong>Worst miss:</strong> we had {worstMiss.pick}. Final {worstMiss.score}.</span></li>}
         </ul>
       )}
-      <p className="week-recap-note">Every pick and bet is on the Results page, win or lose.</p>
+      <p className="week-recap-note">Every pick is on the Results tab and every bet on Bet Results, win or lose.</p>
     </section>
   );
 }

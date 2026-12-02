@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, Home, ListChecks, Settings, Shield } from "lucide-react";
+import { BarChart3, CheckCircle2, Home, ListChecks, Settings, Shield, TrendingUp } from "lucide-react";
 
 // Docked bottom menu: an icon and a name for each page.
 const ITEMS = [
@@ -7,6 +7,7 @@ const ITEMS = [
   { id: "results", label: "Results", icon: CheckCircle2 },
   { id: "conference", label: "Standings", icon: BarChart3 },
   { id: "teams", label: "Teams", icon: Shield },
+  { id: "bet-results", label: "Bet Results", icon: TrendingUp },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 

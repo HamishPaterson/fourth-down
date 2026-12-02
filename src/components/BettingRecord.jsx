@@ -1,13 +1,31 @@
 import { useEffect, useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { apiFetch as fetch } from "../services/supabaseAuth.js";
-import { formatAustralianOdds } from "../services/oddsDisplay.js";
+import { STAKE, upDown } from "../services/betMoney.js";
 
-// Every Best Bet shown before kickoff and every locked Weekly Multi, graded at the saved
-// price with a flat 1-unit stake. Nothing is left out to flatter the record.
+// How often Fourth Down's Best Bets and Weekly Multis come in, overall and by market. Every Best Bet
+// shown before kickoff is counted; nothing is left out to flatter the record. Individual bets aren't
+// listed: Fourth Down is a tipping site, not a betting platform.
+const MARKET_GROUPS = [
+  ["moneyline", "Head to head", ["moneyline"]],
+  ["spread", "Line (spread)", ["spread"]],
+  ["total", "Total points", ["total"]],
+  ["props", "Player props", ["passing-props", "rushing-props", "receiving-props"]],
+];
 
-const units = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(2)} units`;
-const percent = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value * 100).toFixed(1)}%`;
-const RESULT_LABELS = { won: "Won", lost: "Lost", push: "Push", pending: "To play", "not graded": "Not graded" };
+// Share of settled bets that won (pushes left out), e.g. "74%".
+export function hitRate(totals) {
+  const settled = totals.won + totals.lost;
+  return settled ? `${Math.round((totals.won / settled) * 100)}%` : null;
+}
+
+const RESULT_LABELS = { won: "Won", lost: "Lost", push: "Refunded", pending: "To play", "not graded": "Not graded" };
+
+// "SEA -3.5" for a line bet whose selection doesn't already carry the number.
+function betLabel(bet) {
+  return bet.family === "spread" && bet.line !== null && bet.line !== undefined && !String(bet.selection).includes(String(Math.abs(bet.line)))
+    ? `${bet.selection} ${bet.line > 0 ? "+" : ""}${bet.line}` : bet.selection;
+}
 
 export function summariseBets(bets) {
   const totals = { bets: 0, won: 0, lost: 0, push: 0, pending: 0, notGraded: 0, staked: 0, profit: 0, closeCompared: 0, closeBeaten: 0 };
@@ -24,19 +42,10 @@ export function summariseBets(bets) {
   return { ...totals, returnPerBet: totals.staked ? totals.profit / totals.staked : null };
 }
 
-function recordText(totals) {
-  return `${totals.won}–${totals.lost}${totals.push ? `–${totals.push}` : ""}`;
-}
-
-function betLabel(bet) {
-  return bet.family === "spread" && bet.line !== null && !String(bet.selection).includes(String(Math.abs(bet.line)))
-    ? `${bet.selection} ${bet.line > 0 ? "+" : ""}${bet.line}` : bet.selection;
-}
-
 export default function BettingRecord({ week = "all", season = 2026, initialRecord = null }) {
   const [record, setRecord] = useState(initialRecord);
   const [error, setError] = useState("");
-  const [showBets, setShowBets] = useState(false);
+  const [openMarket, setOpenMarket] = useState(null);
 
   useEffect(() => {
     if (initialRecord) return undefined;
@@ -53,10 +62,15 @@ export default function BettingRecord({ week = "all", season = 2026, initialReco
   const totals = summariseBets(bets);
   const byMarket = useMemo(() => {
     const groups = new Map();
-    for (const bet of bets) groups.set(bet.family, [...(groups.get(bet.family) || []), bet]);
-    const labels = Object.fromEntries((record?.bestBets?.byMarket || []).map((entry) => [entry.family, entry.label]));
-    return [...groups.entries()].map(([family, rows]) => ({ family, label: labels[family] || family, ...summariseBets(rows) }));
-  }, [bets, record]);
+    for (const bet of bets) {
+      const group = MARKET_GROUPS.find(([, , families]) => families.includes(bet.family))?.[0] || bet.family;
+      groups.set(group, [...(groups.get(group) || []), bet]);
+    }
+    const order = MARKET_GROUPS.map(([id]) => id);
+    return [...groups.entries()]
+      .map(([id, rows]) => ({ id, label: MARKET_GROUPS.find(([key]) => key === id)?.[1] || rows[0]?.market || id, rows, ...summariseBets(rows) }))
+      .sort((a, b) => (order.indexOf(a.id) + 99) % 99 - (order.indexOf(b.id) + 99) % 99);
+  }, [bets]);
 
   if (error) return <div className="card betting-record"><p className="note">{error}</p></div>;
   if (!record) return <div className="card betting-record"><p className="note">Loading the betting record…</p></div>;
@@ -72,73 +86,64 @@ export default function BettingRecord({ week = "all", season = 2026, initialReco
 
       {totals.bets === 0 ? <p>No Best Bets were shown before kickoff {week === "all" ? "this season" : `in Week ${week}`}.</p> : <>
         <div className="betting-record-tiles">
-          <div><small>Best Bets</small><strong>{recordText(totals)}</strong><span>{totals.staked} graded{totals.pending ? ` · ${totals.pending} to play` : ""}</span></div>
-          <div className={totals.profit >= 0 ? "is-up" : "is-down"}><small>Profit at 1 unit a bet</small><strong>{units(totals.profit)}</strong>
-            <span>{totals.returnPerBet !== null ? `${percent(totals.returnPerBet)} per bet` : "Nothing graded yet"}</span></div>
-          <div><small>Weekly Multi</small><strong>{multis.filter((m) => m.result === "won").length}–{multis.filter((m) => m.result === "lost").length}</strong>
-            <span>{units(multis.reduce((sum, m) => sum + (m.profit ?? 0), 0))}</span></div>
+          <div className="betting-record-money">
+            <small>Best Bets that came in</small>
+            <strong>{hitRate(totals) ?? "–"}</strong>
+            <span>{totals.won} of {totals.won + totals.lost} settled{totals.pending ? ` · ${totals.pending} still to play` : ""}</span>
+          </div>
+          {multis.length > 0 && (
+            <div><small>Weekly Multi</small>
+              <strong>{multis.filter((m) => m.result === "won").length} of {multis.filter((m) => m.result === "won" || m.result === "lost").length}</strong>
+              <span>came in (every leg must win)</span></div>
+          )}
           {totals.closeCompared > 0 && (
-            <div><small>Beat the closing price</small><strong>{totals.closeBeaten} of {totals.closeCompared}</strong>
-              <span>{Math.round((totals.closeBeaten / totals.closeCompared) * 100)}% of bets</span></div>
+            <div><small>Beat the closing price</small><strong>{Math.round((totals.closeBeaten / totals.closeCompared) * 100)}%</strong>
+              <span>of bets got a better price than at kickoff</span></div>
           )}
         </div>
 
-        <div className="team-statistics-table prediction-table betting-record-markets">
-          <div className="team-statistics-row team-statistics-header"><strong>Market</strong><span>Record</span><strong>Profit</strong></div>
+        <h4>By market</h4>
+        <ul className="betting-record-list betting-record-markets">
           {byMarket.map((entry) => (
-            <div className="team-statistics-row matchup-stat-row" key={entry.family}>
-              <strong>{entry.label}</strong>
-              <span>{entry.staked ? recordText(entry) : `${entry.bets} not graded`}</span>
-              <strong>{entry.staked ? units(entry.profit) : "—"}</strong>
-            </div>
-          ))}
-        </div>
-      </>}
-
-      {multis.length > 0 && <>
-        <h4>Weekly Multi</h4>
-        <ul className="betting-record-multis">
-          {multis.map((multi) => (
-            <li key={multi.week}>
-              <div className="betting-record-multi-head">
-                <strong>Week {multi.week}</strong>
-                <span>{multi.price ? formatAustralianOdds(multi.price) : "—"}</span>
-                <span className={`betting-record-result is-${multi.result.replace(" ", "-")}`}>{RESULT_LABELS[multi.result]}</span>
-              </div>
-              <p>{multi.legs.map((leg) => `${leg.selection} (${RESULT_LABELS[leg.result].toLowerCase()})`).join(" · ")}</p>
+            <li key={entry.id} className={openMarket === entry.id ? "is-open" : ""}>
+              <button type="button" className="betting-record-market" aria-expanded={openMarket === entry.id}
+                onClick={() => setOpenMarket((current) => (current === entry.id ? null : entry.id))}>
+                <span className="betting-record-name">{entry.label}
+                  <small>{entry.won + entry.lost ? `${entry.won} of ${entry.won + entry.lost}` : "None settled"}{entry.pending ? ` · ${entry.pending} to play` : ""}</small>
+                </span>
+                <span className="betting-record-meter" aria-hidden="true"><i style={{ width: `${entry.won + entry.lost ? (entry.won / (entry.won + entry.lost)) * 100 : 0}%` }} /></span>
+                <strong>{hitRate(entry) ?? "–"}</strong>
+                <ChevronDown size={18} aria-hidden="true" className="betting-record-chevron" />
+              </button>
+              {openMarket === entry.id && (
+                <ul className="betting-record-tips">
+                  {[...entry.rows].sort((a, b) => b.week - a.week || Date.parse(b.kickoff) - Date.parse(a.kickoff)).map((bet, index) => (
+                    <li key={`${bet.week}-${bet.awayCode}-${bet.selection}-${index}`}>
+                      <span>
+                        {betLabel(bet)}
+                        <small>Wk {bet.week} · {bet.awayCode} at {bet.homeCode}{bet.finalScore ? ` · ${bet.finalScore}` : ""}{entry.id === "props" && bet.market ? ` · ${bet.market}` : ""}</small>
+                      </span>
+                      <strong className={`betting-record-result is-${String(bet.result).replace(" ", "-")}`}>{RESULT_LABELS[bet.result] || bet.result}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
+        {totals.staked > 0 && (
+          <p className="betting-record-money-note">
+            Coming in isn't the same as making money: favourites pay less. At ${STAKE} a bet, the Best Bets are {upDown(totals.profit).toLowerCase()}
+            {multis.some((m) => m.result === "won" || m.result === "lost") ? ` and the Weekly Multi is ${upDown(multis.reduce((sum, m) => sum + (m.profit ?? 0), 0)).toLowerCase()}` : ""}.
+          </p>
+        )}
       </>}
 
-      {bets.length > 0 && (
-        <button type="button" className="betting-record-toggle" onClick={() => setShowBets((open) => !open)}>
-          {showBets ? "Hide" : "Show"} all {bets.length} bets
-        </button>
-      )}
-      {showBets && (
-        <div className="team-statistics-table prediction-table betting-record-bets">
-          <div className="team-statistics-row team-statistics-header"><strong>Bet</strong><span>Price</span><strong>Result</strong></div>
-          {bets.map((bet, index) => (
-            <div className="team-statistics-row matchup-stat-row" key={`${bet.week}-${bet.awayCode}-${bet.selection}-${index}`}>
-              <strong>
-                {betLabel(bet)} <small>{bet.market} · Wk {bet.week} · {bet.awayCode} at {bet.homeCode}{bet.finalScore ? ` (${bet.finalScore})` : ""}{bet.closing ? (bet.closing.beat ? " · beat the close" : " · missed the close") : ""}</small>
-              </strong>
-              <span>{bet.decimalOdds ? formatAustralianOdds(bet.decimalOdds) : "—"}</span>
-              <strong className={`betting-record-result is-${bet.result.replace(" ", "-")}`}>
-                {RESULT_LABELS[bet.result]}{bet.profit !== null && bet.result !== "push" ? ` ${units(bet.profit)}` : ""}
-              </strong>
-            </div>
-          ))}
-        </div>
-      )}
-
       <p className="matchup-breakdown-key">
-        Every Best Bet shown before kickoff is counted, at the price we showed, with the same 1-unit stake. Nothing is
-        removed after the result. A Multi pays only if every leg wins (a pushed leg drops out). Prices come from US
-        bookmakers, so the price you can get in Australia may differ. Player props are graded on the
-        player's full-game stats; if the player doesn't play, the bet counts as a push (no action), as bookmakers void it.
-        {totals.closeCompared > 0 && " Beating the closing price means our price (or line) was better than the middle bookmaker price just before kickoff, a sign the bet was good value whatever the result."}
+        Every Best Bet shown before kickoff is counted at the price we showed, and nothing is removed after the result.
+        Pushes (where the bet is refunded) aren't counted either way. A Multi comes in only if every leg wins. Player props
+        are graded on the player's full-game stats; if the player doesn't play, the bet is refunded, as bookmakers do.
+        {totals.closeCompared > 0 && " Beating the closing price means our price was better than the bookmakers' price just before kickoff, a sign the tip was good value whatever the result."}
       </p>
     </div>
   );

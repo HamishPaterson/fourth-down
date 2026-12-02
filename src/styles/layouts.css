@@ -56,7 +56,7 @@
   /* Full width on phones; on wide screens the five items stay grouped in the middle. */
   padding: 0 max(0px, calc((100vw - 640px) / 2)) env(safe-area-inset-bottom, 0px);
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0;
   border: 0;
   border-top: 1px solid var(--fd-line, rgba(255, 255, 255, .1));
@@ -101,7 +101,10 @@
 .bottom-nav .nav-button.active svg,
 .premium-nav .nav-button.active svg { color: var(--accent); }
 @media (max-width: 760px) { :root { --bottom-nav-height: 62px; } } /* overrides the old floating sizes */
-@media (max-width: 420px) { .bottom-nav .nav-button span { font-size: 10px; letter-spacing: 0; } }
+@media (max-width: 480px) {
+  .bottom-nav .nav-button { justify-content: flex-start; padding: 9px 1px 4px; }
+  .bottom-nav .nav-button span { font-size: 9px; letter-spacing: -.01em; line-height: 1.05; white-space: normal; text-align: center; overflow: visible; overflow-wrap: normal; }
+}
 
 /* ---------- Picks ---------- */
 .picks-page { display: grid; gap: 16px; }
@@ -769,12 +772,14 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .responsible-gambling-list li { display: grid; gap: 3px; }
 .responsible-gambling-list span { color: var(--fd-muted); font-size: 14px; line-height: 1.5; }
 /* Betting record on Results. */
-.betting-record { display: grid; gap: 14px; margin-top: 16px; }
+.betting-record { display: grid; gap: 14px; margin-top: 16px; padding: 18px; }
+.results-weekly-breakdown { margin-top: 16px; padding: 18px; }
+@media (max-width: 420px) { .betting-record, .results-weekly-breakdown { padding: 16px 14px; } }
 .betting-record h4 { margin: 4px 0 0; }
 .betting-record-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .betting-record-tiles > div { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: var(--fd-raised); }
 .betting-record-tiles small { color: var(--fd-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.betting-record-tiles strong { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.betting-record-tiles strong { font-size: 24px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .betting-record-tiles span { color: var(--fd-muted); font-size: 13px; }
 .betting-record-tiles .is-up strong, .betting-record-result.is-won { color: #4ade80; }
 .betting-record-tiles .is-down strong, .betting-record-result.is-lost { color: #f87171; }
@@ -784,10 +789,36 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .betting-record-multi-head { display: flex; gap: 12px; align-items: baseline; }
 .betting-record-multi-head span:last-child { margin-left: auto; font-weight: 800; }
 .betting-record-multis p { margin: 4px 0 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
-.betting-record-bets small { display: block; color: var(--fd-muted); font-size: 12px; font-weight: 500; }
+.betting-record-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.betting-record-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fd-raised); }
+.betting-record-bets li { grid-template-columns: minmax(0, 1fr) auto; }
+.betting-record-name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.betting-record-name small { display: block; margin-top: 2px; color: var(--fd-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
+.betting-record-count { color: var(--fd-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.betting-record-list strong { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.betting-record-list strong small { display: block; font-size: 12px; font-weight: 600; }
+.betting-record-list .is-up { color: #4ade80; }
+.betting-record-list .is-down { color: #f87171; }
+.betting-record-markets > li { display: block; padding: 0; overflow: hidden; }
+.betting-record-market { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 84px) 44px 18px; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.betting-record-chevron { color: var(--fd-muted); transition: transform .15s ease; }
+.betting-record-markets > li.is-open .betting-record-chevron { transform: rotate(180deg); }
+.betting-record-tips { display: grid; margin: 0; padding: 0 14px 8px; list-style: none; }
+.betting-record-tips li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: 14px; font-weight: 600; }
+.betting-record-tips li span { min-width: 0; overflow-wrap: anywhere; }
+.betting-record-tips small { display: block; margin-top: 2px; color: var(--fd-muted); font-size: 12px; font-weight: 500; }
+.betting-record-tips strong { flex: none; font-size: 13px; }
+.betting-record-meter { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.betting-record-meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent, #22c55e); }
+.betting-record-market > strong { font-size: 18px; font-weight: 800; }
+.betting-record-money-note { margin: 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
 .betting-record-toggle { justify-self: start; padding: 8px 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: var(--fd-raised); color: var(--fd-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .betting-record-toggle:hover { border-color: rgba(255,255,255,.32); }
-@media (max-width: 760px) { .betting-record-tiles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .betting-record-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.betting-record-tiles > div { align-content: start; }
+.betting-record-tiles > .betting-record-money { grid-column: 1 / -1; }
+.betting-record-tiles > div:nth-child(2):last-child { grid-column: 1 / -1; }
+.betting-record-money strong { font-size: 32px; }
 /* Team news that arrived after the saved prediction. */
 .team-news-changes { display: grid; gap: 8px; margin: 14px 0; padding: 16px 18px; border-left: 4px solid #f59e0b; }
 .team-news-changes ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
