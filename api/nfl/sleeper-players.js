@@ -2,9 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { officialEntry, officiallyUnavailable, onTeam } from "../../api-lib/officialRosters.js";
 
-const SLEEPER_PLAYERS_URL =
-  "https://api.sleeper.app/v1/players/nfl";
-
 const RATINGS_FILE = path.join(
   process.cwd(),
   "api",
@@ -12,11 +9,7 @@ const RATINGS_FILE = path.join(
   "ea_player_records.json"
 );
 
-const CACHE_DURATION_MS =
-  12 * 60 * 60 * 1000;
-
-let playerCache = null;
-let playerCacheExpiresAt = 0;
+// When the shared Sleeper list was downloaded (api-lib/sleeperPlayers.js).
 let playerCacheFetchedAt = null;
 let ratingsIndex = null;
 
@@ -57,6 +50,7 @@ const TEAM_CODES = {
 };
 
 import { withApprovedUser } from "../../api-lib/authorization.js";
+import { loadSleeperPlayers } from "../../api-lib/sleeperPlayers.js";
 
 export default withApprovedUser(handler);
 export async function handler(req, res) {
@@ -180,51 +174,11 @@ export async function handler(req, res) {
   }
 }
 
+// Players on a team, keyed by Sleeper id, shared by every server instance.
 async function getSleeperPlayers() {
-  const now = Date.now();
-
-  if (
-    playerCache &&
-    now < playerCacheExpiresAt
-  ) {
-    return playerCache;
-  }
-
-  const response = await fetch(
-    SLEEPER_PLAYERS_URL,
-    {
-      headers: {
-        Accept: "application/json",
-      },
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Sleeper returned HTTP ${response.status}`
-    );
-  }
-
-  const body =
-    await response.json();
-
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body)
-  ) {
-    throw new Error(
-      "Sleeper returned an invalid player response"
-    );
-  }
-
-  playerCache = body;
-  playerCacheFetchedAt = new Date(now).toISOString();
-
-  playerCacheExpiresAt =
-    now + CACHE_DURATION_MS;
-
-  return body;
+  const { players, fetchedAt } = await loadSleeperPlayers();
+  playerCacheFetchedAt = fetchedAt;
+  return players;
 }
 
 function getRatingsIndex() {

@@ -2,14 +2,32 @@
 // public.server_cache (supabase/server_cache.sql), read and written with the server's own key.
 // Never reached from the browser. Any problem (table not created yet, no server key, a slow
 // database) switches it off or skips it, and the app carries on with the in-memory layer.
+import { Buffer } from "node:buffer";
+import process from "node:process";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 
 export const SERVER_CACHE_TABLE = "server_cache";
-const TIMEOUT_MS = 1500;
+// Reads sit in front of a page load, so they give up quickly; writes can take longer.
+const READ_TIMEOUT_MS = 1500;
+const WRITE_TIMEOUT_MS = 5000;
 const MISSING = /42P01|PGRST205|does not exist|schema cache/i;
+// Big answers (the Sleeper player list is a few MB) are stored gzipped, about a tenth the size.
+const COMPRESS_OVER_CHARS = 200_000;
 
-const withTimeout = (promise) => Promise.race([promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error("Shared cache timed out")), TIMEOUT_MS).unref?.())]);
+export function packValue(value) {
+  const json = JSON.stringify(value);
+  return json.length > COMPRESS_OVER_CHARS ? { __gzip: gzipSync(json).toString("base64") } : value;
+}
+
+export function unpackValue(stored) {
+  return stored && typeof stored === "object" && typeof stored.__gzip === "string"
+    ? JSON.parse(gunzipSync(Buffer.from(stored.__gzip, "base64")).toString("utf8"))
+    : stored;
+}
+
+const withTimeout = (promise, ms) => Promise.race([promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error("Shared cache timed out")), ms).unref?.())]);
 
 export function createSharedCacheStore({ env = process.env, createClientImpl = createClient } = {}) {
   const url = env.SUPABASE_URL;
@@ -24,14 +42,14 @@ export function createSharedCacheStore({ env = process.env, createClientImpl = c
   return {
     async get(cacheKey) {
       if (off) return null;
-      const { data, error } = await withTimeout(db().from(SERVER_CACHE_TABLE).select("value,cached_at").eq("key", cacheKey).maybeSingle());
+      const { data, error } = await withTimeout(db().from(SERVER_CACHE_TABLE).select("value,cached_at").eq("key", cacheKey).maybeSingle(), READ_TIMEOUT_MS);
       if (error) failed(error);
-      return data ? { value: data.value, at: Date.parse(data.cached_at) } : null;
+      return data ? { value: unpackValue(data.value), at: Date.parse(data.cached_at) } : null;
     },
     async set(cacheKey, value, at) {
       if (off) return;
       const { error } = await withTimeout(db().from(SERVER_CACHE_TABLE)
-        .upsert({ key: cacheKey, value, cached_at: new Date(at).toISOString() }, { onConflict: "key" }));
+        .upsert({ key: cacheKey, value: packValue(value), cached_at: new Date(at).toISOString() }, { onConflict: "key" }), WRITE_TIMEOUT_MS);
       if (error) failed(error);
     },
     get off() { return off; },

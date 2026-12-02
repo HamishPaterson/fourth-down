@@ -2,7 +2,6 @@ import dataset from "./nflverse-team-metrics.js";
 import { validDepthLineup, weeklyDepthCutoffs } from "../../api-lib/depthCharts.js";
 import { buildPersonnelView, canonicalPosition, normalizeAvailability } from "../../api-lib/personnelView.js";
 
-const SLEEPER_URL = "https://api.sleeper.app/v1/players/nfl";
 const ADVANCED_PASSING_URL =
   "https://api.balldontlie.io/nfl/v1/advanced_stats/passing";
 
@@ -42,12 +41,12 @@ const POSITION_WEIGHTS = {
   FB: 0.05,
 };
 
-let playerCache = null;
-let playerCacheUntil = 0;
+// When the shared Sleeper list was downloaded (api-lib/sleeperPlayers.js).
 let playerCacheFetchedAt = null;
 
 import { withApprovedUser } from "../../api-lib/authorization.js";
-import { DAY, providerCache } from "../../api-lib/serverCache.js";
+import { DAY, HOUR, providerCache } from "../../api-lib/serverCache.js";
+import { loadSleeperPlayers } from "../../api-lib/sleeperPlayers.js";
 
 export default withApprovedUser(handler);
 export async function handler(req, res) {
@@ -160,46 +159,26 @@ async function fetchPersonnelCutoffFromProvider(apiKey, season, week) {
   return weeklyDepthCutoffs(body.data, season)[week] || null;
 }
 
+// Players on a team, shared by every server instance (api-lib/sleeperPlayers.js).
 async function getSleeperPlayers() {
-  if (
-    playerCache &&
-    Date.now() < playerCacheUntil
-  ) {
-    return playerCache;
-  }
-
-  const response = await fetch(SLEEPER_URL, {
-    headers: {
-      Accept: "application/json",
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Sleeper returned HTTP ${response.status}`
-    );
-  }
-
-  const body = await response.json();
-
-  playerCache = Object.entries(body).map(
-    ([id, player]) => ({
-      id,
-      ...player,
-    })
-  );
-  playerCacheFetchedAt = new Date().toISOString();
-
-  playerCacheUntil =
-    Date.now() + 6 * 60 * 60 * 1000;
-
-  return playerCache;
+  const { players, fetchedAt } = await loadSleeperPlayers();
+  playerCacheFetchedAt = fetchedAt;
+  return Object.entries(players).map(([id, player]) => ({ id, ...player }));
 }
 
+// Season passing stats change once a week, but this route is opened for every matchup, and the
+// provider pages through them several calls at a time. Shared by every user and server instance
+// for 6 hours. An empty answer (no access, nothing yet) isn't kept, so it's asked again next time.
 async function getAdvancedPassing(apiKey, season) {
-  if (!apiKey) {
-    return [];
-  }
+  if (!apiKey) return [];
+  return providerCache(`advanced-passing:${season}`, 6 * HOUR, async () => {
+    const rows = await fetchAdvancedPassing(apiKey, season);
+    if (!rows.length) throw Object.assign(new Error("No passing stats"), { emptyPassing: true });
+    return rows;
+  }).catch((error) => { if (error?.emptyPassing) return []; throw error; });
+}
+
+async function fetchAdvancedPassing(apiKey, season) {
 
   const rows = [];
   let cursor = null;
