@@ -1,5 +1,6 @@
 // Patch notes shown to users, newest first. Add a new entry at the top for each release;
 // anyone who has not seen the newest entry is shown it once when they open the app.
+// Ids sort newest first: for a second release on the same day, number them (2026-11-27-2-..., -3-...).
 export const PATCH_NOTES = [
   {
     id: "2026-12-02-picks-leaderboard",
@@ -26,7 +27,7 @@ export const PATCH_NOTES = [
     ],
   },
   {
-    id: "2026-11-27-colours",
+    id: "2026-11-27-4-colours",
     date: "27 November 2026",
     title: "Colour-coded ratings",
     sections: [
@@ -46,7 +47,7 @@ export const PATCH_NOTES = [
     ],
   },
   {
-    id: "2026-11-27-picks-tap",
+    id: "2026-11-27-3-picks-tap",
     date: "27 November 2026",
     title: "Quicker picks and a back button",
     sections: [
@@ -73,7 +74,7 @@ export const PATCH_NOTES = [
     ],
   },
   {
-    id: "2026-11-27-layouts",
+    id: "2026-11-27-2-layouts",
     date: "27 November 2026",
     title: "Picks, matchups and standings, redesigned",
     sections: [
