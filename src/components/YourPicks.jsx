@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import TeamLogo from "./TeamLogo.jsx";
-import { loadMyPicks, lockMyPicks, pickKey, saveMyPick } from "../services/userPicks.js";
+import { FIRST_PICKS_WEEK, loadMyPicks, lockMyPicks, pickKey, saveMyPick } from "../services/userPicks.js";
 
 const seasonOf = (row) => Number(row.season) || new Date(row.kickoff).getUTCFullYear();
 const keyOf = (game) => pickKey(seasonOf(game), game.week, game.awayCode, game.homeCode);
@@ -27,7 +27,9 @@ export default function YourPicks({ games, now = () => Date.now() }) {
 
   if (!season || !state.available || !games?.length) return null;
   const sorted = [...games].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
-  const started = (game) => !(Date.parse(game.kickoff) > now());
+  // The whole week locks when its first game kicks off (supabase/fan_picks.sql).
+  const weekLock = sorted[0]?.kickoff;
+  const started = () => !(Date.parse(weekLock) > now());
   const picked = sorted.filter((game) => state.picks.has(keyOf(game))).length;
   const open = sorted.filter((game) => !started(game));
   const openUnlocked = open.filter((game) => !state.locked.has(keyOf(game)));
@@ -43,7 +45,7 @@ export default function YourPicks({ games, now = () => Date.now() }) {
     setError(null);
     setConfirmLock(false);
     try {
-      await saveMyPick({ season: seasonOf(game), week: game.week, awayCode: game.awayCode, homeCode: game.homeCode, pick: next, kickoff: game.kickoff });
+      await saveMyPick({ season: seasonOf(game), week: game.week, awayCode: game.awayCode, homeCode: game.homeCode, pick: next, kickoff: weekLock });
       setState((previous) => {
         const picks = new Map(previous.picks);
         if (next) picks.set(key, next); else picks.delete(key);
@@ -78,7 +80,7 @@ export default function YourPicks({ games, now = () => Date.now() }) {
       </div>
       <p className="your-picks-note">
         {allLocked ? "Your picks are locked in. See how you go against Fourth Down and the bookies on the Results page."
-          : "Tap the team you think will win. Picks lock at kickoff, or lock them all now once every game is picked."}
+          : started() ? "This week's picks are locked." : "Tap the team you think will win. Every pick locks when Thursday's game kicks off, or lock them all now once every game is picked."}
       </p>
       <ul className="your-picks-list">
         {sorted.map((game) => {
@@ -99,8 +101,8 @@ export default function YourPicks({ games, now = () => Date.now() }) {
                 </button>
               )))}
               {locked && <span className="your-pick-lock"><Lock size={14} aria-hidden="true" />
-                {!mine ? (picked > 0 && game.favourite ? `No pick: favourite ${game.favourite}` : "No pick")
-                  : kickedOff ? "Locked at kickoff" : "Locked in"}</span>}
+                {!mine ? (week >= FIRST_PICKS_WEEK ? `No pick: home team ${game.homeCode}` : "No pick")
+                  : kickedOff ? "Locked" : "Locked in"}</span>}
             </li>
           );
         })}

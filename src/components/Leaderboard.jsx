@@ -5,7 +5,7 @@ import { ChevronDown, EyeOff, Trophy } from "lucide-react";
 import TeamLogo from "./TeamLogo.jsx";
 import { checkNickname, loadLeaderboard, loadNickname, loadPlayerPicks, percentRight, removeNickname, saveNickname } from "../services/leaderboard.js";
 
-// A player's picks for one week, under their row. Picks stay hidden until locked or kicked off.
+// A player's picks for one week, under their row. Shown only once your own picks for the week are locked.
 function PlayerPicks({ nickname, season, week }) {
   const [state, setState] = useState({ loading: true });
   useEffect(() => {
@@ -19,9 +19,11 @@ function PlayerPicks({ nickname, season, week }) {
   const games = state.games || [];
   const hidden = games.filter((game) => game.hidden).length;
   const shown = games.filter((game) => game.pick);
-  if (!shown.length) {
-    return <p className="leaderboard-picks-note">{hidden ? `${hidden} Week ${week} pick${hidden === 1 ? "" : "s"} made, hidden until locked or kickoff.` : `No Week ${week} picks yet.`}</p>;
+  if (!state.canView) {
+    return <p className="leaderboard-picks-note"><EyeOff size={14} aria-hidden="true" />
+      {hidden ? `${hidden} Week ${week} pick${hidden === 1 ? "" : "s"} made. ` : ""}Lock in all your Week {week} picks to see everyone's, or wait for Thursday's kickoff.</p>;
   }
+  if (!shown.length) return <p className="leaderboard-picks-note">No Week {week} picks yet.</p>;
   return (
     <div className="leaderboard-picks">
       <small>Week {week}</small>
@@ -31,12 +33,12 @@ function PlayerPicks({ nickname, season, week }) {
           return (
             <li key={`${game.awayCode}@${game.homeCode}`} className={result}>
               <span className="leaderboard-picks-game">{game.awayCode} at {game.homeCode}</span>
-              <span className="leaderboard-picks-pick"><TeamLogo team={game.pick} size={20} />{game.pick}{game.favourite && <em>favourite</em>}</span>
+              <span className="leaderboard-picks-pick"><TeamLogo team={game.pick} size={20} />{game.pick}
+                {game.defaulted ? <em>home team</em> : !game.locked ? <em>not locked yet</em> : null}</span>
             </li>
           );
         })}
       </ul>
-      {hidden > 0 && <p className="leaderboard-picks-note"><EyeOff size={14} aria-hidden="true" /> {hidden} more hidden until locked or kickoff.</p>}
     </div>
   );
 }
@@ -120,17 +122,17 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
       {board.error && <p role="alert" className="your-picks-error">{board.error}</p>}
       {!board.loading && !board.error && <>
         {board.players.length === 0 ? (
-          <p className="your-picks-note">No one's on the board {week === "all" ? "yet" : `for Week ${week} yet`}. Scores appear once games finish.</p>
+          <p className="your-picks-note">No one's on the board {week === "all" ? "yet" : `for Week ${week} yet`}. Join with a nickname and make your picks; scores appear as games finish.</p>
         ) : (
           <ol className="leaderboard-list">
             {board.players.map((row) => (
               <li key={row.nickname} className={`${row.is_me ? "is-me" : ""}${openPlayer === row.nickname ? " is-open" : ""}`}>
                 <button type="button" className="leaderboard-row" aria-expanded={openPlayer === row.nickname}
                   onClick={() => setOpenPlayer((current) => (current === row.nickname ? null : row.nickname))}>
-                  <span className="leaderboard-rank">{row.rank === 1 ? <Trophy size={16} aria-label="First" /> : row.rank}</span>
+                  <span className="leaderboard-rank">{row.rank === 1 ? <Trophy size={16} aria-label="First" /> : row.rank ?? "–"}</span>
                   <span className="leaderboard-name">{row.nickname}{row.is_me && <small>You</small>}</span>
-                  <span className="leaderboard-score"><strong>{row.correct}</strong>/{row.picked}</span>
-                  <span className="leaderboard-pct">{percentRight(row) ?? "–"}%</span>
+                  <span className="leaderboard-score">{row.picked ? <><strong>{row.correct}</strong>/{row.picked}</> : <span aria-label="No results yet">–</span>}</span>
+                  <span className="leaderboard-pct">{row.picked ? `${percentRight(row)}%` : ""}</span>
                   <ChevronDown size={16} aria-hidden="true" className="leaderboard-chevron" />
                 </button>
                 {openPlayer === row.nickname && <PlayerPicks nickname={row.nickname} season={season} week={week === "all" ? latestWeek : week} />}
@@ -146,7 +148,7 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
           </ul>
         )}
       </>}
-      <p className="leaderboard-note">One point for each winner picked right. Ties share a place. A tied game counts for nobody. Tap a name to see their picks; picks stay hidden until they're locked or the game kicks off.</p>
+      <p className="leaderboard-note">One point for each winner picked right. Ties share a place. A tied game counts for nobody. Lock in your picks for the week, then tap a name to see theirs; everyone's open up at Thursday's kickoff.</p>
     </section>
   );
 }

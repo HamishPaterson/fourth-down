@@ -1,5 +1,5 @@
 // Leaderboard (supabase/leaderboard.sql): approved users with a nickname, ranked by winners picked
-// right. Unpicked games in a week you played count as the bookies' favourite (scored in the database).
+// right. From Week 13, unpicked games count as the home team (scored in the database).
 import { getAuthClient } from "./supabaseAuth.js";
 
 const notSetUp = (error) => /42P01|42883|PGRST202|PGRST205|does not exist|schema cache|Could not find the function/i
@@ -57,14 +57,18 @@ export async function loadLeaderboard({ season, week = "all" }, client = getAuth
 
 export const percentRight = (row) => (row.picked ? Math.round((row.correct / row.picked) * 100) : null);
 
-// Another player's picks for a week. A pick is hidden until they lock it or the game kicks off;
-// after kickoff an unpicked game shows as the bookies' favourite (favourite: true).
+// Another player's picks for a week. You see them once your own picks for that week are locked,
+// or once the week has locked (canView); until then they come back hidden. Unlocked picks of theirs
+// show with locked: false. Once the week locks, an unpicked game shows as the home team (defaulted).
 export async function loadPlayerPicks({ nickname, season, week }, client = getAuthClient()) {
   const { data, error } = await client.rpc("fourth_down_player_picks", { p_nickname: nickname, p_season: season, p_week: Number(week) });
   if (error) {
     if (notSetUp(error)) return { available: false, games: [] };
     throw new Error("Their picks couldn't be loaded");
   }
-  return { available: true, games: (data || []).map((row) => ({ awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
-    pick: row.pick || null, hidden: Boolean(row.hidden), favourite: Boolean(row.favourite), winner: row.actual_winner || null })) };
+  const rows = data || [];
+  return { available: true, canView: rows.length ? rows.every((row) => row.can_view) : false,
+    games: rows.map((row) => ({ awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
+      pick: row.pick || null, hidden: Boolean(row.hidden), locked: Boolean(row.locked), defaulted: Boolean(row.defaulted),
+      winner: row.actual_winner || null })) };
 }

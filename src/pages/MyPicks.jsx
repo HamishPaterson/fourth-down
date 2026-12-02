@@ -61,8 +61,8 @@ export default function MyPicks() {
       </>}
 
       <p className="my-picks-footnote">
-        Missed a game? Once you've picked at least one game in a week, any game you haven't picked by kickoff
-        counts as the bookies' favourite.
+        All picks for the week lock when Thursday's game kicks off. Any game you haven't picked by then
+        counts as the home team.
       </p>
     </section>
   );

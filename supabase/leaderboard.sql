@@ -1,8 +1,9 @@
 -- Leaderboard: approved users who choose a nickname are ranked by how many winners they picked
 -- right (supabase/fan_picks.sql), for the season or one week. Nobody can read anyone else's picks;
 -- the ranking comes from one function that returns only nicknames and totals.
--- A game you didn't pick, in a week you played, counts as the bookies' favourite (owner's rule,
--- 2 Dec 2026). Nothing is written into anyone's picks; the favourite is applied when scoring.
+-- From Week 13 (the first week of picks), every player plays every game: a game you didn't pick
+-- before the week locked counts as the home team (owner's rule, 2 Dec 2026). Nothing is written
+-- into anyone's picks; the home team is applied when scoring.
 -- Run once in the Supabase SQL editor, after fan_picks.sql. Safe to re-run.
 
 create table if not exists public.player_names (
@@ -76,31 +77,29 @@ as $$
       and actual_winner <> 'TIE' -- a tie counts for nobody
     order by season, week, away_code, home_code, graded_at desc nulls last
   ),
-  -- Anyone who picked at least one game in a week plays every game that week: a game they
-  -- didn't pick counts as the bookies' favourite (or a miss when there was no favourite).
-  playing as (
-    select distinct p.user_id, p.season, p.week
-    from public.fan_picks p
-    join public.player_names n on n.user_id = p.user_id
-    where p.season = p_season and (p_week is null or p.week = p_week)
-  ),
+  -- From Week 13 every player with a nickname plays every finished game: a game they didn't pick
+  -- counts as the home team. Before Week 13 only games actually picked count.
   scored as (
-    select w.user_id, coalesce(p.pick, f.favourite) as pick, f.actual_winner
-    from playing w
-    join finished f on f.season = w.season and f.week = w.week
-    left join public.fan_picks p on p.user_id = w.user_id and p.season = f.season and p.week = f.week
+    select n.user_id, coalesce(p.pick, f.home_code) as pick, f.actual_winner
+    from public.player_names n
+    join finished f on f.week >= 13 or exists (
+      select 1 from public.fan_picks q where q.user_id = n.user_id and q.season = f.season and q.week = f.week
+        and q.away_code = f.away_code and q.home_code = f.home_code)
+    left join public.fan_picks p on p.user_id = n.user_id and p.season = f.season and p.week = f.week
       and p.away_code = f.away_code and p.home_code = f.home_code
   ),
+  -- Everyone with a nickname is listed, even before any games finish (picked 0, no rank yet), so
+  -- the board isn't empty early in a week.
   players as (
     select n.nickname, n.user_id = auth.uid() as is_me,
-      count(*) filter (where s.pick = s.actual_winner)::integer as correct, count(*)::integer as picked
-    from scored s
-    join public.player_names n on n.user_id = s.user_id
+      count(s.user_id) filter (where s.pick = s.actual_winner)::integer as correct, count(s.user_id)::integer as picked
+    from public.player_names n
+    left join scored s on s.user_id = n.user_id
     group by n.user_id, n.nickname
   ),
   ranked as (
     select 'player'::text as kind, nickname, is_me, correct, picked,
-      (rank() over (order by correct desc, picked - correct asc))::integer as rank
+      case when picked > 0 then (rank() over (partition by picked > 0 order by correct desc, picked - correct asc))::integer end as rank
     from players
     union all
     select 'fourth-down', 'Fourth Down', false, count(*) filter (where fourth_down_correct)::integer,
@@ -116,13 +115,16 @@ $$;
 revoke all on function public.fourth_down_leaderboard(integer, integer) from public, anon;
 grant execute on function public.fourth_down_leaderboard(integer, integer) to authenticated;
 
--- Another player's picks for one week (tap a nickname on the leaderboard). A pick is shown only
--- once it's locked in or its game has kicked off; before that it comes back hidden (pick null), so
--- nobody can copy picks that can still change. After kickoff, a game they didn't pick in a week they
--- played shows as the bookies' favourite, as it's scored. Only players with a nickname can be viewed.
+-- Another player's picks for one week (tap a nickname on the leaderboard). Before the week locks
+-- (its first kickoff), you see them only once all your own picks for that week are locked, so
+-- nobody can look first and then pick (owner's rule, 2 Dec 2026). Once the week locks, anyone can
+-- look. Your own picks always show. Picks the other player hasn't locked yet are shown and marked
+-- (locked = false). Once the week locks, from Week 13, a game they didn't pick shows as the home
+-- team (defaulted = true), as it's scored. Only players with a nickname can be viewed.
 drop function if exists public.fourth_down_player_picks(text, integer, integer);
 create function public.fourth_down_player_picks(p_nickname text, p_season integer, p_week integer)
-returns table (away_code text, home_code text, kickoff timestamptz, pick text, hidden boolean, favourite boolean, actual_winner text)
+returns table (away_code text, home_code text, kickoff timestamptz, pick text, hidden boolean, locked boolean,
+  defaulted boolean, actual_winner text, can_view boolean)
 language sql
 stable
 security definer
@@ -135,24 +137,42 @@ as $$
     select user_id from public.player_names where lower(nickname) = lower(btrim(p_nickname))
   ),
   games as (
-    select distinct on (away_code, home_code) away_code, home_code, kickoff, upper(market_pick) as favourite, actual_winner
+    select distinct on (away_code, home_code) away_code, home_code, kickoff, actual_winner
     from public.prediction_snapshots
     where season = p_season and week = p_week
     order by away_code, home_code, graded_at desc nulls last, kickoff
   ),
+  week_lock as (
+    select coalesce(now() >= (select min(kickoff) from public.prediction_snapshots where season = p_season and week = p_week), false) as passed
+  ),
+  viewer as (
+    select (select user_id from player) = auth.uid()
+      or week_lock.passed
+      or not exists (
+        select 1 from games g
+        where not exists (
+          select 1 from public.fan_picks v
+          where v.user_id = auth.uid() and v.season = p_season and v.week = p_week
+            and v.away_code = g.away_code and v.home_code = g.home_code and v.locked_at is not null))
+      as can_view
+    from week_lock
+  ),
   picks as (
     select f.* from public.fan_picks f, player
     where f.user_id = player.user_id and f.season = p_season and f.week = p_week
-  ),
-  played as (select exists (select 1 from picks) as yes)
+  )
   select g.away_code, g.home_code, g.kickoff,
-    case when p.pick is not null and (p.locked_at is not null or now() >= g.kickoff) then p.pick
-         when p.pick is null and now() >= g.kickoff and played.yes then g.favourite end as pick,
-    p.pick is not null and p.locked_at is null and now() < g.kickoff as hidden,
-    p.pick is null and now() >= g.kickoff and played.yes and g.favourite is not null as favourite,
-    g.actual_winner
+    case when not viewer.can_view then null
+         when p.pick is not null then p.pick
+         when week_lock.passed and p_week >= 13 then g.home_code end as pick,
+    p.pick is not null and not viewer.can_view as hidden,
+    p.locked_at is not null or week_lock.passed as locked,
+    viewer.can_view and p.pick is null and week_lock.passed and p_week >= 13 as defaulted,
+    g.actual_winner,
+    viewer.can_view
   from games g
-  cross join played
+  cross join week_lock
+  cross join viewer
   cross join allowed
   left join picks p on p.away_code = g.away_code and p.home_code = g.home_code
   where allowed.ok and exists (select 1 from player)
