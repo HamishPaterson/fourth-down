@@ -49,12 +49,29 @@ drop policy if exists "own name update" on public.player_names;
 create policy "own name update" on public.player_names
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- Removing your nickname takes you off the leaderboard (your picks are kept).
+-- A nickname is compulsory for anyone who picks (owner's rule, 2 Dec 2026), so it can be changed
+-- but not removed.
 drop policy if exists "own name delete" on public.player_names;
-create policy "own name delete" on public.player_names
-  for delete to authenticated using (user_id = auth.uid());
+revoke delete on public.player_names from authenticated;
+grant select, insert, update on public.player_names to authenticated;
 
-grant select, insert, update, delete on public.player_names to authenticated;
+-- Picks need a nickname first, so everyone who picks is on the leaderboard. These replace the
+-- insert and update rules in fan_picks.sql: always run this file after it.
+drop policy if exists "own picks insert" on public.fan_picks;
+create policy "own picks insert" on public.fan_picks
+  for insert to authenticated with check (
+    user_id = auth.uid()
+    and exists (select 1 from public.app_users where app_users.user_id = auth.uid() and app_users.approved = true)
+    and exists (select 1 from public.player_names where player_names.user_id = auth.uid())
+  );
+
+drop policy if exists "own picks update" on public.fan_picks;
+create policy "own picks update" on public.fan_picks
+  for update to authenticated using (user_id = auth.uid()) with check (
+    user_id = auth.uid()
+    and exists (select 1 from public.app_users where app_users.user_id = auth.uid() and app_users.approved = true)
+    and exists (select 1 from public.player_names where player_names.user_id = auth.uid())
+  );
 
 -- The leaderboard. p_week null = the whole season. Rows: kind 'player' (nickname, is_me) and the
 -- benchmarks 'fourth-down' and 'bookies' over the same finished games. Ties share a rank.

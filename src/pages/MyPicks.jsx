@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import YourPicks from "../components/YourPicks.jsx";
-import Leaderboard from "../components/Leaderboard.jsx";
+import Leaderboard, { NicknameForm } from "../components/Leaderboard.jsx";
+import { loadNickname } from "../services/leaderboard.js";
 import { fetchSharedPredictionLedger } from "../services/sharedPredictionLedger.js";
 import { getCalendarWeek } from "../services/weekLifecycle.js";
 import { weekGames } from "../services/userPicks.js";
@@ -16,6 +17,16 @@ export default function MyPicks() {
   const [week, setWeek] = useState(calendarWeek);
   const [view, setView] = useState("picks");
   const [state, setState] = useState({ loading: true, games: [], error: null });
+  // A nickname is required before picking, so everyone who picks is on the leaderboard.
+  const [name, setName] = useState({ loading: true, nickname: null });
+
+  useEffect(() => {
+    let active = true;
+    loadNickname().then((result) => { if (active) setName({ loading: false, ...result }); })
+      .catch(() => { if (active) setName({ loading: false, available: true, nickname: null, error: true }); });
+    return () => { active = false; };
+  }, [view]);
+  const needsName = !name.loading && name.available !== false && !name.nickname;
 
   useEffect(() => {
     if (view !== "picks") return undefined;
@@ -57,7 +68,11 @@ export default function MyPicks() {
         {!state.loading && !state.error && state.games.length === 0 && (
           <p className="your-picks-note">Week {week}'s predictions aren't out yet. They're published on Tuesday evening, Brisbane time.</p>
         )}
-        {state.games.length > 0 && <YourPicks key={week} games={state.games} />}
+        {state.games.length > 0 && name.loading && <p className="your-picks-note">Loading…</p>}
+        {state.games.length > 0 && needsName && (
+          <NicknameForm label="Choose a nickname to make your picks" onSaved={(nickname) => setName({ loading: false, available: true, nickname })} />
+        )}
+        {state.games.length > 0 && !name.loading && !needsName && <YourPicks key={week} games={state.games} />}
       </>}
 
       <p className="my-picks-footnote">

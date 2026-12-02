@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, EyeOff, Trophy } from "lucide-react";
 import TeamLogo from "./TeamLogo.jsx";
-import { checkNickname, loadLeaderboard, loadNickname, loadPlayerPicks, percentRight, removeNickname, saveNickname } from "../services/leaderboard.js";
+import { checkNickname, loadLeaderboard, loadNickname, loadPlayerPicks, percentRight, saveNickname } from "../services/leaderboard.js";
 
 // A player's picks for one week, under their row. Shown only once your own picks for the week are locked.
 function PlayerPicks({ nickname, season, week }) {
@@ -46,7 +46,8 @@ function PlayerPicks({ nickname, season, week }) {
   );
 }
 
-function NicknameForm({ current, onSaved, onCancel }) {
+// Everyone who plays needs a nickname (owner's rule, 2 Dec 2026): it's how you appear on the leaderboard.
+export function NicknameForm({ current, onSaved, onCancel, label }) {
   const [value, setValue] = useState(current || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -59,11 +60,11 @@ function NicknameForm({ current, onSaved, onCancel }) {
   }
   return (
     <form className="leaderboard-name-form" onSubmit={submit}>
-      <label htmlFor="leaderboard-nickname">{current ? "Change your nickname" : "Pick a nickname to join the leaderboard"}</label>
+      <label htmlFor="leaderboard-nickname">{label || (current ? "Change your nickname" : "Choose a nickname for the leaderboard")}</label>
       <div>
         <input id="leaderboard-nickname" value={value} maxLength={20} autoComplete="nickname" placeholder="e.g. Hamo"
           onChange={(event) => setValue(event.target.value)} />
-        <button type="submit" disabled={saving}>{saving ? "Saving…" : current ? "Save" : "Join"}</button>
+        <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
         {onCancel && <button type="button" className="leaderboard-name-cancel" onClick={onCancel}>Cancel</button>}
       </div>
       <small>Only your nickname and score are shown. Never your email.</small>
@@ -117,7 +118,6 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
       {name.nickname && !editing && (
         <p className="leaderboard-you">You're on the board as <strong>{name.nickname}</strong>.
           <button type="button" onClick={() => setEditing(true)}>Change</button>
-          <button type="button" onClick={async () => { await removeNickname().catch(() => {}); setName({ loading: false, available: true, nickname: null }); setRefresh((n) => n + 1); }}>Leave</button>
         </p>
       )}
 
@@ -125,7 +125,7 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
       {board.error && <p role="alert" className="your-picks-error">{board.error}</p>}
       {!board.loading && !board.error && <>
         {board.players.length === 0 ? (
-          <p className="your-picks-note">No one's on the board {week === "all" ? "yet" : `for Week ${week} yet`}. Join with a nickname and make your picks; scores appear as games finish.</p>
+          <p className="your-picks-note">No one's on the board {week === "all" ? "yet" : `for Week ${week} yet`}. Make your picks; scores appear as games finish.</p>
         ) : (
           <ol className="leaderboard-list">
             {board.players.map((row) => (

@@ -101,6 +101,7 @@ drop policy if exists "own picks read" on public.fan_picks;
 create policy "own picks read" on public.fan_picks
   for select to authenticated using (user_id = auth.uid());
 
+-- leaderboard.sql replaces the insert and update rules to also require a nickname; run it after this file.
 drop policy if exists "own picks insert" on public.fan_picks;
 create policy "own picks insert" on public.fan_picks
   for insert to authenticated with check (

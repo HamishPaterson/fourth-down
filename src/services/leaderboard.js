@@ -37,13 +37,6 @@ export async function saveNickname(value, client = getAuthClient()) {
   return data.nickname;
 }
 
-// Leaves the leaderboard; your picks are kept.
-export async function removeNickname(client = getAuthClient()) {
-  const { data: auth } = await client.auth.getUser();
-  const { error } = await client.from("player_names").delete().eq("user_id", auth?.user?.id);
-  if (error) throw new Error("Your nickname couldn't be removed");
-}
-
 // week: a week number, or "all" for the season. Returns { available, players, benchmarks }.
 export async function loadLeaderboard({ season, week = "all" }, client = getAuthClient()) {
   const { data, error } = await client.rpc("fourth_down_leaderboard", { p_season: season, p_week: week === "all" ? null : Number(week) });
