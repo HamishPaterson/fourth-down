@@ -2,6 +2,30 @@
 // anyone who has not seen the newest entry is shown it once when they open the app.
 export const PATCH_NOTES = [
   {
+    id: "2026-12-02-picks-leaderboard",
+    date: "2 December 2026",
+    title: "My Picks and the leaderboard",
+    sections: [
+      {
+        heading: "My Picks",
+        items: [
+          "Tap My Picks in the menu and pick the winner of every game. Your team goes green, the other team red.",
+          "Picked every game? Tap Lock picks now to lock them in early. Otherwise each pick locks at kickoff.",
+          "Missed a game? Once you've picked at least one game in a week, any game you haven't picked by kickoff counts as the bookies' favourite.",
+          "Use the arrows to look back at your picks from earlier weeks.",
+        ],
+      },
+      {
+        heading: "Leaderboard",
+        items: [
+          "See where you rank against everyone else: open My Picks and tap Leaderboard.",
+          "Choose a nickname to join. Only your nickname and score are shown, never your email, and you can leave at any time.",
+          "One point for every winner you pick right. See the whole season or a single week, with Fourth Down and the bookies' favourite to beat.",
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-11-27-colours",
     date: "27 November 2026",
     title: "Colour-coded ratings",
