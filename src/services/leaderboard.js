@@ -56,3 +56,15 @@ export async function loadLeaderboard({ season, week = "all" }, client = getAuth
 }
 
 export const percentRight = (row) => (row.picked ? Math.round((row.correct / row.picked) * 100) : null);
+
+// Another player's picks for a week. A pick is hidden until they lock it or the game kicks off;
+// after kickoff an unpicked game shows as the bookies' favourite (favourite: true).
+export async function loadPlayerPicks({ nickname, season, week }, client = getAuthClient()) {
+  const { data, error } = await client.rpc("fourth_down_player_picks", { p_nickname: nickname, p_season: season, p_week: Number(week) });
+  if (error) {
+    if (notSetUp(error)) return { available: false, games: [] };
+    throw new Error("Their picks couldn't be loaded");
+  }
+  return { available: true, games: (data || []).map((row) => ({ awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
+    pick: row.pick || null, hidden: Boolean(row.hidden), favourite: Boolean(row.favourite), winner: row.actual_winner || null })) };
+}

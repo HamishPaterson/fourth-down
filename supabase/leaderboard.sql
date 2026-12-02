@@ -115,3 +115,49 @@ $$;
 
 revoke all on function public.fourth_down_leaderboard(integer, integer) from public, anon;
 grant execute on function public.fourth_down_leaderboard(integer, integer) to authenticated;
+
+-- Another player's picks for one week (tap a nickname on the leaderboard). A pick is shown only
+-- once it's locked in or its game has kicked off; before that it comes back hidden (pick null), so
+-- nobody can copy picks that can still change. After kickoff, a game they didn't pick in a week they
+-- played shows as the bookies' favourite, as it's scored. Only players with a nickname can be viewed.
+drop function if exists public.fourth_down_player_picks(text, integer, integer);
+create function public.fourth_down_player_picks(p_nickname text, p_season integer, p_week integer)
+returns table (away_code text, home_code text, kickoff timestamptz, pick text, hidden boolean, favourite boolean, actual_winner text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with allowed as (
+    select exists (select 1 from public.app_users where app_users.user_id = auth.uid() and app_users.approved = true) as ok
+  ),
+  player as (
+    select user_id from public.player_names where lower(nickname) = lower(btrim(p_nickname))
+  ),
+  games as (
+    select distinct on (away_code, home_code) away_code, home_code, kickoff, upper(market_pick) as favourite, actual_winner
+    from public.prediction_snapshots
+    where season = p_season and week = p_week
+    order by away_code, home_code, graded_at desc nulls last, kickoff
+  ),
+  picks as (
+    select f.* from public.fan_picks f, player
+    where f.user_id = player.user_id and f.season = p_season and f.week = p_week
+  ),
+  played as (select exists (select 1 from picks) as yes)
+  select g.away_code, g.home_code, g.kickoff,
+    case when p.pick is not null and (p.locked_at is not null or now() >= g.kickoff) then p.pick
+         when p.pick is null and now() >= g.kickoff and played.yes then g.favourite end as pick,
+    p.pick is not null and p.locked_at is null and now() < g.kickoff as hidden,
+    p.pick is null and now() >= g.kickoff and played.yes and g.favourite is not null as favourite,
+    g.actual_winner
+  from games g
+  cross join played
+  cross join allowed
+  left join picks p on p.away_code = g.away_code and p.home_code = g.home_code
+  where allowed.ok and exists (select 1 from player)
+  order by g.kickoff, g.away_code;
+$$;
+
+revoke all on function public.fourth_down_player_picks(text, integer, integer) from public, anon;
+grant execute on function public.fourth_down_player_picks(text, integer, integer) to authenticated;

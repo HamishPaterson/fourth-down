@@ -27,3 +27,16 @@ test("the leaderboard splits players from the Fourth Down and bookies benchmarks
   const missing = await loadLeaderboard({ season: 2026 }, { rpc: async () => ({ error: { code: "PGRST202", message: "Could not find the function" } }) });
   assert.equal(missing.available, false);
 });
+
+test("another player's picks: hidden, favourite and result flags come through", async () => {
+  const { loadPlayerPicks } = await import("../src/services/leaderboard.js");
+  let args;
+  const client = { rpc: async (name, params) => { args = [name, params]; return { error: null, data: [
+    { away_code: "SEA", home_code: "SF", kickoff: "2026-12-05T01:15:00Z", pick: "SF", hidden: false, favourite: false, actual_winner: "SF" },
+    { away_code: "KC", home_code: "LV", kickoff: "2026-12-07T21:25:00Z", pick: null, hidden: true, favourite: false, actual_winner: null },
+    { away_code: "NE", home_code: "NYJ", kickoff: "2026-12-05T18:00:00Z", pick: "NYJ", hidden: false, favourite: true, actual_winner: "NE" }] }; } };
+  const result = await loadPlayerPicks({ nickname: "Hamo", season: 2026, week: "13" }, client);
+  assert.deepEqual(args, ["fourth_down_player_picks", { p_nickname: "Hamo", p_season: 2026, p_week: 13 }]);
+  assert.deepEqual(result.games.map((g) => [g.pick, g.hidden, g.favourite, g.winner]),
+    [["SF", false, false, "SF"], [null, true, false, null], ["NYJ", false, true, "NE"]]);
+});
