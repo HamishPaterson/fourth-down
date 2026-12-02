@@ -196,7 +196,7 @@ export default function Results() {
             {weeklyBreakdown.map((entry) => (
               <div className="team-statistics-row matchup-stat-row" key={entry.week}>
                 <strong>Week {entry.week}</strong>
-                <span>{entry.record.total ? `${entry.record.percentage.toFixed(1)}% (${entry.record.correct}-${entry.record.total - entry.record.correct})` : "No picks"}</span>
+                <span>{entry.record.total ? `${entry.record.percentage.toFixed(1)}% (${recordText(entry.record)})` : entry.record.ties ? `Tie (${recordText(entry.record)})` : "No picks"}</span>
                 <strong>{entry.scoring.graded ? `${entry.scoring.teamScoreError.toFixed(1)} pts` : "-"}</strong>
               </div>
             ))}
@@ -294,7 +294,7 @@ function SummaryCard({ title, record, tone }) {
     <div className={`card results-summary-card results-summary-${tone}`}>
       <small>{title}</small>
       <strong>{record.total ? `${record.percentage.toFixed(1)}%` : "Not graded"}</strong>
-      <span>{record.total ? `${record.correct}-${record.total - record.correct}` : "0 games"}</span>
+      <span>{record.total || record.ties ? recordText(record) : "0 games"}</span>
     </div>
   );
 }
@@ -403,16 +403,24 @@ function isMissingScore(value) {
   return value === null || value === undefined || value === "";
 }
 
-// A tied game counts for nobody (owner's rule, 2 Dec 2026), the same as the leaderboard: nobody
-// picks a tie, and a tied moneyline is refunded.
+// A tied game is recorded as a tie, not a miss (owner's rule, 2 Dec 2026): the record reads
+// won-lost-tied, like an NFL standings line, and the win rate is over decided games only, the same
+// as the leaderboard. Nobody picks a tie, and a tied moneyline is refunded.
 function calculateRecord(rows, correctKey, pickKey) {
-  const graded = rows.filter((row) => row[pickKey] && normalizeTeamCode(row.actualWinner) !== "TIE");
+  const picked = rows.filter((row) => row[pickKey]);
+  const graded = picked.filter((row) => normalizeTeamCode(row.actualWinner) !== "TIE");
   const correct = graded.filter((row) => row[correctKey] === true).length;
   return {
     correct,
     total: graded.length,
+    ties: picked.length - graded.length,
     percentage: graded.length ? (correct / graded.length) * 100 : 0,
   };
+}
+
+function recordText(record) {
+  const base = `${record.correct}-${record.total - record.correct}`;
+  return record.ties ? `${base}-${record.ties}` : base;
 }
 
 function formatLead(fourthDown, odds) {
