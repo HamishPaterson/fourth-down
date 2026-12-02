@@ -86,15 +86,17 @@ as $$
   with allowed as (
     select exists (select 1 from public.app_users where app_users.user_id = auth.uid() and app_users.approved = true) as ok
   ),
+  -- One row per game. A few Week 1 games are also saved as an old backfill with home and away
+  -- swapped, so the pair of teams identifies the game; the real one (earliest kickoff) is kept.
   finished as (
-    select distinct on (season, week, away_code, home_code)
+    select distinct on (season, week, least(away_code, home_code), greatest(away_code, home_code))
       season, week, away_code, home_code, actual_winner, fourth_down_correct,
       -- The bookies' pick; with no moneyline saved, the spread favourite (home line negative = home).
       coalesce(upper(market_pick), case when market_spread < 0 then home_code when market_spread > 0 then away_code end) as favourite
     from public.prediction_snapshots
     where season = p_season and (p_week is null or week = p_week) and actual_winner is not null
       and actual_winner <> 'TIE' -- a tie counts for nobody
-    order by season, week, away_code, home_code, graded_at desc nulls last
+    order by season, week, least(away_code, home_code), greatest(away_code, home_code), kickoff, graded_at desc nulls last
   ),
   -- From Week 13 every player with a nickname plays every finished game: a game they didn't pick
   -- counts as the home team. Before Week 13 only games actually picked count.
