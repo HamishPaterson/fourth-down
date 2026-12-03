@@ -1,0 +1,52 @@
+// Thursday-morning prediction refresh, run by Vercel's own crons (vercel.json, action=lock-day-refresh).
+//
+// The Multi can only lock on predictions made after the latest odds. On Vercel's Hobby plan a
+// cron fires anywhere within its hour, so the order is kept by the hour (Brisbane): the last daily
+// odds update in the 6 am hour, this refresh through the 7 am hour (and again at 8), and the lock
+// attempts in the 8 am and 9 am hours. This used to be a GitHub Actions run, but GitHub dropped it
+// on 3 Dec 2026 and the Multi missed its 8:30 am lock; Vercel has run its crons every day.
+//
+// Each call refreshes as many games as fit in one function call and stops; several crons a few
+// minutes apart carry on where the last stopped. Once every game is current a call does nothing.
+// The refresh itself never reprices a locked Multi or a started game (predictionRefresh.js).
+import process from "node:process";
+
+export const LOCK_DAY_REFRESH_BODY = Object.freeze({ dryRun: false, prepareWeeklyLock: true });
+// A new batch only starts this long into the call, so it finishes inside Vercel's 60 seconds.
+export const BATCH_START_BUDGET_MS = 25000;
+
+// Wednesday 21:00 UTC to Thursday 00:00 UTC: Thursday 7:00 to 10:00 am Brisbane, lock morning.
+export function inLockDayWindow(now) {
+  return now.getUTCDay() === 3 && now.getUTCHours() >= 21;
+}
+
+async function callRefresh(refresh, secret) {
+  const captured = { status: 200, body: null };
+  const res = {
+    setHeader() {},
+    status(code) { captured.status = code; return this; },
+    json(body) { captured.body = body; return this; },
+  };
+  await refresh({ method: "POST", headers: { authorization: `Bearer ${secret}` }, query: {}, body: { ...LOCK_DAY_REFRESH_BODY } }, res);
+  return captured;
+}
+
+// refresh: the prediction refresh handler (createPredictionRefreshHandler()).
+export async function runLockDayRefresh({ refresh, secret = process.env.CRON_SECRET, now = new Date(),
+  clock = Date.now, budgetMs = BATCH_START_BUDGET_MS, maxBatches = 10 } = {}) {
+  if (!inLockDayWindow(now)) return { status: "skipped", reason: "outside Thursday 7–10 am Brisbane" };
+  if (!secret) throw new Error("CRON_SECRET is not configured");
+  const started = clock();
+  let batches = 0, processed = 0, last = null;
+  while (batches < maxBatches) {
+    last = await callRefresh(refresh, secret);
+    batches += 1;
+    if (last.status !== 200 || !last.body) {
+      return { status: "failed", batches, processed, reason: last.body?.reason || last.body?.error || `HTTP ${last.status}` };
+    }
+    processed += Number(last.body.processed) || 0;
+    if (last.body.complete) return { status: "complete", week: last.body.week, batches, processed };
+    if (clock() - started >= budgetMs) break;
+  }
+  return { status: "partial", week: last?.body?.week, batches, processed, remaining: last?.body?.remaining };
+}

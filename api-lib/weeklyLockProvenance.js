@@ -3,6 +3,22 @@ import { isCurrentModelIdentity } from "../src/services/modelIdentity.js";
 
 export const LOCK_PROVENANCE_VERSION = 1;
 export const PRESERVED_LOCK_THROUGH = "2026-10-22T00:00:00.000Z";
+// Owner-approved late locks, one week at a time. A Multi's predictions must normally be made
+// before the week's lock key (10 am Thursday Brisbane); an entry here moves that cutoff for its
+// week only. The week's storage key and every other check are unchanged.
+// 2026 Week 13: GitHub never ran the Thursday refresh, so no prediction could be refreshed before
+// 10 am; the owner required a Multi (3 Dec 2026). Cutoff moved to 10 am Friday Brisbane, 75
+// minutes before the week's first kickoff (KC at LAR, 01:15 UTC 4 Dec).
+export const LATE_LOCK_CUTOFFS = Object.freeze({
+  "2026-12-03T00:00:00.000Z": "2026-12-04T00:00:00.000Z",
+});
+
+// The time a week's Multi predictions must be made by: the lock key, unless the owner approved a late lock.
+export function generationCutoffFor(lockAt) {
+  const time = Date.parse(lockAt);
+  if (!Number.isFinite(time)) return lockAt;
+  return LATE_LOCK_CUTOFFS[new Date(time).toISOString()] || new Date(time).toISOString();
+}
 // The atomic Week 8 replacement persisted server authority as batchProvenance
 // (source "server-week-replacement") with generation market dependencies at the
 // snapshot top level, rather than as a per-prediction lockProvenance object.
@@ -33,7 +49,7 @@ export function snapshotAuthority(snapshot, context) {
 
 export function lockPredictionRejections(snapshot, context, now) {
   const reasons = [];
-  const lock = Date.parse(context.lockAt);
+  const lock = Date.parse(generationCutoffFor(context.lockAt));
   const generated = Date.parse(snapshot?.generatedAt);
   const authority = snapshotAuthority(snapshot, context);
   if (snapshot?.season !== context.season || snapshot?.week !== context.week) reasons.push("WRONG_WEEK");

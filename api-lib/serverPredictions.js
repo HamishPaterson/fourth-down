@@ -14,7 +14,7 @@ import { findOddsForGame } from "../src/services/oddsApi.js";
 import { completePrediction, predictionCompletenessStatus, retainPrediction } from "./predictionEligibility.js";
 import { mergeStoredOdds, getLockCycle } from "./weeklyMulti.js";
 import { randomUUID } from "node:crypto";
-import { PRESERVED_LOCK_THROUGH, LOCK_PROVENANCE_VERSION, lockPredictionRejections } from "./weeklyLockProvenance.js";
+import { PRESERVED_LOCK_THROUGH, LOCK_PROVENANCE_VERSION, lockPredictionRejections, generationCutoffFor } from "./weeklyLockProvenance.js";
 import dataset from "../api/nfl/nflverse-team-metrics.js";
 import { buildBestBets, BEST_BETS_CANDIDATE_VERSION } from "../src/services/bestBetsService.js";
 import { validateOddsEvents } from "../src/services/quoteValidation.js";
@@ -160,8 +160,9 @@ export function createServerPredictionGenerator(options = {}) {
 export async function saveAuthoritativePrediction(client, snapshot, now, { requireLockProvenance = false, repriceGeneratedAt } = {}) {
   const cutoff = new Date(getLockCycle(new Date(snapshot.kickoff)).lockAt).toISOString();
   if (snapshot.season === 2026 && snapshot.week === 7) throw new Error("Historical Week 7 prediction writes prohibited");
-  const lockEligible = cutoff > PRESERVED_LOCK_THROUGH && now.getTime() < Date.parse(cutoff) &&
-    Date.parse(snapshot.generatedAt) < Date.parse(cutoff);
+  const generationCutoff = Date.parse(generationCutoffFor(cutoff));
+  const lockEligible = cutoff > PRESERVED_LOCK_THROUGH && now.getTime() < generationCutoff &&
+    Date.parse(snapshot.generatedAt) < generationCutoff;
   if (!completePrediction(snapshot) || new Date(snapshot.kickoff).getTime() <= now.getTime()) {
     throw new Error("Only complete pre-kickoff predictions may be saved by the refresh");
   }

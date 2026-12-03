@@ -39,6 +39,30 @@
       "schedule": "0 9 * * *"
     },
     {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "1 21 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "16 21 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "31 21 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "46 21 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "5 22 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=lock-day-refresh",
+      "schedule": "35 22 * * *"
+    },
+    {
       "path": "/api/weekly-multi/lock",
       "schedule": "30 22 * * *"
     },
@@ -84,11 +108,11 @@
     },
     {
       "path": "/api/nfl/odds?refreshMarket=player_pass_attempts",
-      "schedule": "0 21 * * *"
+      "schedule": "0 11 * * *"
     },
     {
       "path": "/api/nfl/odds?refreshMarket=player_completions",
-      "schedule": "0 22 * * *"
+      "schedule": "0 13 * * *"
     },
     {
       "path": "/api/nfl/odds?refreshMarket=player_rush_attempts",

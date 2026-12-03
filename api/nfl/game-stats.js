@@ -50,6 +50,9 @@ export async function handler(req, res) {
   if (String(req.query?.action || "").toLowerCase() === "weekly-backup") {
     return handleWeeklyBackup(req, res);
   }
+  if (String(req.query?.action || "").toLowerCase() === "lock-day-refresh") {
+    return handleLockDayRefresh(req, res);
+  }
   if (String(req.query?.action || "").toLowerCase() === "send-alert") {
     return handleSendAlert(req, res);
   }
@@ -373,6 +376,26 @@ async function handleWeeklyBackup(req, res, { run } = {}) {
   }
 }
 export { handleWeeklyBackup };
+
+// Thursday-morning prediction refresh before the Multi locks (api-lib/lockDayRefresh.js).
+async function handleLockDayRefresh(req, res, { run } = {}) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isTrustedJob(req.headers?.authorization)) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    let runRefresh = run;
+    if (!runRefresh) {
+      const [{ runLockDayRefresh }, { createPredictionRefreshHandler }] = await Promise.all([
+        import("../../api-lib/lockDayRefresh.js"), import("../../api-lib/predictionRefresh.js")]);
+      runRefresh = () => runLockDayRefresh({ refresh: createPredictionRefreshHandler() });
+    }
+    const result = await runRefresh();
+    if (result.status === "failed") console.error("Lock-day refresh failed:", result.reason);
+    return res.status(result.status === "failed" ? 502 : 200).json(result);
+  } catch (error) {
+    return res.status(502).json({ error: error instanceof Error ? error.message : "Lock-day refresh failed" });
+  }
+}
+export { handleLockDayRefresh };
 
 // Every Best Bet and Weekly Multi graded at the saved price, for the Results page. Read only.
 async function handleTrackRecord(req, res, { createClient = createServerClient, load = loadTrackRecord } = {}) {

@@ -3,7 +3,7 @@ import { fetchSchedule } from "../scripts/balldontlie-schedule.mjs";
 import { createSnapshotClient } from "./oddsSnapshots.js";
 import { secureBearerMatches, getLockCycle } from "./weeklyMulti.js";
 import { buildWeeklyLockPlan, saveWeeklyLockPlan } from "./weeklyLockAudit.js";
-import { lockPredictionRejections } from "./weeklyLockProvenance.js";
+import { lockPredictionRejections, generationCutoffFor } from "./weeklyLockProvenance.js";
 import { createServerPredictionGenerator, readPredictionOdds, saveAuthoritativePrediction } from "./serverPredictions.js";
 import { databaseToSnapshot } from "../api/nfl/game-stats.js";
 import { getCurrentWeekWindow } from "../api/nfl/odds.js";
@@ -164,7 +164,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const odds = await readOdds(client, now, context);
       // Reprice only while this week's immutable Multi can still be locked.
       let canReprice = false;
-      if (prepareWeeklyLock && now.getTime() < Date.parse(lockContext.lockAt)) {
+      if (prepareWeeklyLock && now.getTime() < Date.parse(generationCutoffFor(lockContext.lockAt))) {
         const { data: lockedMulti, error: lockedError } = await client.from("weekly_best_multis").select("*")
           .eq("lock_at", lockContext.lockAt).maybeSingle();
         if (lockedError) throw new Error("Reading locked Multi state failed");

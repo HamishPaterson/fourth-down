@@ -405,7 +405,7 @@ function thursdayMorningFixture(now) {
   return { ...shifted, now };
 }
 
-test("automatic locking waits for 8:30am Thursday Brisbane, after the first practice report refresh", async () => {
+test("automatic locking waits for 8:00am Thursday Brisbane, after the lock-day refresh", async () => {
   const early = thursdayMorningFixture(new Date(Date.parse(FUTURE_LOCK) - AUTO_LOCK_LEAD_MS - 60000));
   const before = await run({ fixture: early, waitForLockTime: true });
   assert.equal(before.res.body.status, "not ready");
@@ -414,7 +414,7 @@ test("automatic locking waits for 8:30am Thursday Brisbane, after the first prac
   assert.equal(before.db.tables.weekly_multi_lock_executions.at(-1).result, "OUTSIDE_LOCK_WINDOW");
 
   const onTimeFixture = thursdayMorningFixture(new Date(Date.parse(FUTURE_LOCK) - AUTO_LOCK_LEAD_MS));
-  assert.equal(onTimeFixture.now.toISOString(), "2026-10-28T22:30:00.000Z"); // 8:30am Thursday Brisbane
+  assert.equal(onTimeFixture.now.toISOString(), "2026-10-28T22:00:00.000Z"); // 8:00am Thursday Brisbane
   const onTime = await run({ fixture: onTimeFixture, waitForLockTime: true });
   assert.equal(onTime.res.body.status, "locked", JSON.stringify(onTime.res.body.readiness?.blockingReasons || onTime.res.body.reason));
   assert.equal(onTime.res.body.record.lock_at, FUTURE_LOCK);

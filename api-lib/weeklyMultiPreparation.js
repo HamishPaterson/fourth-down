@@ -8,7 +8,10 @@ import { MULTI_PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
 import { buildLockManifest, persistLockManifest, recordLockExecution } from "./weeklyLockAudit.js";
 import { PRESERVED_LOCK_THROUGH, snapshotAuthority } from "./weeklyLockProvenance.js";
 
-export const AUTO_LOCK_LEAD_MS = 90 * 60 * 1000;
+// From 8:00 am Thursday Brisbane (22:00 UTC). Vercel's Hobby crons fire anywhere within their
+// hour, so the 8 am lock attempt can land at 8:00; the lock-day refresh runs 7–8 am, after the
+// last odds update (6–7 am). Was 8:30 until 3 Dec 2026, when an early cron could only fail.
+export const AUTO_LOCK_LEAD_MS = 2 * 60 * 60 * 1000;
 
 export function createWeeklyMultiPreparationHandler(overrides = {}) {
   const getNow = overrides.getNow || (() => new Date());

@@ -7,6 +7,7 @@ import path from "node:path";
 import { appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { getCalendarWeek } from "../src/services/weekLifecycle.js";
+import { inLockDayWindow } from "../api-lib/lockDayRefresh.js";
 
 export const MARKETS = ["moneyline", "total_points", "point_spread", "player_reception_yds", "player_receptions",
   "player_rush_yds", "player_pass_yds", "player_rush_attempts", "player_rush_reception_yds", "player_pass_tds",
@@ -95,6 +96,12 @@ export function inSeason(now) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   if (!inSeason(new Date())) { console.log("Outside the 2026 regular season; nothing to do."); process.exit(0); }
+  // Lock morning belongs to the Vercel crons (api-lib/lockDayRefresh.js). A late scheduled GitHub
+  // run refreshing odds here would make the predictions older than the odds just before the lock.
+  if (process.env.GITHUB_EVENT_NAME === "schedule" && inLockDayWindow(new Date())) {
+    console.log("Thursday 7–10 am Brisbane: the lock-morning refresh runs on Vercel; nothing to do.");
+    process.exit(0);
+  }
   const week = getCalendarWeek(), log = (line) => console.log(new Date().toISOString(), line);
   const call = createClient({ base: process.env.PRODUCTION_URL || "https://fourth-down-coral.vercel.app", secret: process.env.CRON_SECRET });
   if (process.argv.includes("--injury-refresh")) {

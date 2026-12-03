@@ -37,7 +37,7 @@ const TEAM_DIVISION = Object.fromEntries(
 );
 
 // The owner chose automatic locking (2026-11-27): the scheduled /api/weekly-multi/lock
-// runs lock the Multi themselves once every readiness gate passes, from 8:30am Thursday
+// runs lock the Multi themselves once every readiness gate passes, from 8:00am Thursday
 // Brisbane, after the first practice report and the 7:15am refresh (owner, 2026-11-30). /prepare stays a
 // preview that never locks, so the earlier daily run cannot lock ahead of the lock crons.
 export function lockRequiresApproval(query) {
