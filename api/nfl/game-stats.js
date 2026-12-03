@@ -1833,6 +1833,11 @@ export function pickedWinProbability(snapshot) {
   return value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? null : Number(value);
 }
 
+// The Predictions page's view (bets=display) is the same for every user, and building it re-checks
+// each game's bets against the current odds (about 15 seconds for a full week). It is built once and
+// shared for this long; a new prediction or result shows up within it.
+export const DISPLAY_VIEW_CACHE_MS = 2 * MINUTE;
+
 async function readSnapshots(supabase, request, response) {
   const season = ledgerIntegerOrNull(request.query?.season);
   const week = ledgerIntegerOrNull(request.query?.week);
@@ -1840,7 +1845,49 @@ async function readSnapshots(supabase, request, response) {
     (request.query?.week !== undefined && (week === null || week < 1 || week > 18))) {
     return response.status(400).json({ error: "Invalid prediction season or week" });
   }
+  try {
+    const load = () => loadSnapshotList(supabase, request, season, week);
+    const result = request.query?.bets === "display"
+      ? await providerCache(displayViewCacheKey(request.query, season, week), DISPLAY_VIEW_CACHE_MS,
+        async () => slimDisplaySnapshots(await load()))
+      : await load();
+    return response.status(200).json({ ...result, source: "supabase" });
+  } catch (error) {
+    // A database read error is reported as before; anything unexpected goes to the outer handler.
+    if (error?.ledgerReadFailed) return response.status(500).json({ error: error.message });
+    throw error;
+  }
+}
 
+export function displayViewCacheKey(query, season, week) {
+  const view = String(query?.view || "").toLowerCase() === "results" ? "results" : "full";
+  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}`;
+}
+
+// Drops what the browser never reads from the display view, about half its size: the copies of
+// the prediction and bets kept inside dataQuality (the app reads the top-level ones first and only
+// falls back to these), and the model's input evidence (stored for audit, never shown).
+export function slimDisplaySnapshots(result) {
+  return {
+    ...result,
+    snapshots: result.snapshots.map((snapshot) => {
+      const slim = { ...snapshot };
+      if (slim.dataQuality && typeof slim.dataQuality === "object") {
+        const dataQuality = { ...slim.dataQuality };
+        if (slim.predictionPayload) delete dataQuality.predictionPayload;
+        if (slim.bestBets) delete dataQuality.bestBetsPayload;
+        slim.dataQuality = dataQuality;
+      }
+      if (slim.predictionPayload && typeof slim.predictionPayload === "object" && "inputEvidence" in slim.predictionPayload) {
+        slim.predictionPayload = { ...slim.predictionPayload };
+        delete slim.predictionPayload.inputEvidence;
+      }
+      return slim;
+    }),
+  };
+}
+
+async function loadSnapshotList(supabase, request, season, week) {
   const resultsView = String(request.query?.view || "").toLowerCase() === "results";
   let query = supabase
     .from("prediction_snapshots")
@@ -1855,9 +1902,7 @@ async function readSnapshots(supabase, request, response) {
 
   const { data, error } = await query;
 
-  if (error) {
-    return response.status(500).json({ error: error.message });
-  }
+  if (error) throw Object.assign(new Error(error.message), { ledgerReadFailed: true });
 
   let snapshots = (data || []).map(databaseToSnapshot);
 
@@ -1915,11 +1960,7 @@ async function readSnapshots(supabase, request, response) {
       });
     }
   }
-  return response.status(200).json({
-    snapshots,
-    count: data?.length || 0,
-    source: "supabase",
-  });
+  return { snapshots, count: data?.length || 0 };
 }
 
 async function saveSnapshots(supabase, request, response) {

@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createPredictionLedgerHandler, displayViewCacheKey, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
+import { providerCache } from "./serverCache.js";
+
+function fakeClient(result) {
+  const calls = { reads: 0 };
+  const query = {
+    select() { return query; }, order() { return query; }, eq() { return query; },
+    then(resolve) { calls.reads += 1; return Promise.resolve(result()).then(resolve); },
+  };
+  return { calls, client: { from: () => query } };
+}
+
+function response() {
+  return {
+    headers: {}, statusCode: 200, body: null,
+    setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; },
+    json(b) { this.body = b; return this; }, end() { return this; },
+  };
+}
+
+// A past week, so the current-week bet re-check never runs here.
+const storedRow = {
+  id: 1, game_key: "2025:5:BUF:KC", season: 2025, week: 5, kickoff: "2025-10-05T20:25:00Z",
+  away_code: "BUF", home_code: "KC", fourth_down_pick: "KC",
+  data_quality: {
+    modelVersion: "v", predictionPayload: { home: { score: 27 }, inputEvidence: { big: "x".repeat(1000) } },
+    bestBetsPayload: { assessed: 3 }, bestBets: { assessed: 3 }, weather: { tempF: 50 },
+  },
+};
+const displayRequest = { method: "GET", query: { action: "predictions", season: "2025", week: "5", bets: "display" }, headers: {} };
+
+test("the Predictions view is built once and shared, not rebuilt for every visitor", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  const { calls, client } = fakeClient(() => ({ data: [storedRow], error: null }));
+  const handler = createPredictionLedgerHandler({ createClient: () => client });
+  const first = response(), second = response();
+  await handler(displayRequest, first);
+  await handler(displayRequest, second);
+  assert.equal(first.statusCode, 200);
+  assert.equal(calls.reads, 1, "one database read for both visitors");
+  assert.deepEqual(second.body, first.body);
+  assert.equal(first.body.snapshots.length, 1);
+});
+
+test("a failed read is reported and never kept, so the next visitor tries again", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  let fail = true;
+  const { calls, client } = fakeClient(() => (fail ? { data: null, error: { message: "timeout" } } : { data: [storedRow], error: null }));
+  const handler = createPredictionLedgerHandler({ createClient: () => client });
+  const failed = response();
+  await handler(displayRequest, failed);
+  assert.equal(failed.statusCode, 500);
+  fail = false;
+  const ok = response();
+  await handler(displayRequest, ok);
+  assert.equal(ok.statusCode, 200);
+  assert.equal(calls.reads, 2);
+});
+
+test("other reads are not shared: the Matchup page and saves always see the database", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  const { calls, client } = fakeClient(() => ({ data: [storedRow], error: null }));
+  const handler = createPredictionLedgerHandler({ createClient: () => client });
+  const request = { method: "GET", query: { action: "predictions", season: "2025", week: "5" }, headers: {} };
+  await handler(request, response());
+  await handler(request, response());
+  assert.equal(calls.reads, 2);
+});
+
+test("the display view drops only the copies and audit evidence the browser never reads", () => {
+  const snapshot = {
+    id: 1, fourthDownPick: "KC",
+    predictionPayload: { home: { score: 27 }, inputEvidence: { big: 1 } },
+    bestBets: { assessed: 3 },
+    dataQuality: { modelVersion: "v", predictionPayload: { home: { score: 27 } }, bestBetsPayload: { assessed: 3 }, weather: { tempF: 50 } },
+  };
+  const { snapshots: [slim] } = slimDisplaySnapshots({ snapshots: [snapshot], count: 1 });
+  assert.deepEqual(slim.predictionPayload, { home: { score: 27 } });
+  assert.deepEqual(slim.bestBets, { assessed: 3 });
+  assert.deepEqual(slim.dataQuality, { modelVersion: "v", weather: { tempF: 50 } });
+  assert.ok(snapshot.predictionPayload.inputEvidence, "the stored row itself is untouched");
+  // With no top-level copy, the dataQuality one is the only one and stays.
+  const { snapshots: [legacy] } = slimDisplaySnapshots({ snapshots: [{ dataQuality: { predictionPayload: { a: 1 }, bestBetsPayload: { b: 1 } } }] });
+  assert.deepEqual(legacy.dataQuality, { predictionPayload: { a: 1 }, bestBetsPayload: { b: 1 } });
+});
+
+test("each week, view and set of finished games is kept apart", () => {
+  const keys = new Set([
+    displayViewCacheKey({}, 2026, 13),
+    displayViewCacheKey({}, 2026, 14),
+    displayViewCacheKey({ view: "results" }, 2026, 13),
+    displayViewCacheKey({ historicalGames: "a,b" }, 2026, 13),
+  ]);
+  assert.equal(keys.size, 4);
+});

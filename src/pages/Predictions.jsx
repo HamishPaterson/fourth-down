@@ -106,7 +106,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
               game.home &&
               Number(game.week) === Number(week)
           );
-        const [oddsResult] = await Promise.allSettled([
+        // Odds and weather don't depend on each other, so they load side by side.
+        const oddsRequest = Promise.allSettled([
           scheduleGames.some((game) => !isFinalGame(game.resultGame || game))
             ? getNflOddsWithProps(controller.signal) : Promise.resolve([]),
         ]);
@@ -143,6 +144,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             }
           }
         );
+        const [oddsResult] = await oddsRequest;
 
         if (!games.length) {
           if (scheduleResult.status === "rejected") {

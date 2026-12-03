@@ -78,7 +78,8 @@ const memoryCache = { props: null };
 const inFlightRequests = new Map();
 let rateLimitedUntil = 0;
 
-import { withApprovedUser } from "../../api-lib/authorization.js";
+import { isTrustedJob, withApprovedUser } from "../../api-lib/authorization.js";
+import { MINUTE, providerCache } from "../../api-lib/serverCache.js";
 import {
   SGO_MIN_REFRESH_GAP_MS, SGO_PROVIDER, SGO_TD_MARKET, attachSgoRowsToEvents,
   fetchSgoAnytimeTdRows, sgoTdApiKey, sgoTdEnabled,
@@ -111,15 +112,19 @@ export async function handleOddsRequest(req, res, deps = {}) {
 
   const scope = params.get("props") === "1" ? "props" : "core";
 
+  // Page views share one stored-odds read per week for a short while; server jobs (an in-process
+  // client, or the trusted job secret, as the Weekly Multi lock uses) always read the database.
+  const snapshotDeps = { ...deps, sharedRead: sharesStoredOddsRead(req, deps) };
+
   // Normal core requests read Supabase snapshots and never call SharpAPI.
   if (scope === "core") {
-    return handleCoreFromSnapshots(res, deps);
+    return handleCoreFromSnapshots(res, snapshotDeps);
   }
 
   // Opt-in read of stored player snapshots. Best Bets and Weekly Best Multi use
   // this path; the default ?props=1 stays live.
   if (scope === "props" && params.get("source") === "snapshot") {
-    return handlePropsFromSnapshots(res, deps);
+    return handlePropsFromSnapshots(res, snapshotDeps);
   }
 
   const cached = memoryCache[scope];
@@ -139,6 +144,21 @@ export async function handleOddsRequest(req, res, deps = {}) {
   const result = await shareInFlight(scope, () => loadOdds(scope, apiKey));
   setCacheHeaders(res, scope, result.cacheable);
   return res.status(200).json(result.payload);
+}
+
+// Every visitor sees the same stored odds, so a page view reuses a read up to this old. New odds
+// arrive by cron at most hourly; this only spares the database a read per visitor.
+export const PAGE_ODDS_CACHE_MS = 2 * MINUTE;
+
+export function sharesStoredOddsRead(req, deps = {}) {
+  if (typeof deps.sharedRead === "boolean") return deps.sharedRead;
+  return !deps.client && !isTrustedJob(req?.headers?.authorization);
+}
+
+function readWeekSnapshots(client, week, deps) {
+  if (!deps.sharedRead) return readSnapshots(client, { week });
+  return providerCache(`odds-snapshots:${SNAPSHOT_SEASON}:${week}`, PAGE_ODDS_CACHE_MS,
+    () => readSnapshots(client, { week }));
 }
 
 function shareInFlight(key, load) {
@@ -211,7 +231,7 @@ async function handleCoreSnapshotsForWeek(res, deps, week, now) {
   let snapshots;
   try {
     const client = deps.client || createSnapshotClient();
-    snapshots = await readSnapshots(client, { week });
+    snapshots = await readWeekSnapshots(client, week, deps);
     const missingMarkets = CORE_MARKETS.filter(
       (market) => !hasSnapshotData(snapshots.find((snapshot) => snapshot.market === market))
     );
@@ -751,7 +771,7 @@ async function handlePropsFromSnapshots(res, deps) {
 async function handlePropsSnapshotsForWeek(res, deps, week, now) {
   let snapshots;
   try {
-    snapshots = await readSnapshots(deps.client || createSnapshotClient(), { week });
+    snapshots = await readWeekSnapshots(deps.client || createSnapshotClient(), week, deps);
   } catch (error) {
     console.error("Props snapshot read failed:", error?.message || error);
     setSnapshotCacheHeaders(res, false);
