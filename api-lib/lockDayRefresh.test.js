@@ -102,4 +102,8 @@ test("vercel.json keeps odds, refresh and lock in separate hours, in that order"
   // The first lock attempt may fire at the very start of its hour and must be allowed to lock then.
   const lockKey = Date.UTC(2026, 11, 3);
   assert.ok(lockKey - AUTO_LOCK_LEAD_MS <= Date.UTC(2026, 11, 2, firstLockHour), "lock allowed from the top of the hour");
+  // The "Multi locked" alert sends once; one run must come in an hour after the last lock attempt
+  // (hours past midnight UTC count as 24+), or a lock on the retry can miss the alert until Friday.
+  const alertHours = crons.filter((c) => c.path.includes("kind=multi-locked")).map(hour).map((h) => (h < 12 ? h + 24 : h));
+  assert.ok(alertHours.some((h) => h > Math.max(...lockHours)), "an alert run after the last lock attempt");
 });

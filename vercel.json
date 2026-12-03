@@ -133,6 +133,10 @@
     {
       "path": "/api/nfl/odds?refreshMarket=player_anytime_td",
       "schedule": "30 19 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=send-alert&kind=multi-locked",
+      "schedule": "45 0 * * *"
     }
   ]
 }
