@@ -94,3 +94,18 @@ test("all browser API calls attach the current JWT, avoid shared caching and rep
   await assert.rejects(apiFetch("/api/nfl/teams"), /sign in/);
   assert.equal(requests.length, 2);
 });
+
+test("a reset link shows the new-password form, not the app", () => {
+  state = { status: "recovery", session: { user: { id: "approved", email: "approved@example.test" } } };
+  const before = loads;
+  const markup = renderToStaticMarkup(createElement(Gate));
+  assert.match(markup, /Set a new password/);
+  assert.match(markup, /approved@example.test/);
+  assert.match(markup, /name="confirm"/);
+  assert.equal(loads, before);
+});
+
+test("sign in offers a forgot-password link", () => {
+  state = { status: "signedOut", session: null };
+  assert.match(renderToStaticMarkup(createElement(Gate)), /Forgot password\?/);
+});

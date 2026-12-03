@@ -6,18 +6,28 @@ import { detectRegion, gamblingNoticeRecord, needsGamblingNotice, rememberRegion
 
 const ApprovedApp = lazy(() => import("../App.jsx"));
 
+// Supabase sends people back from a reset email with the result in the address hash.
+function resetLinkState() {
+  const hash = typeof window === "undefined" ? "" : window.location.hash;
+  return { opened: /type=recovery/.test(hash), failed: /error_code=otp_expired|error=access_denied/.test(hash) };
+}
+// Read once on load, before Supabase clears the hash.
+const resetLink = resetLinkState();
+const EXPIRED_RESET_LINK = "That reset link has expired or was already used. Ask for a new one below.";
+
 export default function AuthGate() {
   const [state, setState] = useState({ status: "loading", session: null });
-  const [actionError, setActionError] = useState(null);
+  const [actionError, setActionError] = useState(resetLink.failed ? EXPIRED_RESET_LINK : null);
   const [busy, setBusy] = useState(false);
   const [createAccount, setCreateAccount] = useState(false);
+  const [resetPassword, setResetPassword] = useState(false);
   const [message, setMessage] = useState(null);
   const [noticeAccepted, setNoticeAccepted] = useState(null);
   const controller = useRef(null);
   useEffect(() => {
     let auth;
     try {
-      auth = createAuthSession(getAuthClient(), setState);
+      auth = createAuthSession(getAuthClient(), setState, { recovering: resetLink.opened });
     } catch (error) {
       setState({ status: "error", session: null, error: error.message });
       return;
@@ -44,6 +54,14 @@ export default function AuthGate() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email")).trim();
+    if (resetPassword) {
+      void act(async () => {
+        await controller.current.requestPasswordReset(email, window.location.origin);
+        setMessage("If an account uses that email, we've sent it a link to reset the password. Open it on this device.");
+        setResetPassword(false);
+      });
+      return;
+    }
     const password = String(fields.get("password"));
     const region = String(fields.get("gamblingRegion") || "");
     void act(async () => {
@@ -57,6 +75,32 @@ export default function AuthGate() {
         await controller.current.signIn(email, password);
       }
     });
+  }
+  function submitNewPassword(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const password = String(fields.get("password"));
+    void act(async () => {
+      if (password !== String(fields.get("confirm"))) throw new Error("The two passwords don't match.");
+      await controller.current.setNewPassword(password);
+      setMessage(null);
+    });
+  }
+  if (state.status === "recovery") {
+    return <main className="auth-page">
+      <section className="card auth-card">
+        <h1>Fourth Down</h1>
+        <h2>Set a new password</h2>
+        <p>For {state.session.user.email}</p>
+        <form onSubmit={submitNewPassword}>
+          <label>New password<input name="password" type="password" minLength={6} autoComplete="new-password" required /></label>
+          <label>Type it again<input name="confirm" type="password" minLength={6} autoComplete="new-password" required /></label>
+          <button className="primary" type="submit" disabled={busy}>Save password</button>
+        </form>
+        <button type="button" disabled={busy} onClick={() => act(() => controller.current.signOut())}>Cancel</button>
+        {actionError && <p role="alert">{actionError}</p>}
+      </section>
+    </main>;
   }
   // New accounts accept the gambling notice once, on first sign-in, if they didn't at sign-up.
   const user = state.session?.user;
@@ -101,17 +145,23 @@ export default function AuthGate() {
         <button type="button" disabled={busy} onClick={() => window.location.reload()}>Retry</button>
       </>}
       {state.status === "signedOut" && <>
-        <h2>{createAccount ? "Create Account" : "Sign In"}</h2>
+        <h2>{resetPassword ? "Reset Password" : createAccount ? "Create Account" : "Sign In"}</h2>
+        {resetPassword && <p>Enter your account's email and we'll send you a link to choose a new password.</p>}
         <form onSubmit={submit}>
           <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-          <label>Password<input name="password" type="password" minLength={6}
-            autoComplete={createAccount ? "new-password" : "current-password"} required /></label>
+          {!resetPassword && <label>Password<input name="password" type="password" minLength={6}
+            autoComplete={createAccount ? "new-password" : "current-password"} required /></label>}
           {createAccount && <GamblingNoticeForm embedded initialRegion={detectRegion()} />}
-          <button className="primary" type="submit" disabled={busy}>{createAccount ? "Create account" : "Sign in"}</button>
+          <button className="primary" type="submit" disabled={busy}>
+            {resetPassword ? "Email me a reset link" : createAccount ? "Create account" : "Sign in"}</button>
         </form>
+        {!createAccount && !resetPassword && <button type="button" disabled={busy} onClick={() => {
+          setResetPassword(true); setMessage(null); setActionError(null);
+        }}>Forgot password?</button>}
         <button type="button" disabled={busy} onClick={() => {
-          setCreateAccount(!createAccount); setMessage(null); setActionError(null);
-        }}>{createAccount ? "Already have an account? Sign in" : "Create account"}</button>
+          if (resetPassword) setResetPassword(false); else setCreateAccount(!createAccount);
+          setMessage(null); setActionError(null);
+        }}>{resetPassword ? "Back to sign in" : createAccount ? "Already have an account? Sign in" : "Create account"}</button>
       </>}
       {state.session && <button type="button" disabled={busy} onClick={() => act(() => controller.current.signOut())}>Sign out</button>}
       {message && <p role="status">{message}</p>}

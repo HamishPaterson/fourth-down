@@ -1,7 +1,13 @@
-export function createAuthSession(client, onChange) {
+// recovering: the page was opened from a password-reset email; the person must choose a new
+// password before the app opens, even though Supabase has already signed them in.
+export function createAuthSession(client, onChange, { recovering: openedFromResetLink = false } = {}) {
   let version = 0, stopped = false, session = null;
   let approvedUserId = null;
-  const emit = (state) => { if (!stopped) onChange(state); };
+  let recovering = openedFromResetLink;
+  const emit = (state) => {
+    if (stopped) return;
+    onChange(recovering && state.session && state.status !== "error" ? { ...state, status: "recovery" } : state);
+  };
   async function resolve(nextSession) {
     const request = ++version;
     const alreadyApproved = Boolean(nextSession && approvedUserId === nextSession.user.id);
@@ -29,6 +35,8 @@ export function createAuthSession(client, onChange) {
     start() {
       emit({ status: "loading", session: null });
       const { data: { subscription } } = client.auth.onAuthStateChange((event, next) => {
+        if (event === "PASSWORD_RECOVERY") recovering = true;
+        if (event === "SIGNED_OUT") recovering = false;
         // Do not await Supabase calls inside its auth callback.
         void resolve(event === "SIGNED_OUT" ? null : next);
       });
@@ -61,6 +69,19 @@ export function createAuthSession(client, onChange) {
       if (error) throw error;
       // Approval is exclusively the server-managed app_users value.
     },
+    // Emails a reset link that comes back to redirectTo. Supabase answers the same whether or not
+    // the address has an account, so this never reveals who has signed up.
+    async requestPasswordReset(email, redirectTo) {
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+    },
+    // Sets the new password chosen after opening a reset link, then opens the app as usual.
+    async setNewPassword(password) {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+      recovering = false;
+      await resolve(session);
+    },
     // Saves preferences on the signed-in account, then re-reads the session.
     async updateMetadata(data) {
       const { data: result, error } = await client.auth.updateUser({ data });
@@ -70,6 +91,7 @@ export function createAuthSession(client, onChange) {
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw error;
+      recovering = false;
       await resolve(null);
     },
   };

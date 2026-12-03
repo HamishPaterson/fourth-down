@@ -197,3 +197,53 @@ test("background approval errors are visible without replacing the approved app;
   assert.equal(f.states.at(-1).status, "signedOut");
   stop();
 });
+
+function recoveryFixture(f) {
+  const calls = [];
+  f.client.auth.resetPasswordForEmail = async (email, options) => { calls.push(["reset", email, options]); return { error: null }; };
+  f.client.auth.updateUser = async (attributes) => { calls.push(["update", attributes]); return { data: {}, error: null }; };
+  return calls;
+}
+
+test("forgot password emails a reset link back to the app", async () => {
+  const f = fixture(), calls = recoveryFixture(f);
+  const controller = createAuthSession(f.client, (state) => f.states.push(state));
+  const stop = controller.start();
+  await flush();
+  await controller.requestPasswordReset("someone@example.test", "https://fourth-down.example.test");
+  assert.deepEqual(calls, [["reset", "someone@example.test", { redirectTo: "https://fourth-down.example.test" }]]);
+  assert.equal(f.states.at(-1).status, "signedOut");
+  stop();
+});
+
+test("a reset link must set a new password before the app opens, even for an approved account", async () => {
+  const f = fixture(), calls = recoveryFixture(f);
+  f.profiles.set("approved", true);
+  const controller = createAuthSession(f.client, (state) => f.states.push(state));
+  const stop = controller.start();
+  await flush();
+  f.emit(f.session("approved"), "PASSWORD_RECOVERY");
+  await flush();
+  assert.equal(f.states.at(-1).status, "recovery");
+  assert.ok(!f.states.slice(1).some((state) => state.status === "approved"), "app never opened mid-recovery");
+  await controller.setNewPassword("brand-new-pass");
+  await flush();
+  assert.deepEqual(calls, [["update", { password: "brand-new-pass" }]]);
+  assert.equal(f.states.at(-1).status, "approved");
+  stop();
+});
+
+test("a page opened from a reset link starts in recovery, and cancelling signs out", async () => {
+  const f = fixture(), calls = recoveryFixture(f);
+  f.profiles.set("approved", true);
+  f.emit(f.session("approved"));
+  const controller = createAuthSession(f.client, (state) => f.states.push(state), { recovering: true });
+  const stop = controller.start();
+  await flush();
+  assert.equal(f.states.at(-1).status, "recovery");
+  await controller.signOut();
+  await flush();
+  assert.equal(f.states.at(-1).status, "signedOut");
+  assert.deepEqual(calls, []);
+  stop();
+});
