@@ -1835,8 +1835,11 @@ export function pickedWinProbability(snapshot) {
 
 // The Predictions page's view (bets=display) is the same for every user, and building it re-checks
 // each game's bets against the current odds (about 15 seconds for a full week). It is built once and
-// shared for this long; a new prediction or result shows up within it.
+// shared for this long; a new prediction or result shows up within it. A copy up to an hour old is
+// still served at once while a fresh one is built in the background, so after a quiet spell the
+// first visitor doesn't wait the full 15 seconds either.
 export const DISPLAY_VIEW_CACHE_MS = 2 * MINUTE;
+export const DISPLAY_VIEW_STALE_MS = 60 * MINUTE;
 
 async function readSnapshots(supabase, request, response) {
   const season = ledgerIntegerOrNull(request.query?.season);
@@ -1847,9 +1850,9 @@ async function readSnapshots(supabase, request, response) {
   }
   try {
     const load = () => loadSnapshotList(supabase, request, season, week);
-    const result = request.query?.bets === "display"
+    const result = request.query?.bets === "display" && !ledgerGameFilter(request.query)
       ? await providerCache(displayViewCacheKey(request.query, season, week), DISPLAY_VIEW_CACHE_MS,
-        async () => slimDisplaySnapshots(await load()))
+        async () => slimDisplaySnapshots(await load()), { staleMs: DISPLAY_VIEW_STALE_MS })
       : await load();
     return response.status(200).json({ ...result, source: "supabase" });
   } catch (error) {
@@ -1857,6 +1860,12 @@ async function readSnapshots(supabase, request, response) {
     if (error?.ledgerReadFailed) return response.status(500).json({ error: error.message });
     throw error;
   }
+}
+
+export function ledgerGameFilter(query) {
+  const code = (value) => String(value || "").trim().toUpperCase();
+  const away = code(query?.away), home = code(query?.home);
+  return /^[A-Z]{2,3}$/.test(away) && /^[A-Z]{2,3}$/.test(home) && away !== home ? { away, home } : null;
 }
 
 export function displayViewCacheKey(query, season, week) {
@@ -1899,6 +1908,9 @@ async function loadSnapshotList(supabase, request, season, week) {
 
   if (season !== null) query = query.eq("season", season);
   if (week !== null) query = query.eq("week", week);
+  // The Matchup page needs one game, not the whole week (each full row is over half a megabyte).
+  const game = ledgerGameFilter(request.query);
+  if (game) query = query.eq("away_code", game.away).eq("home_code", game.home);
 
   const { data, error } = await query;
 

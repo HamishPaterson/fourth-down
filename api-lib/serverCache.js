@@ -8,12 +8,15 @@
 // Answers are kept for ttlMs (or ttlMs(answer), so a finished game can be kept longer than a live
 // one). Failures are never kept, so the next request tries again. Each access check still runs per
 // request: only the provider's data is shared.
+// With { staleMs }, an answer older than ttlMs but younger than staleMs is still returned at once,
+// and a fresh one is built in the background for the next request, so nobody waits for a rebuild
+// while a recent copy exists.
 import { isDeepStrictEqual } from "node:util";
 import { createSharedCacheStore } from "./sharedCacheStore.js";
 
 const MAX_ENTRIES = 500;
 
-export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, shared = null } = {}) {
+export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, shared = null, background = keepAlive } = {}) {
   const entries = new Map(), inFlight = new Map();
   let calls = 0;
   const remember = (key, value, at) => {
@@ -21,17 +24,9 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
     entries.set(key, { value, at });
     while (entries.size > maxEntries) entries.delete(entries.keys().next().value);
   };
-  async function cached(key, ttlMs, load) {
-    const hit = entries.get(key);
-    const ttl = (value) => (typeof ttlMs === "function" ? ttlMs(value) : ttlMs);
-    if (hit && now() - hit.at < ttl(hit.value)) return hit.value;
+  const rebuild = (key, load) => {
     if (inFlight.has(key)) return inFlight.get(key);
     const request = (async () => {
-      const stored = shared ? await shared.get(key).catch(() => null) : null;
-      if (stored && Number.isFinite(stored.at) && now() - stored.at < ttl(stored.value)) {
-        remember(key, stored.value, stored.at);
-        return stored.value;
-      }
       calls += 1;
       const value = await load();
       const at = now();
@@ -41,11 +36,49 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
       return value;
     })();
     inFlight.set(key, request);
-    try { return await request; } finally { inFlight.delete(key); }
+    const done = () => { if (inFlight.get(key) === request) inFlight.delete(key); };
+    request.then(done, done);
+    return request;
+  };
+  const refreshInBackground = (key, load) => {
+    if (inFlight.has(key)) return;
+    // A failed background rebuild keeps the old copy; the next request tries again.
+    background(rebuild(key, load).catch(() => {}));
+  };
+  async function cached(key, ttlMs, load, { staleMs = 0 } = {}) {
+    const ttl = (value) => (typeof ttlMs === "function" ? ttlMs(value) : ttlMs);
+    const fresh = (copy) => copy && Number.isFinite(copy.at) && now() - copy.at < ttl(copy.value);
+    const usable = (copy) => copy && Number.isFinite(copy.at) && now() - copy.at < Math.max(ttl(copy.value), staleMs);
+    const hit = entries.get(key);
+    if (fresh(hit)) return hit.value;
+    if (usable(hit)) { refreshInBackground(key, load); return hit.value; }
+    if (inFlight.has(key)) return inFlight.get(key);
+    const pending = (async () => {
+      const stored = shared ? await shared.get(key).catch(() => null) : null;
+      if (fresh(stored)) { remember(key, stored.value, stored.at); return stored.value; }
+      if (usable(stored)) {
+        remember(key, stored.value, stored.at);
+        inFlight.delete(key);
+        refreshInBackground(key, load);
+        return stored.value;
+      }
+      inFlight.delete(key);
+      return rebuild(key, load);
+    })();
+    // Requests arriving while the shared copy is being read wait for the same answer.
+    inFlight.set(key, pending);
+    try { return await pending; } finally { if (inFlight.get(key) === pending) inFlight.delete(key); }
   }
   cached.calls = () => calls;
   cached.clear = () => { entries.clear(); inFlight.clear(); calls = 0; };
   return cached;
+}
+
+// Keeps a server function running until a background rebuild finishes, using the hook Vercel
+// gives each request (the same one @vercel/functions' waitUntil uses). Elsewhere (tests, local
+// runs) the work simply carries on in the open process.
+function keepAlive(promise) {
+  try { globalThis[Symbol.for("@vercel/request-context")]?.get?.()?.waitUntil?.(promise); } catch { /* not on Vercel */ }
 }
 
 function isPlainData(value) {

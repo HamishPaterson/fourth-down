@@ -7,6 +7,10 @@ export async function fetchSharedPredictionLedger(options = {}) {
   const params = new URLSearchParams();
   if (options.season) params.set("season", String(options.season));
   if (options.week) params.set("week", String(options.week));
+  if (options.awayCode && options.homeCode) {
+    params.set("away", String(options.awayCode));
+    params.set("home", String(options.homeCode));
+  }
   if (options.displayBets) params.set("bets", "display");
   if (options.resultsView) params.set("view", "results");
   if (options.historicalGames?.length) params.set("historicalGames", options.historicalGames.join(","));

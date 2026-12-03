@@ -33,6 +33,7 @@ import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
+import { readWeekView, saveWeekView } from "../services/weekViewStore.js";
 
 const SEASON = 2026;
 const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
@@ -81,6 +82,16 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
     async function loadPredictions() {
       setStatus(`Loading Week ${week} predictions...`);
+      let showingLive = false;
+
+      // This week as it looked on the last visit shows at once, while everything else loads.
+      const savedView = readWeekView(SEASON, week).then((saved) => {
+        if (active && saved && !showingLive) {
+          setRows(saved.map((row) => previewSavedPrediction(row, null)));
+          setStatus(`Updating Week ${week} predictions...`);
+        }
+        return saved || [];
+      });
 
       try {
         const cachedSchedule = readScheduleCache(SEASON, week);
@@ -106,11 +117,56 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
               game.home &&
               Number(game.week) === Number(week)
           );
-        // Odds and weather don't depend on each other, so they load side by side.
+
+        if (!scheduleGames.length) {
+          if (scheduleResult.status === "rejected") {
+            throw scheduleResult.reason;
+          }
+
+          throw new Error(`No schedule games were returned for Week ${week}`);
+        }
+
+        if (scheduleResult.status === "fulfilled") {
+          writeScheduleCache(SEASON, week, mergedSchedule);
+        }
+
+        if (!hasMigratedSharedLedger()) {
+          void migrateLocalPredictionLedger().catch((sharedError) => {
+            console.warn("Initial shared-ledger migration failed", sharedError);
+          });
+        }
+
+        // The predictions, odds and weather don't depend on each other, so all three load side by
+        // side as soon as the schedule is known.
+        const ledgerRequest = refreshPredictionLedger({
+          season: SEASON,
+          week,
+          displayBets: true,
+          historicalGames: scheduleGames.filter((game) => isFinalGame(game.resultGame || game))
+            .map(resultGameKey).filter(Boolean),
+          signal: controller.signal,
+        }).then((rows) => ({ ok: true, rows }), (error) => ({ ok: false, error }));
         const oddsRequest = Promise.allSettled([
           scheduleGames.some((game) => !isFinalGame(game.resultGame || game))
             ? getNflOddsWithProps(controller.signal) : Promise.resolve([]),
         ]);
+
+        // Show the games now: this week's saved predictions (from this visit or the last one),
+        // else the schedule, while the latest predictions, odds and weather arrive.
+        let ledger = readPredictionLedger();
+        const lastVisit = await savedView;
+        const previewLedger = [...ledger, ...lastVisit];
+        if (active) {
+          const previewRows = scheduleGames.map((game) => {
+            const saved = findLedgerRow(previewLedger, game);
+            return saved
+              ? previewSavedPrediction(saved, game)
+              : buildMarketFallback(game, [], new Error("Full model is loading"));
+          });
+          showingLive = true;
+          setRows(previewRows);
+          setStatus(`Calculating ${scheduleGames.length} Week ${week} predictions...`);
+        }
 
         // Weather must be loaded for the Predictions page itself. Do not rely
         // on opening Matchup or on an older shared snapshot containing weather.
@@ -144,19 +200,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             }
           }
         );
-        const [oddsResult] = await oddsRequest;
-
-        if (!games.length) {
-          if (scheduleResult.status === "rejected") {
-            throw scheduleResult.reason;
-          }
-
-          throw new Error(`No schedule games were returned for Week ${week}`);
-        }
-
-        if (scheduleResult.status === "fulfilled") {
-          writeScheduleCache(SEASON, week, mergedSchedule);
-        }
+        const [[oddsResult], sharedLedger] = await Promise.all([oddsRequest, ledgerRequest]);
 
         const oddsEvents =
           oddsResult.status === "fulfilled" &&
@@ -164,59 +208,27 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             ? oddsResult.value
             : [];
 
-        let ledger = readPredictionLedger();
-
-        const initialRows = games.map((game) => {
-          const saved = findLedgerRow(ledger, game);
-          if (saved) {
-            return enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents);
-          }
-
-          return buildMarketFallback(
-            game,
-            oddsEvents,
-            new Error("Full model is loading")
-          );
-        });
+        if (sharedLedger.ok) {
+          ledger = sharedLedger.rows;
+          void saveWeekView(SEASON, week, ledger.filter((row) => Number(row.week) === Number(week)));
+        } else if (sharedLedger.error?.name === "AbortError") {
+          return;
+        } else {
+          console.warn("Shared prediction sync failed; local cache retained", sharedLedger.error);
+          ledger = previewLedger;
+        }
 
         if (active) {
-          setRows(initialRows);
-          setStatus(`Calculating ${games.length} Week ${week} predictions...`);
-        }
-
-        if (!hasMigratedSharedLedger()) {
-          void migrateLocalPredictionLedger().catch((sharedError) => {
-            console.warn("Initial shared-ledger migration failed", sharedError);
-          });
-        }
-
-        try {
-          ledger = await refreshPredictionLedger({
-            season: SEASON,
-            week,
-            displayBets: true,
-            historicalGames: games.filter((game) => isFinalGame(game.resultGame || game))
-              .map(resultGameKey).filter(Boolean),
-            signal: controller.signal,
-          });
-
-          if (active) {
-            const sharedRows = games.map((game) => {
-              const saved = findLedgerRow(ledger, game);
-              return saved
-                ? enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents)
-                : buildMarketFallback(
-                    game,
-                    oddsEvents,
-                    new Error("Full model is loading")
-                  );
-            });
-            setRows(sharedRows);
-          }
-        } catch (sharedError) {
-          if (sharedError?.name !== "AbortError") {
-            console.warn("Shared prediction sync failed; local cache retained", sharedError);
-          }
+          setRows(games.map((game) => {
+            const saved = findLedgerRow(ledger, game);
+            return saved
+              ? enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents)
+              : buildMarketFallback(
+                  game,
+                  oddsEvents,
+                  new Error("Full model is loading")
+                );
+          }));
         }
 
         const scheduleRows = await mapWithConcurrency(
@@ -240,13 +252,20 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
               hasSavedPrediction(saved) &&
               (
                 gameHasStarted ||
-                isCurrentCompletePrediction(saved)
+                isCurrentCompletePrediction(saved) ||
+                // The server's predictions couldn't be read just now: show the saved one rather
+                // than rebuild the full model on the phone, which takes far longer.
+                !sharedLedger.ok
               )
             ) {
               return {
                 ...enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents),
                 kickoff: game.sourceDate || saved.kickoff,
               };
+            }
+
+            if (!sharedLedger.ok) {
+              return buildMarketFallback(game, oddsEvents, new Error("Predictions couldn't be loaded just now. Reopen the page to try again."));
             }
 
             try {
@@ -301,9 +320,10 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         console.error("Predictions loading failed", error);
 
-        const savedRows = readPredictionLedger()
-          .filter((row) => Number(row.week) === Number(week))
-          .map(mapLedgerPrediction);
+        const thisWeek = readPredictionLedger()
+          .filter((row) => Number(row.week) === Number(week));
+        const savedRows = (thisWeek.length ? thisWeek : await savedView).map(mapLedgerPrediction);
+        if (!active) return;
 
         setRows(savedRows);
         setStatus(
@@ -1794,6 +1814,23 @@ function PredictionSummary({ icon, label, value }) {
       </div>
     </div>
   );
+}
+
+// Before odds arrive: the saved prediction as the server last checked it. Its bets are not
+// re-checked against odds the page doesn't have yet, which would hide them all for a moment.
+function previewSavedPrediction(saved, game) {
+  if (!game) return mapLedgerPrediction(saved);
+  const resolved = withGameResult(saved, game);
+  const display = mapLedgerPrediction(resolved);
+  if (hasFinalResult(resolved)) return { ...display, game: { ...game, ...saved.game } };
+  return {
+    ...display,
+    game: {
+      ...game,
+      weather: game.weather || saved?.game?.weather || saved?.dataQuality?.weather || saved?.weather || null,
+      oddsEvent: saved?.game?.oddsEvent || null,
+    },
+  };
 }
 
 function enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents, now = new Date()) {

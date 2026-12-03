@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPredictionLedgerHandler, displayViewCacheKey, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
+import { createPredictionLedgerHandler, displayViewCacheKey, ledgerGameFilter, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
 import { providerCache } from "./serverCache.js";
 
 function fakeClient(result) {
@@ -97,4 +97,28 @@ test("each week, view and set of finished games is kept apart", () => {
     displayViewCacheKey({ historicalGames: "a,b" }, 2026, 13),
   ]);
   assert.equal(keys.size, 4);
+});
+
+test("the Matchup page reads only its own game, never the whole week", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  const filters = [];
+  const query = {
+    select() { return query; }, order() { return query; },
+    eq(column, value) { filters.push([column, value]); return query; },
+    then(resolve) { return Promise.resolve({ data: [storedRow], error: null }).then(resolve); },
+  };
+  const handler = createPredictionLedgerHandler({ createClient: () => ({ from: () => query }) });
+  const request = { method: "GET", query: { action: "predictions", season: "2025", week: "5", away: "buf", home: "KC" }, headers: {} };
+  const result = response();
+  await handler(request, result);
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(filters, [["season", 2025], ["week", 5], ["away_code", "BUF"], ["home_code", "KC"]]);
+});
+
+test("only plain team codes filter the read", () => {
+  assert.deepEqual(ledgerGameFilter({ away: "buf", home: "KC" }), { away: "BUF", home: "KC" });
+  assert.equal(ledgerGameFilter({ away: "BUF" }), null);
+  assert.equal(ledgerGameFilter({ away: "KC", home: "KC" }), null);
+  assert.equal(ledgerGameFilter({ away: "KC,BUF", home: "LAR" }), null);
 });

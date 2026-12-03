@@ -373,8 +373,13 @@ function normaliseTeam(value) {
   );
 }
 
+// Rows that didn't fit in localStorage (a full week no longer does). Kept for this visit so the
+// rest of the app doesn't read an older stored copy; dropped again once a save succeeds.
+let unsaved = null;
+
 function readStoredRows() {
   if (typeof window === "undefined") return [];
+  if (unsaved && unsaved.storage === window.localStorage) return unsaved.rows;
 
   try {
     const raw = window.localStorage.getItem(LEDGER_KEY);
@@ -388,10 +393,12 @@ function readStoredRows() {
 function writeStoredRows(rows, options = {}) {
   try {
     window.localStorage.setItem(LEDGER_KEY, JSON.stringify(rows));
+    unsaved = null;
     if (options.dispatch !== false) {
       window.dispatchEvent(new Event("fourth-down-ledger-updated"));
     }
   } catch (error) {
+    try { unsaved = { storage: window.localStorage, rows }; } catch { unsaved = null; }
     console.warn("Prediction browser cache unavailable; loaded predictions remain available in memory.", error?.name || "StorageError");
   }
 }

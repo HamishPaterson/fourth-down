@@ -404,7 +404,13 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     setPredictionLoadError(isCurrentCompletePrediction(seed) ? "" : "Loading shared prediction. The preview is not an official saved prediction.");
     async function loadOfficialPrediction() {
       try {
-        const sharedRows = await refreshPredictionLedger({ season, week: Number(week), signal: controller.signal });
+        // Just this game (about half a megabyte) rather than the whole week; the week is read only
+        // if the game isn't found under these team codes.
+        let sharedRows = await refreshPredictionLedger({ season, week: Number(week),
+          awayCode: normalizeCode(awayCode), homeCode: normalizeCode(homeCode), signal: controller.signal });
+        if (!matchingSnapshot(sharedRows)) {
+          sharedRows = await refreshPredictionLedger({ season, week: Number(week), signal: controller.signal });
+        }
         const saved = matchingSnapshot(sharedRows);
         const kickoffTime = new Date(kickoff || 0).getTime();
         const started = Number.isFinite(kickoffTime) && kickoffTime > 0 && Date.now() >= kickoffTime;

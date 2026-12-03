@@ -143,6 +143,7 @@ test("all 14 current quote assessments preserve saved model bodies, with stale t
 
 test("page retains returned shared rows and never rereads failed persistence after a successful fetch", () => {
   const source = readFileSync(new URL("../src/pages/Predictions.jsx", import.meta.url), "utf8");
-  assert.match(source, /ledger = await refreshPredictionLedger\(/);
-  assert.doesNotMatch(source, /await refreshPredictionLedger\([\s\S]*?\}\);\s*ledger = readPredictionLedger/);
+  assert.match(source, /const ledgerRequest = refreshPredictionLedger\(/);
+  assert.match(source, /if \(sharedLedger\.ok\) \{\s*ledger = sharedLedger\.rows;/);
+  assert.doesNotMatch(source, /ledger = sharedLedger\.rows;[\s\S]{0,200}ledger = readPredictionLedger/);
 });
