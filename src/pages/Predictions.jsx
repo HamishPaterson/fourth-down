@@ -10,8 +10,6 @@ import {
   migrateLocalPredictionLedger,
   readPredictionLedger,
   refreshPredictionLedger,
-  savePredictionSnapshot,
-  isCurrentCompletePrediction,
   CURRENT_MODEL_KEY,
   CURRENT_MODEL_VERSION,
 } from "../services/predictionLedger.js";
@@ -19,8 +17,6 @@ import { findOddsForGame, getCoreMarket, getNflOddsWithProps } from "../services
 import { CHECK_PRICE_NOTE, combinedDecimalOdds, formatAustralianOdds, multiWorthItPrice, usableDecimalOdds, worthItPrice } from "../services/oddsDisplay.js";
 
 const worthItText = (bet) => { const price = worthItPrice(bet?.modelProbability); return price ? `$${price.toFixed(2)} or better` : null; };
-import { getFullGamePrediction } from "../services/gamePredictionService.js";
-import { buildPredictionSnapshot } from "../services/predictionSnapshot.js";
 import { getPlayerRating, resolveFullPlayerName } from "../services/playerRatings.js";
 import { getStadiumWeather } from "../services/weatherApi.js";
 import { playerDiagnosticSummary, scorerProbabilityLabel, tdBettingDisplay } from "../services/playerBetDiagnostics.js";
@@ -86,11 +82,11 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
       // This week as it looked on the last visit shows at once, while everything else loads.
       const savedView = readWeekView(SEASON, week).then((saved) => {
-        if (active && saved && !showingLive) {
-          setRows(saved.map((row) => previewSavedPrediction(row, null)));
+        if (active && serverRows(saved).length && !showingLive) {
+          setRows(serverRows(saved).map((row) => previewSavedPrediction(row, null)));
           setStatus(`Updating Week ${week} predictions...`);
         }
-        return saved || [];
+        return serverRows(saved);
       });
 
       try {
@@ -153,7 +149,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         // Show the games now: this week's saved predictions (from this visit or the last one),
         // else the schedule, while the latest predictions, odds and weather arrive.
-        let ledger = readPredictionLedger();
+        let ledger = serverRows(readPredictionLedger());
         const lastVisit = await savedView;
         const previewLedger = [...ledger, ...lastVisit];
         if (active) {
@@ -161,7 +157,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             const saved = findLedgerRow(previewLedger, game);
             return saved
               ? previewSavedPrediction(saved, game)
-              : buildMarketFallback(game, [], new Error("Full model is loading"));
+              : buildMarketFallback(game, [], new Error("Loading our pick"));
           });
           showingLive = true;
           setRows(previewRows);
@@ -209,7 +205,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             : [];
 
         if (sharedLedger.ok) {
-          ledger = sharedLedger.rows;
+          ledger = serverRows(sharedLedger.rows);
           void saveWeekView(SEASON, week, ledger.filter((row) => Number(row.week) === Number(week)));
         } else if (sharedLedger.error?.name === "AbortError") {
           return;
@@ -218,83 +214,24 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           ledger = previewLedger;
         }
 
-        if (active) {
-          setRows(games.map((game) => {
-            const saved = findLedgerRow(ledger, game);
-            return saved
-              ? enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents)
-              : buildMarketFallback(
-                  game,
-                  oddsEvents,
-                  new Error("Full model is loading")
-                );
-          }));
-        }
-
-        const scheduleRows = await mapWithConcurrency(
-          games,
-          3,
-          async (game) => {
-            const saved = findLedgerRow(ledger, game);
-            if (isFinalGame(game.resultGame || game) || hasFinalResult(saved)) {
-              return saved ? enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents)
-                : withGameResult(buildMarketFallback(game, [], new Error("No saved pre-game prediction is available")), game);
-            }
-            const kickoffTime = new Date(
-              saved?.kickoff || game.sourceDate || 0
-            ).getTime();
-            const gameHasStarted =
-              Number.isFinite(kickoffTime) &&
-              kickoffTime > 0 &&
-              Date.now() >= kickoffTime;
-
-            if (
-              hasSavedPrediction(saved) &&
-              (
-                gameHasStarted ||
-                isCurrentCompletePrediction(saved) ||
-                // The server's predictions couldn't be read just now: show the saved one rather
-                // than rebuild the full model on the phone, which takes far longer.
-                !sharedLedger.ok
-              )
-            ) {
-              return {
-                ...enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents),
-                kickoff: game.sourceDate || saved.kickoff,
-              };
-            }
-
-            if (!sharedLedger.ok) {
-              return buildMarketFallback(game, oddsEvents, new Error("Predictions couldn't be loaded just now. Reopen the page to try again."));
-            }
-
-            try {
-              const generated = await buildFullPredictionRow(
-                game,
-                oddsEvents,
-                controller.signal
-              );
-              savePredictionSnapshot(generated);
-              if (active) {
-                setRows((currentRows) =>
-                  mergePredictionRows([generated], currentRows)
-                );
-              }
-              return generated;
-            } catch (error) {
-              console.error(
-                `Full prediction generation failed for ${game.away} at ${game.home}`,
-                error
-              );
-
-              if (saved) {
-                return enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents);
-              }
-
-              return buildMarketFallback(game, oddsEvents, error);
-            }
+        // One source of truth: the prediction saved on the server. A game without one shows no
+        // pick (never one estimated on this device, nor the bookmakers' favourite).
+        const scheduleRows = games.map((game) => {
+          const saved = findLedgerRow(ledger, game);
+          if (isFinalGame(game.resultGame || game) || hasFinalResult(saved)) {
+            return saved ? enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents)
+              : withGameResult(buildMarketFallback(game, [], new Error("No saved pre-game prediction is available")), game);
           }
-        );
+          if (hasSavedPrediction(saved)) {
+            return {
+              ...enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents),
+              kickoff: game.sourceDate || saved.kickoff,
+            };
+          }
+          return buildMarketFallback(game, oddsEvents, new Error(sharedLedger.ok
+            ? "There is no saved prediction for this game yet."
+            : "Predictions couldn't be loaded just now. Reopen the page to try again."));
+        });
 
         const ledgerRows = ledger
           .filter((row) => Number(row.week) === Number(week))
@@ -312,7 +249,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         setStatus(
           failedCount > 0
-            ? `${generated.length} games loaded for Week ${week}. ${failedCount} could not complete the full model.`
+            ? `${generated.length} games loaded for Week ${week}. ${failedCount} without a saved pick yet.`
             : `${generated.length} games loaded for Week ${week}`
         );
       } catch (error) {
@@ -781,27 +718,11 @@ function filterPredictions(predictions, filter) {
   });
 }
 
-async function buildFullPredictionRow(game, oddsEvents, signal) {
-  const oddsEvent = findOddsForGame(oddsEvents, game);
-  const fullResult = await getFullGamePrediction(game, oddsEvent, {
-    season: SEASON,
-    week: Number(game.week),
-    signal,
-  });
-  return buildPredictionSnapshot(game, fullResult, oddsEvent);
-}
-
 function buildMarketFallback(game, oddsEvents, error) {
   const oddsEvent = findOddsForGame(oddsEvents, game);
   const market = getMarketExpectedScores(oddsEvent);
   const awayScore = market.away;
   const homeScore = market.home;
-  const winner =
-    awayScore === null || homeScore === null || awayScore === homeScore
-      ? null
-      : awayScore > homeScore
-        ? game.away
-        : game.home;
 
   return {
     id: `${Number(game.week) || 0}:${game.away}:${game.home}:${game.sourceDate || "unknown"}`,
@@ -811,9 +732,10 @@ function buildMarketFallback(game, oddsEvents, error) {
     kickoff: game.sourceDate,
     awayCode: game.away,
     homeCode: game.home,
-    fourthDownPick: winner,
-    fourthDownAwayScore: awayScore === null ? null : Math.round(awayScore),
-    fourthDownHomeScore: homeScore === null ? null : Math.round(homeScore),
+    // No prediction of ours: no pick and no score. The bookmakers' numbers stay in their own fields.
+    fourthDownPick: null,
+    fourthDownAwayScore: null,
+    fourthDownHomeScore: null,
     oddsPick: market.pick,
     marketAwayScore: awayScore,
     marketHomeScore: homeScore,
@@ -927,7 +849,7 @@ export function PredictionCard({ prediction, onOpen, oddsEvent }) {
             <small>Projected total {Number(awayScore) + Number(homeScore)}</small>}
           <span>
             {prediction.source === "full-model-error"
-                ? "MODEL FALLBACK"
+                ? "NO PICK YET"
                 : projectedTie
                   ? "PROJECTED TIE"
                   : projectedMargin(prediction) <= 3
@@ -1870,6 +1792,11 @@ function enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents, now = n
       oddsEvent,
     },
   };
+}
+
+// Rows from the server's ledger (and the fixed early-season backfill), not ones this device made.
+function serverRows(rows) {
+  return (rows || []).filter((row) => row?.shared === true || row?.authoritative === true || row?.backfilled === true);
 }
 
 function findLedgerRow(ledger, game) {

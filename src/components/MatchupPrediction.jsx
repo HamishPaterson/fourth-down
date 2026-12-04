@@ -240,7 +240,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const initialSnapshot = choosePredictionSnapshot(matchingSnapshot(readPredictionLedger()), suppliedSnapshot);
   const [officialSnapshot, setOfficialSnapshot] = useState(() => isCurrentCompletePrediction(initialSnapshot) ? initialSnapshot : null);
   const [predictionLoadError, setPredictionLoadError] = useState(() => isCurrentCompletePrediction(initialSnapshot)
-    ? "" : "Loading shared prediction. The preview is not an official saved prediction.");
+    ? "" : "Loading shared prediction.");
   const marketSnapshotKey = buildMarketSnapshotKey(awayCode, homeCode, kickoff);
   const [savedOddsEvent, setSavedOddsEvent] = useState(() => readMarketSnapshot(marketSnapshotKey));
   const [loadedOddsEvent, setLoadedOddsEvent] = useState(null);
@@ -401,7 +401,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     const cached = matchingSnapshot(readPredictionLedger());
     const seed = choosePredictionSnapshot(cached, suppliedSnapshot);
     setOfficialSnapshot(isCurrentCompletePrediction(seed) ? seed : null);
-    setPredictionLoadError(isCurrentCompletePrediction(seed) ? "" : "Loading shared prediction. The preview is not an official saved prediction.");
+    setPredictionLoadError(isCurrentCompletePrediction(seed) ? "" : "Loading shared prediction.");
     async function loadOfficialPrediction() {
       try {
         // Just this game (about half a megabyte) rather than the whole week; the week is read only
@@ -425,13 +425,13 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
           if (active && saved) setOfficialSnapshot(saved);
           return;
         }
-        if (active) setPredictionLoadError("No complete shared prediction is available. The preview below is not an official saved prediction.");
+        if (active) setPredictionLoadError("There is no saved prediction for this game yet.");
       } catch (error) {
         if (error?.name !== "AbortError") {
           console.error("Official prediction loading failed", error);
           if (active) setPredictionLoadError(isCurrentCompletePrediction(seed)
             ? "Shared refresh failed. Showing the saved prediction."
-            : "Shared prediction unavailable. The preview below is not an official saved prediction.");
+            : "The saved prediction couldn't be loaded just now. Reopen this game to try again.");
         }
       }
     }
@@ -564,6 +564,10 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   });
 
   const prediction = applyPredictionSnapshot(officialSnapshot) || localPrediction;
+  // The saved prediction is the only pick shown. Without it, the pick, its reasons and the
+  // comparison wait (or say there is none) rather than show this device's own estimate.
+  const pickPending = officialSnapshot ? null
+    : predictionLoadError.startsWith("Loading") ? "Loading our pick…" : "No saved pick for this game yet";
   const { away, home, winner, margin, confidence, total } = prediction;
   const winnerLabel = winner === null ? "Projected tie" : `${winner} by ${margin}`;
   const impact = prediction.weather;
@@ -741,8 +745,8 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
 
   return (
     <div className="matchup-prediction team-statistics matchup-team-statistics">
-      {predictionLoadError && <p role="status" className="prediction-note">{predictionLoadError}</p>}
-      <MatchupHero prediction={prediction} winnerLabel={winnerLabel} comparison={comparison} liveScore={liveScore} />
+      {predictionLoadError && !pickPending?.startsWith("Loading") && <p role="status" className="prediction-note">{predictionLoadError}</p>}
+      <MatchupHero prediction={prediction} winnerLabel={winnerLabel} comparison={comparison} liveScore={liveScore} pickPending={pickPending} />
       {newsChanges.length > 0 && (
         <section className="card team-news-changes" role="status">
           <span className="eyebrow">TEAM NEWS SINCE THIS PREDICTION</span>
@@ -755,6 +759,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
       {children}
       <LineMovement away={normalizeCode(awayCode)} home={normalizeCode(homeCode)} season={season} />
 
+      {!pickPending && <>
       <div className="team-statistics-heading matchup-model-heading" id="matchup-model">
         <div><span className="eyebrow">MODEL DETAIL</span><h3>How the model got there</h3></div>
         <span className="prediction-confidence">{explanation.confidence.label} confidence</span>
@@ -840,6 +845,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
           <p className="prediction-note">{explanation.dataNote}</p>
         </details>
       </section>
+      </>}
 
       <AdvancedAnalyticsCard
         data={playByPlayData}
@@ -848,7 +854,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
         modelLayers={prediction.modelLayers}
       />
 
-      {!hasActual && comparisonCard}
+      {!hasActual && !pickPending && comparisonCard}
 
       {impact?.active && (
         <p className="prediction-conditions">
@@ -872,7 +878,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
         Projection uses team ratings, venue-specific home-field advantage, in-season home/road form, divisional familiarity, rest differential, schedule fatigue and component-level game-window weather effects. QB performance and roster availability use live advanced passing and Sleeper depth-chart data. Turnover regression, efficiency and scheme layers remain neutral until their live data is connected.
       </p>
 
-      {hasActual && comparisonCard}
+      {hasActual && !pickPending && comparisonCard}
     </div>
   );
 }
@@ -1288,8 +1294,12 @@ function finiteNumber(value) {
 
 // The top of a matchup, as in the design prototype: both teams facing each other with the
 // pick's win chance between them, the result tiles, and the factors behind the pick.
-function MatchupHero({ prediction, winnerLabel, comparison, liveScore }) {
-  const { away, home, winner, total } = prediction;
+function MatchupHero({ prediction, winnerLabel, comparison, liveScore, pickPending = null }) {
+  const { away, home } = prediction;
+  // Until the saved prediction is here, no pick is shown: the one estimated on this device can
+  // differ from it, and a pick that changes in front of the user is worse than a short wait.
+  const winner = pickPending ? null : prediction.winner;
+  const total = prediction.total;
   const pickIsHome = winner === home.code;
   const pickChance = Math.round((Number(prediction.winnerWinProbability) || 0.5) * 100);
   const awayChance = Math.round((Number(prediction.awayWinProbability) || 0.5) * 100);
@@ -1298,7 +1308,7 @@ function MatchupHero({ prediction, winnerLabel, comparison, liveScore }) {
   const bookiesLine = marketMargin === null ? "—"
     : Math.abs(marketMargin) < 0.05 ? "Even"
       : `${marketMargin > 0 ? home.code : away.code} by ${Math.abs(marketMargin).toFixed(1)}`;
-  const drivers = buildMatchupDrivers(prediction);
+  const drivers = pickPending ? [] : buildMatchupDrivers(prediction);
   const largest = Math.max(0.5, ...drivers.map((driver) => Math.abs(driver.points)));
   const team = (side, code) => (
     <div className={`matchup-hero-team ${side}${winner === code ? " picked" : ""}`}>
@@ -1318,6 +1328,11 @@ function MatchupHero({ prediction, winnerLabel, comparison, liveScore }) {
               <strong className="matchup-hero-score">{liveScore.away}–{liveScore.home}</strong>
               <small>{liveScore.label}</small>
             </>
+          ) : pickPending ? (
+            <>
+              <strong>–</strong>
+              <small>{pickPending}</small>
+            </>
           ) : (
             <>
               <strong>{winner ? pickChance : 50}<span>%</span></strong>
@@ -1330,9 +1345,16 @@ function MatchupHero({ prediction, winnerLabel, comparison, liveScore }) {
 
       <section className="matchup-hero-card" aria-label="Our prediction">
         <div className="matchup-hero-pick">
-          <h2>{winnerLabel}</h2>
+          <h2>{pickPending || winnerLabel}</h2>
           <span>Our prediction</span>
         </div>
+        {pickPending ? (
+          <div className="matchup-hero-tiles">
+            <div className="matchup-hero-tile">
+              <strong>{bookiesLine}</strong><small>Bookies&apos; line</small>
+            </div>
+          </div>
+        ) : <>
         <div className="matchup-hero-tiles">
           <div className={`matchup-hero-tile ${pickIsHome ? "" : "accent"}`}>
             <strong>{awayChance}%</strong><small>{away.code} win chance</small>
@@ -1347,6 +1369,7 @@ function MatchupHero({ prediction, winnerLabel, comparison, liveScore }) {
         <p className="matchup-hero-score-line">
           Projected {away.code} {away.score} – {home.score} {home.code} · Projected total {total} · {prediction.confidence} confidence
         </p>
+        </>}
       </section>
 
       {drivers.length > 0 && (
