@@ -60,6 +60,11 @@ export async function handler(req, res) {
     });
   }
 
+  if (req.query?.search === "index") {
+    const { handleSearchIndex } = await import("../../api-lib/searchIndex.js");
+    return handleSearchIndex(res, loadSleeperPlayers);
+  }
+
   const team = normalizeTeamCode(
     req.query.team
   );

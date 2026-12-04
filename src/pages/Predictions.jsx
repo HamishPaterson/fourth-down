@@ -29,6 +29,7 @@ import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 import { readWeekView, saveWeekView } from "../services/weekViewStore.js";
+import { glanceGames } from "../services/glanceGames.js";
 
 const SEASON = 2026;
 const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
@@ -44,6 +45,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
   const [expandedPick, setExpandedPick] = useState(null);
   const [day, setDay] = useState("all");
   const [status, setStatus] = useState("Loading predictions...");
+  const [glance, setGlance] = useState(null);
 
   // The default displayed week follows the authoritative game lifecycle: while
   // any calendar-week game is not FINAL, the default remains the calendar week.
@@ -270,19 +272,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
     hasContent: rows.length > 0,
   });
 
-  const agreement = predictions.filter(
-    (row) => row.oddsPick && row.oddsPick === row.fourthDownPick
-  ).length;
-
-  const disagreement = predictions.filter(
-    (row) => row.oddsPick && row.oddsPick !== row.fourthDownPick
-  ).length;
-
   const recap = useMemo(() => weekRecap(predictions), [predictions]);
-
-  const closeGames = predictions.filter(
-    (row) => projectedMargin(row) <= 3
-  ).length;
 
   if (showInitialLoader) return <FourthDownLoader />;
 
@@ -375,20 +365,43 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
       <section className="picks-glance" aria-label="This week at a glance">
         <h2>At a glance</h2>
         <div className="predictions-summary-grid">
-          <PredictionSummary icon={<Swords size={20} />} label="Still to play" value={predictions.filter((row) => !hasFinalResult(row)).length} />
-          <PredictionSummary icon={<CheckCircle2 size={20} />} label="Agree with the bookies" value={agreement} />
-          <PredictionSummary icon={<CircleHelp size={20} />} label="Differ from the bookies" value={disagreement} />
-          <PredictionSummary icon={<CircleHelp size={20} />} label="Close games" value={closeGames} />
+          {GLANCE_GROUPS.map((group) => (
+            <PredictionSummary key={group.key} icon={group.icon} label={group.label}
+              value={glanceGames(predictions, group.key).length}
+              selected={glance === group.key}
+              controls="picks-glance-games"
+              onSelect={() => setGlance((current) => (current === group.key ? null : group.key))} />
+          ))}
         </div>
+        {glance && (() => {
+          const group = GLANCE_GROUPS.find((item) => item.key === glance);
+          const games = [...glanceGames(predictions, glance)].sort(sortPredictions);
+          return (
+            <div className="picks-glance-games" id="picks-glance-games" role="region" aria-label={group.label}>
+              <p>{games.length ? group.explain : group.empty}</p>
+              {games.length > 0 && (
+                <div className="picks-list">
+                  {games.map((prediction) => {
+                    const key = `glance:${prediction.id || matchupKey(prediction.week, prediction.awayCode, prediction.homeCode)}`;
+                    return (
+                      <PickRow key={key} prediction={prediction} onOpen={onOpen}
+                        expanded={expandedPick === key}
+                        onToggle={() => setExpandedPick((current) => (current === key ? null : key))} />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </section>
       )}
 
       <div className="schedule-status">{status}</div>
 
       <p className="prediction-note predictions-storage-note">
-        Upcoming games recalculate with current odds, current-season form,
-        player ratings, injuries, nflverse metrics and opponent-network data.
-        Predictions freeze at kickoff for grading and sync to the shared Supabase ledger for every device.
+        Every pick, score and bet comes from our server, so every device shows the same thing.
+        Best bets are re-checked there against current odds; predictions freeze at kickoff for grading.
       </p>
     </section>
   );
@@ -1708,15 +1721,28 @@ function getBetAccentColour(bet, awayCode, homeCode) {
   return BET_TEAM_COLOURS[teamCode]?.[1] || BET_TEAM_COLOURS[teamCode]?.[0] || "var(--accent)";
 }
 
-function PredictionSummary({ icon, label, value }) {
+// The "At a glance" groups. Each pill opens the games it counts.
+const GLANCE_GROUPS = [
+  { key: "to-play", label: "Still to play", icon: <Swords size={20} />,
+    explain: "Games this week that haven't finished yet.", empty: "Every game this week has finished." },
+  { key: "agree", label: "Agree with the bookies", icon: <CheckCircle2 size={20} />,
+    explain: "Games where our pick is also the bookmakers' favourite.", empty: "No games where we agree with the bookmakers yet." },
+  { key: "differ", label: "Differ from the bookies", icon: <CircleHelp size={20} />,
+    explain: "Games where our pick is not the bookmakers' favourite.", empty: "No games where we differ from the bookmakers." },
+  { key: "close", label: "Close games", icon: <CircleHelp size={20} />,
+    explain: "Games we expect to be decided by 3 points or fewer.", empty: "No games projected within 3 points." },
+];
+
+function PredictionSummary({ icon, label, value, selected = false, onSelect, controls }) {
   return (
-    <div className="card predictions-summary-card">
+    <button type="button" className={`card predictions-summary-card${selected ? " selected" : ""}`}
+      aria-expanded={selected} aria-controls={selected ? controls : undefined} onClick={onSelect}>
       <span className="predictions-summary-icon">{icon}</span>
       <div>
         <small>{label}</small>
         <strong>{value}</strong>
       </div>
-    </div>
+    </button>
   );
 }
 

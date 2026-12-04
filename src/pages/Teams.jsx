@@ -1,15 +1,33 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, ChevronRight, Layers } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChevronRight, Layers, Search, X } from "lucide-react";
 import { getTeams } from "../services/nflApi.js";
 import { getTeamTheme } from "../services/teamThemes.js";
 import TeamLogo from "../components/TeamLogo.jsx";
 import TeamCardStats from "../components/TeamCardStats.jsx";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
+import { loadSearchIndex, searchEverything } from "../services/searchIndex.js";
+
+const CODE_ALIASES = { WAS: "WSH", LA: "LAR", OAK: "LV", SD: "LAC", STL: "LAR", JAC: "JAX" };
+const teamCode = (value) => { const code = String(value || "").toUpperCase(); return CODE_ALIASES[code] || code; };
 
 export default function Teams({ onOpenTeam, onOpenConference }) {
   const [teams, setTeams] = useState([]);
   const [status, setStatus] = useState("Loading NFL teams...");
+  const [query, setQuery] = useState("");
+  const [searchIndex, setSearchIndex] = useState(null);
+  const [searchError, setSearchError] = useState("");
+  const results = useMemo(() => searchEverything(searchIndex, query), [searchIndex, query]);
+  const searching = query.trim().length >= 2;
+  const teamFor = (code) => teams.find((team) => teamCode(team.abbreviation) === teamCode(code));
+  const openCode = (code) => { const team = teamFor(code); if (team) onOpenTeam(team); };
+
+  // The search list loads the first time someone starts typing, then stays for the visit.
+  function prepareSearch() {
+    if (searchIndex) return;
+    loadSearchIndex().then((index) => { setSearchIndex(index); setSearchError(""); })
+      .catch(() => setSearchError("Search isn't available right now. Try again in a moment."));
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,6 +136,26 @@ export default function Teams({ onOpenTeam, onOpenConference }) {
         <ChevronRight aria-hidden="true" size={21} color="var(--accent)" />
       </button>
 
+      <div className="teams-search" role="search">
+        <label className="teams-search-box">
+          <Search size={18} aria-hidden="true" />
+          <span className="visually-hidden">Search teams, coaches, players and stadiums</span>
+          <input type="search" value={query} placeholder="Search teams, coaches, players, stadiums"
+            autoComplete="off" enterKeyHint="search"
+            onFocus={prepareSearch}
+            onChange={(event) => { prepareSearch(); setQuery(event.target.value); }} />
+          {query && (
+            <button type="button" className="teams-search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
+        </label>
+      </div>
+
+      {searching ? (
+        <SearchResults results={results} loading={!searchIndex && !searchError} error={searchError}
+          playersUnavailable={searchIndex?.playersUnavailable} query={query.trim()} onOpenCode={openCode} />
+      ) : (
       <div className="team-grid">
         {teams.map((team) => {
           return (
@@ -140,6 +178,40 @@ export default function Teams({ onOpenTeam, onOpenConference }) {
           );
         })}
       </div>
+      )}
     </section>
+  );
+}
+
+function SearchResults({ results, loading, error, playersUnavailable, query, onOpenCode }) {
+  if (error) return <p className="teams-search-note" role="status">{error}</p>;
+  if (loading) return <p className="teams-search-note" role="status">Searching…</p>;
+  const { teams, coaches, stadiums, players, morePlayers } = results;
+  const total = teams.length + coaches.length + stadiums.length + players.length;
+  if (!total) return <p className="teams-search-note" role="status">Nothing found for “{query}”.</p>;
+  const row = (key, code, title, detail) => (
+    <li key={key}>
+      <button type="button" className="teams-search-result" onClick={() => onOpenCode(code)}>
+        <TeamLogo team={code} size={34} />
+        <span><strong>{title}</strong><small>{detail}</small></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
+    </li>
+  );
+  return (
+    <div className="teams-search-results" aria-live="polite">
+      {teams.length > 0 && <section><h2>Teams</h2><ul>{teams.map((team) => row(`t:${team.code}`, team.code, team.name, team.code))}</ul></section>}
+      {coaches.length > 0 && <section><h2>Head coaches</h2><ul>{coaches.map((team) => row(`c:${team.code}`, team.code, team.coach, team.name))}</ul></section>}
+      {stadiums.length > 0 && <section><h2>Stadiums</h2><ul>{stadiums.flatMap((stadium) => stadium.teams.map((code) => row(`s:${stadium.name}:${code}`, code, stadium.name, `Home of ${code}`)))}</ul></section>}
+      {players.length > 0 && (
+        <section>
+          <h2>Players</h2>
+          <ul>{players.map((player) => row(`p:${player.id}`, player.team,
+            player.name, [player.position, player.number != null ? `#${player.number}` : null, player.team].filter(Boolean).join(" · ")))}</ul>
+          {morePlayers > 0 && <p className="teams-search-note">{morePlayers} more player{morePlayers === 1 ? "" : "s"}. Type more of the name to narrow it down.</p>}
+        </section>
+      )}
+      {playersUnavailable && <p className="teams-search-note">Player search is unavailable right now.</p>}
+    </div>
   );
 }

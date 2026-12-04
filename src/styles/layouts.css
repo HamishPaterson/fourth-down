@@ -968,3 +968,28 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .week-recap-lines .is-best svg { color: #4ade80; }
 .week-recap-lines .is-miss svg { color: #f87171; }
 .week-recap-note { margin: 10px 4px 0; color: var(--fd-muted); font-size: 13px; }
+
+/* "At a glance" pills open the games they count. */
+button.predictions-summary-card { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.predictions-summary-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.predictions-summary-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.picks-glance-games { display: grid; gap: 10px; margin-top: 12px; }
+.picks-glance-games > p { margin: 0 4px; color: var(--fd-muted); font-size: 14px; }
+
+/* ---------- Teams search ---------- */
+.teams-search { margin: 0 0 18px; }
+.teams-search-box { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 16px; border: 1px solid #26344b; border-radius: 16px; background: var(--fd-surface); color: var(--fd-muted); }
+.teams-search-box:focus-within { border-color: var(--accent); }
+.teams-search-box input { flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 16px; }
+.teams-search-box input::-webkit-search-cancel-button { display: none; }
+.teams-search-clear { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--fd-muted); cursor: pointer; }
+.teams-search-results { display: grid; gap: 18px; }
+.teams-search-results h2 { margin: 0 4px 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.teams-search-results ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.teams-search-result { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) 18px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #26344b; border-radius: 14px; background: var(--fd-surface); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.teams-search-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.teams-search-result span { display: grid; gap: 2px; min-width: 0; }
+.teams-search-result strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.teams-search-result small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fd-muted); font-size: 13px; }
+.teams-search-result > svg { color: var(--accent); }
+.teams-search-note { margin: 4px; color: var(--fd-muted); font-size: 14px; }

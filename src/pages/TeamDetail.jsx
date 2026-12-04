@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import TeamLogo from "../components/TeamLogo.jsx";
+import { TEAM_INFO } from "../../data/teamInfo.js";
 import { getTeamTheme } from "../services/teamThemes.js";
 import { getTeamRanks, ordinalRank, rankBand, rankBandKey } from "../services/teamRatings.js";
 import { getStandings, getTeamSeasonStats } from "../services/nflApi.js";
@@ -51,41 +52,6 @@ const SPECIAL_TEAMS_POSITIONS = new Set([
   "KR",
   "PR",
 ]);
-
-const TEAM_INFO = {
-  ARI: { headCoach: "Mike LaFleur", homeField: "State Farm Stadium" },
-  ATL: { headCoach: "Kevin Stefanski", homeField: "Mercedes-Benz Stadium" },
-  BAL: { headCoach: "Jesse Minter", homeField: "M&T Bank Stadium" },
-  BUF: { headCoach: "Joe Brady", homeField: "Highmark Stadium" },
-  CAR: { headCoach: "Dave Canales", homeField: "Bank of America Stadium" },
-  CHI: { headCoach: "Ben Johnson", homeField: "Soldier Field" },
-  CIN: { headCoach: "Zac Taylor", homeField: "Paycor Stadium" },
-  CLE: { headCoach: "Todd Monken", homeField: "Huntington Bank Field" },
-  DAL: { headCoach: "Brian Schottenheimer", homeField: "AT&T Stadium" },
-  DEN: { headCoach: "Sean Payton", homeField: "Empower Field at Mile High" },
-  DET: { headCoach: "Dan Campbell", homeField: "Ford Field" },
-  GB: { headCoach: "Matt LaFleur", homeField: "Lambeau Field" },
-  HOU: { headCoach: "DeMeco Ryans", homeField: "NRG Stadium" },
-  IND: { headCoach: "Shane Steichen", homeField: "Lucas Oil Stadium" },
-  JAX: { headCoach: "Liam Coen", homeField: "EverBank Stadium" },
-  KC: { headCoach: "Andy Reid", homeField: "GEHA Field at Arrowhead Stadium" },
-  LV: { headCoach: "Klint Kubiak", homeField: "Allegiant Stadium" },
-  LAC: { headCoach: "Jim Harbaugh", homeField: "SoFi Stadium" },
-  LAR: { headCoach: "Sean McVay", homeField: "SoFi Stadium" },
-  MIA: { headCoach: "Jeff Hafley", homeField: "Hard Rock Stadium" },
-  MIN: { headCoach: "Kevin O'Connell", homeField: "U.S. Bank Stadium" },
-  NE: { headCoach: "Mike Vrabel", homeField: "Gillette Stadium" },
-  NO: { headCoach: "Kellen Moore", homeField: "Caesars Superdome" },
-  NYG: { headCoach: "John Harbaugh", homeField: "MetLife Stadium" },
-  NYJ: { headCoach: "Aaron Glenn", homeField: "MetLife Stadium" },
-  PHI: { headCoach: "Nick Sirianni", homeField: "Lincoln Financial Field" },
-  PIT: { headCoach: "Mike McCarthy", homeField: "Acrisure Stadium" },
-  SF: { headCoach: "Kyle Shanahan", homeField: "Levi's Stadium" },
-  SEA: { headCoach: "Mike Macdonald", homeField: "Lumen Field" },
-  TB: { headCoach: "Todd Bowles", homeField: "Raymond James Stadium" },
-  TEN: { headCoach: "Robert Saleh", homeField: "Nissan Stadium" },
-  WSH: { headCoach: "Dan Quinn", homeField: "Northwest Stadium" },
-};
 
 function getTeamInfo(code) {
   return TEAM_INFO[code] || {};
