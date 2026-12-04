@@ -595,16 +595,11 @@ test("historical orchestration gates post-cutoff Sleeper/playerRatings but permi
   } finally { global.fetch = original; clearFullGamePredictionCache(); }
 });
 
-test("secondary MatchupPrediction passes week/dependency and uses the same timing gate", async () => {
+test("Matchup shows the saved prediction's personnel; the QB health service keeps the week's timing gate", async () => {
   const source = readFileSync(new URL("../src/components/MatchupPrediction.jsx", import.meta.url), "utf8");
-  const callStart = source.indexOf("getQbRosterHealth(normalizeCode");
-  const effect = source.slice(callStart, source.indexOf("useEffect(", callStart));
-  assert.match(effect, /controller\.signal, Number\(week\)\)/);
-  assert.match(effect, /\[awayCode, homeCode, kickoff, week\]/);
-  assert.match(source, /loadedPersonnel\?\.week === Number\(week\)/);
-  assert.match(source, /personnelAvailableAt\(loadedPlayerMatchup\?\.rosters\?\.away, personnel\?\.cutoff\)/);
-  assert.match(source, /personnelAvailableAt\(loadedPlayerMatchup\?\.rosters\?\.home, personnel\?\.cutoff\)/);
-  assert.match(source, /personnelAvailableAt\(getTeamRatingsHealth\(\), cutoff\) \? getQuarterbackQbr\(decision\?\.resolved \? selected : null\) : null/);
+  // The page no longer works out QB and roster health itself: it shows what the saved prediction used.
+  assert.doesNotMatch(source, /getQbRosterHealth/);
+  assert.match(source, /const personnelViews = officialSnapshot\?\.personnelViews \|\| \{\};/);
   const original = global.fetch;
   const key = process.env.BALLDONTLIE_API_KEY;
   process.env.BALLDONTLIE_API_KEY = "test-only";

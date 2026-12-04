@@ -499,10 +499,11 @@ test("earlier context-only weeks keep Phase 1 and situational signals explicitly
   }
 });
 
-test("both Matchup prediction paths receive context without rewriting saved snapshots", () => {
+test("Matchup shows only the saved prediction, never a device model, and never rewrites saved snapshots", () => {
   const source = readFileSync(new URL("../src/components/MatchupPrediction.jsx", import.meta.url), "utf8");
-  assert.match(source, /teamMetrics: playByPlayData/);
   assert.match(source, /<MatchupIntelligencePanel prediction=\{prediction\}/);
-  assert.match(source, /const prediction = applyPredictionSnapshot\(officialSnapshot\) \|\| localPrediction/);
+  assert.match(source, /const savedModel = applyPredictionSnapshot\(officialSnapshot\);/);
+  assert.match(source, /const prediction = savedModel \|\| pendingPrediction\(awayCode, homeCode\);/);
+  assert.doesNotMatch(source, /predictMatchup|localPrediction/);
   assert.doesNotMatch(source, /getFullGamePrediction|createOfficialSnapshot/);
 });

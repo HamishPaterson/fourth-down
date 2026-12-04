@@ -8,10 +8,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { getTeamTheme } from "../services/teamThemes.js";
-import {
-  getStadiumWeather,
-  describeWeather,
-} from "../services/weatherApi.js";
+import { describeWeather } from "../services/weatherApi.js";
+import { getStadiumWeather } from "../services/serverWeather.js";
 import {
   findOddsForGame,
   getNflOdds,

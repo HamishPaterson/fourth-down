@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { apiFetch as fetch } from "../services/supabaseAuth.js";
-import { predictMatchup } from "../services/predictionEngine.js";
 import { findOddsForGame, getCoreMarket, getNflOdds } from "../services/oddsApi.js";
 import { applyPredictionSnapshot } from "../services/predictionSnapshot.js";
-import { getQbRosterHealth, getTeamForm, getOpponentNetwork, getPlayByPlayMetrics } from "../services/nflApi.js";
-import { buildSpecialTeamsModel } from "../services/specialTeams.js";
+import { getPlayByPlayMetrics } from "../services/nflApi.js";
 import {
   savePredictionSnapshot,
   refreshPredictionLedger,
@@ -15,10 +13,8 @@ import {
   CURRENT_MODEL_KEY,
   CURRENT_MODEL_VERSION,
 } from "../services/predictionLedger.js";
-import { getPlayerRating, getTeamPlayerRatings } from "../services/playerRatings.js";
-import { getQuarterbackQbr, getTeamRatingsHealth } from "../services/teamRatings.js";
+import { getPlayerRating } from "../services/playerRatings.js";
 import { classifyDataHealth, normaliseLayers, saveDataHealthSnapshot } from "../services/dataHealth.js";
-import { personnelAvailableAt } from "../../api-lib/depthCharts.js";
 import { TEAM_NAMES } from "../data.js";
 import MatchupIntelligencePanel from "./MatchupIntelligencePanel.jsx";
 import LineMovement from "./LineMovement.jsx";
@@ -85,101 +81,6 @@ function buildPlayerMatchupLayer(awayRoster, homeRoster) {
   };
 }
 
-function currentQbPerformanceWeight(week) {
-  const value = Number(week) || 1;
-  if (value <= 1) return 0.15;
-  if (value === 2) return 0.25;
-  if (value <= 4) return 0.4;
-  if (value <= 6) return 0.55;
-  return 0.7;
-}
-
-function buildUnifiedQbAdjustment(roster, teamCode, personnelQb, personnelView, week = 1, cutoff = null) {
-  const rosterPlayers = Object.values(roster?.groups || {}).flat();
-  const decision = personnelView?.quarterback;
-  const selected = decision?.player;
-  // QBR follows the personnel-selected starting quarterback, never the team.
-  const qbr = personnelAvailableAt(getTeamRatingsHealth(), cutoff) ? getQuarterbackQbr(decision?.resolved ? selected : null) : null;
-  const currentPlayer = decision?.resolved && selected?.statusKnown && selected?.propEligible
-    ? rosterPlayers.find((player) =>
-      String(player.id) === String(selected.livePlayerId) ||
-      String(player.gsisId || "") === String(selected.canonicalId)
-    ) || null
-    : null;
-  const currentRosterRating = currentPlayer ? getPlayerRating(currentPlayer, teamCode)?.overall ?? null : null;
-  const current = currentPlayer && Number.isFinite(Number(currentRosterRating))
-    ? { player: currentPlayer, rating: currentRosterRating }
-    : null;
-  const baseline = getTeamPlayerRatings(teamCode)
-    .filter((player) => String(player.position || "").toUpperCase() === "QB")
-    .sort((a, b) => Number(b.overall) - Number(a.overall))[0] || null;
-
-  if (!current || !baseline) {
-    return {
-      active: Boolean(personnelQb?.points),
-      points: Number(personnelQb?.points) || 0,
-      confidence: Number(personnelQb?.confidence) || 0,
-      reasons: [
-        ...(personnelQb?.reasons || []),
-        ...(!selected?.statusKnown ? ["Quarterback health is unknown; named QB adjustment withheld"] : []),
-        ...(decision?.conflict && !decision?.resolved ? ["Quarterback identity conflict is unresolved"] : []),
-      ],
-      source: "personnel-fallback",
-    };
-  }
-
-  const currentRating = Number(current.rating);
-  const baselineRating = Number(baseline.overall);
-  const gap = Math.max(0, baselineRating - currentRating);
-  let externalPenalty = 0;
-
-  if (gap > 3) {
-    const base = baselineRating >= 90 ? 3.25 : baselineRating >= 84 ? 2.25 : baselineRating >= 78 ? 1.25 : 0.6;
-    externalPenalty = clampLocal(base + Math.max(0, gap - 8) * 0.16, 0, 6.5);
-  }
-
-  const liveWeight = currentQbPerformanceWeight(week);
-  const livePoints = Number(personnelQb?.points) || 0;
-  const seasonQbr = Number(qbr?.seasonQbr);
-  const weeklyQbr = Number(qbr?.weeklyQbr);
-  const plays = Number(qbr?.plays) || 0;
-  const qbrReliability = clampLocal(plays / 120, 0.35, 1);
-  const qbrPoints = qbr
-    ? clampLocal(
-        (((Number.isFinite(seasonQbr) ? seasonQbr : 50) - 50) / 18 * 0.7 +
-          ((Number.isFinite(weeklyQbr) ? weeklyQbr : 50) - 50) / 28 * 0.3) * qbrReliability,
-        -2.5,
-        2.5
-      )
-    : 0;
-  const points = clampLocal(
-    -externalPenalty * (1 - liveWeight) + livePoints * liveWeight * 0.6 + qbrPoints * 0.4,
-    -3.5,
-    2.5
-  );
-  const currentName = current.player.fullName || current.player.full_name || current.player.name;
-  const reasons = Math.abs(points) >= 0.05
-    ? [
-        `QB adjustment: ${baseline.name} ${baselineRating} OVR to ${currentName} ${currentRating} OVR, blended ${Math.round(liveWeight * 100)}% with current-season evidence; ${points.toFixed(2)} model points`,
-        ...(qbr ? [`ESPN QBR: ${qbr.playerName} season ${Number.isFinite(seasonQbr) ? seasonQbr.toFixed(1) : "N/A"}, Week ${qbr.week} ${Number.isFinite(weeklyQbr) ? weeklyQbr.toFixed(1) : "N/A"}`] : []),
-      ]
-    : [];
-
-  return {
-    active: Math.abs(points) >= 0.05,
-    points,
-    confidence: clampLocal(0.9 - liveWeight * 0.15, 0.7, 0.9),
-    reasons,
-    source: "blended-qb-quality",
-    baseline: { name: baseline.name, rating: baselineRating },
-    current: { name: currentName, rating: currentRating },
-    gap,
-    liveWeight,
-    qbr,
-    qbrPoints,
-  };
-}
-
 function buildUnits(roster) {
   const teamCode = roster?.team || roster?.teamCode || roster?.abbreviation;
   const players = Object.values(roster?.groups || {}).flat().map((player) => {
@@ -233,7 +134,7 @@ function normalizeCode(code) {
   return aliases[normalized] || normalized;
 }
 
-export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, weather, oddsEvent, savedPrediction, week, scheduleContext, actualAwayScore = null, actualHomeScore = null, liveScore = null, children = null }) {
+export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEvent, savedPrediction, week, actualAwayScore = null, actualHomeScore = null, liveScore = null, children = null }) {
   const season = Number(savedPrediction?.season) || 2026;
   const matchingSnapshot = (rows) => findPredictionSnapshot(rows, Number(week) || 0, awayCode, homeCode, season);
   const suppliedSnapshot = matchingSnapshot([savedPrediction].filter(Boolean));
@@ -245,17 +146,11 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const [savedOddsEvent, setSavedOddsEvent] = useState(() => readMarketSnapshot(marketSnapshotKey));
   const [loadedOddsEvent, setLoadedOddsEvent] = useState(null);
   const marketEvent = oddsEvent || loadedOddsEvent || savedOddsEvent;
-  const [loadedPersonnel, setPersonnel] = useState(null);
-  const personnel = loadedPersonnel?.week === Number(week) ? loadedPersonnel : null;
-  const [teamForm, setTeamForm] = useState(null);
-  const [opponentNetwork, setOpponentNetwork] = useState(null);
   const [playByPlayData, setPlayByPlayData] = useState(null);
   const [playerMetrics, setPlayerMetrics] = useState(null);
   const [defenceRanks, setDefenceRanks] = useState(null);
   const [winningSplits, setWinningSplits] = useState(null);
   const [loadedPlayerMatchup, setPlayerMatchup] = useState(null);
-  const playerMatchup = personnelAvailableAt(loadedPlayerMatchup?.rosters?.away, personnel?.cutoff) &&
-    personnelAvailableAt(loadedPlayerMatchup?.rosters?.home, personnel?.cutoff) ? loadedPlayerMatchup : null;
 
   useEffect(() => {
     const stored = readMarketSnapshot(marketSnapshotKey);
@@ -292,61 +187,6 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     writeMarketSnapshot(marketSnapshotKey, oddsEvent);
     setSavedOddsEvent(oddsEvent);
   }, [marketSnapshotKey, oddsEvent]);
-
-  useEffect(() => {
-    if (!awayCode || !homeCode) return;
-    const controller = new AbortController();
-    const season = kickoff ? new Date(kickoff).getUTCFullYear() : new Date().getUTCFullYear();
-    getQbRosterHealth(normalizeCode(awayCode), normalizeCode(homeCode), season, controller.signal, Number(week))
-      .then(setPersonnel)
-      .catch(() => setPersonnel(null));
-    return () => controller.abort();
-  }, [awayCode, homeCode, kickoff, week]);
-
-  useEffect(() => {
-    if (!awayCode || !homeCode || !week) return;
-    const controller = new AbortController();
-    const season = kickoff ? new Date(kickoff).getUTCFullYear() : new Date().getUTCFullYear();
-    getTeamForm(
-      normalizeCode(awayCode),
-      normalizeCode(homeCode),
-      season,
-      Number(week),
-      controller.signal
-    )
-      .then(setTeamForm)
-      .catch(() => setTeamForm(null));
-    return () => controller.abort();
-  }, [awayCode, homeCode, kickoff, week]);
-
-  useEffect(() => {
-    if (!awayCode || !homeCode || Number(week) <= 1) {
-      setOpponentNetwork(null);
-      return undefined;
-    }
-
-    const controller = new AbortController();
-    const season = kickoff
-      ? new Date(kickoff).getUTCFullYear()
-      : new Date().getUTCFullYear();
-
-    getOpponentNetwork(
-      normalizeCode(awayCode),
-      normalizeCode(homeCode),
-      season,
-      Number(week),
-      controller.signal
-    )
-      .then(setOpponentNetwork)
-      .catch((error) => {
-        if (error?.name !== "AbortError") {
-          console.error("Opponent network failed", error);
-          setOpponentNetwork(null);
-        }
-      });
-
-    return () => controller.abort();
-  }, [awayCode, homeCode, kickoff, week]);
 
   useEffect(() => {
     if (!awayCode || !homeCode || Number(week) <= 1) {
@@ -472,108 +312,19 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     return <div className="team-statistics-empty matchup-split-panel">Projection will appear once both teams are set.</div>;
   }
 
-  const personnelViews = officialSnapshot?.personnelViews || {
-    away: personnel?.away?.personnelView,
-    home: personnel?.home?.personnelView,
-  };
-  const predictionSeason = kickoff ? new Date(kickoff).getUTCFullYear() : 2026;
-  const specialTeams = buildSpecialTeamsModel({
-    away: normalizeCode(awayCode),
-    home: normalizeCode(homeCode),
-    personnelViews,
-    kickerProfiles: playByPlayData?.kickerProfiles,
-    season: predictionSeason,
-    week: Number(week) || 1,
-    cutoff: personnel?.cutoff ||
-      playByPlayData?.away?.expectedLineup?.cutoff ||
-      playByPlayData?.kickerProfiles?.cutoff,
-    weather,
-    venue,
-  });
-  const awayQbAdjustment = buildUnifiedQbAdjustment(
-    playerMatchup?.rosters?.away,
-    awayCode,
-    personnel?.away?.quarterback,
-    personnelViews?.away,
-    week,
-    personnel?.cutoff
-  );
-  const homeQbAdjustment = buildUnifiedQbAdjustment(
-    playerMatchup?.rosters?.home,
-    homeCode,
-    personnel?.home?.quarterback,
-    personnelViews?.home,
-    week,
-    personnel?.cutoff
-  );
-  const localPrediction = predictMatchup(awayCode, homeCode, {
-    opponentNetwork,
-    season: kickoff ? new Date(kickoff).getUTCFullYear() : 2026,
-    teamMetrics: playByPlayData,
-    kickoff,
-    weather,
-    market: marketEvent,
-    week,
-    // Home/road records are left out, as on the server, so this fallback agrees with saved
-    // predictions; using them would change home-field advantage and needs testing first.
-    scheduleContext,
-    modelLayers: {
-      ...(teamForm?.modelLayers || {}),
-      ...(playByPlayData?.modelLayers || {}),
-      playerRatings: playerMatchup || undefined,
-      opponentNetwork: opponentNetwork?.modelLayer || undefined,
-      quarterback: {
-        active: awayQbAdjustment.active || homeQbAdjustment.active,
-        awayPoints: awayQbAdjustment.points,
-        homePoints: homeQbAdjustment.points,
-        confidence: Math.min(
-          awayQbAdjustment.confidence || 0,
-          homeQbAdjustment.confidence || 0
-        ),
-        reasons: [
-          ...awayQbAdjustment.reasons,
-          ...homeQbAdjustment.reasons,
-        ],
-      },
-      rosterHealth: {
-        active: Boolean(
-          personnel?.away?.rosterHealth?.points ||
-          personnel?.home?.rosterHealth?.points
-        ),
-        awayPoints: personnel?.away?.rosterHealth?.points || 0,
-        homePoints: personnel?.home?.rosterHealth?.points || 0,
-        confidence: Math.max(
-          Math.min(
-            personnel?.away?.rosterHealth?.confidence || 0,
-            personnel?.home?.rosterHealth?.confidence || 0
-          )
-        ),
-        reasons: [
-          ...(personnel?.away?.rosterHealth?.reasons || []),
-          ...(personnel?.home?.rosterHealth?.reasons || []),
-        ],
-      },
-    },
-    specialTeams,
-    rivalry: scheduleContext
-      ? {
-          meetingNumber: scheduleContext.meetingNumber,
-          previousMargin: scheduleContext.previousMeetingMargin,
-        }
-      : undefined,
-  });
-
-  const prediction = applyPredictionSnapshot(officialSnapshot) || localPrediction;
-  // The saved prediction is the only pick shown. Without it, the pick, its reasons and the
-  // comparison wait (or say there is none) rather than show this device's own estimate.
-  const pickPending = officialSnapshot ? null
+  const personnelViews = officialSnapshot?.personnelViews || {};
+  // Everything here comes from the prediction saved on the server; this device works nothing out
+  // itself. Until it arrives (or if there is none), the pick, its reasons and the comparison wait.
+  const savedModel = applyPredictionSnapshot(officialSnapshot);
+  const prediction = savedModel || pendingPrediction(awayCode, homeCode);
+  const pickPending = savedModel ? null
     : predictionLoadError.startsWith("Loading") ? "Loading our pick…" : "No saved pick for this game yet";
   const { away, home, winner, margin, confidence, total } = prediction;
   const winnerLabel = winner === null ? "Projected tie" : `${winner} by ${margin}`;
   const impact = prediction.weather;
   const scheduleImpact = prediction.schedule;
   const rivalryImpact = prediction.rivalry;
-  const explanation = buildPredictionExplanation(prediction, week, playByPlayData);
+  const explanation = pickPending ? null : buildPredictionExplanation(prediction, week, playByPlayData);
   // Key players whose status changed after the saved prediction, shown until kickoff.
   const beforeKickoff = !hasActualScore(actualAwayScore, actualHomeScore) && !liveScore && (!kickoff || Date.parse(kickoff) > Date.now());
   const newsChanges = officialSnapshot && beforeKickoff ? [
@@ -584,9 +335,12 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
   const personnelNotices = [personnelViews?.away, personnelViews?.home]
     .map(formatPersonnelNotice).filter(Boolean);
   const coreMarket = getCoreMarket(marketEvent);
-  const comparison = buildOddsComparison(coreMarket.away !== null && coreMarket.home !== null
-    ? { ...prediction, market: { ...prediction.market, active: true, awayExpected: coreMarket.away, homeExpected: coreMarket.home, total: coreMarket.total } }
-    : prediction);
+  const hasCoreMarket = coreMarket.away !== null && coreMarket.home !== null;
+  const comparison = pickPending
+    ? (hasCoreMarket ? { available: true, marketAway: coreMarket.away, marketHome: coreMarket.home, marketTotal: coreMarket.total } : { available: false })
+    : buildOddsComparison(hasCoreMarket
+      ? { ...prediction, market: { ...prediction.market, active: true, awayExpected: coreMarket.away, homeExpected: coreMarket.home, total: coreMarket.total } }
+      : prediction);
   const hasActual =
     actualAwayScore !== null && actualAwayScore !== undefined && actualAwayScore !== "" &&
     actualHomeScore !== null && actualHomeScore !== undefined && actualHomeScore !== "" &&
@@ -649,32 +403,16 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
     });
   }, [officialSnapshot, hasActual, actualAwayScore, actualHomeScore]);
   useEffect(() => {
-    if (!away?.code || !home?.code || !prediction?.modelLayers) return;
-
-    const layerEntries = normaliseLayers(prediction.modelLayers);
-
-    const sources = {
-      teamForm: { available: Boolean(teamForm), label: "Team form", detail: teamForm ? "Loaded" : "Unavailable or neutral" },
-      personnel: { available: Boolean(personnel), label: "QB and roster health", detail: personnel ? "Loaded" : "Unavailable" },
-      playByPlay: { available: playByPlayData?.dataStatus === "available", label: "nflverse play-by-play", detail: playByPlayData?.dataStatus || "Unavailable" },
-      playerRatings: {
-        available: Boolean(playerMatchup?.available),
-        label: "Player ratings",
-        detail: playerMatchup ? "Loaded and centred as a matchup edge" : "Unavailable",
-      },
-      opponentNetwork: { available: Boolean(opponentNetwork), label: "Opponent network", detail: opponentNetwork ? "Loaded" : "Unavailable" },
-      kicker: { available: Boolean(playByPlayData?.kickerProfiles), label: "NFLverse kicker performance", detail: playByPlayData?.kickerProfiles ? "Loaded" : "League simulation fallback" },
-      market: { available: Boolean(marketEvent), label: "Betting market", detail: marketEvent ? "Loaded or cached" : "Unavailable" },
-      weather: { available: Boolean(weather), label: "Weather", detail: weather ? "Loaded" : "Unavailable" },
-    };
-
-    const classification = classifyDataHealth(prediction.modelLayers, {
-      teamForm: Boolean(teamForm),
-      personnel: Boolean(personnel),
-      playByPlay: playByPlayData?.dataStatus === "available",
-      market: Boolean(marketEvent),
+    if (!officialSnapshot || !savedModel?.modelLayers) return;
+    const layerEntries = normaliseLayers(savedModel.modelLayers);
+    const sources = officialSnapshot.dataQuality?.sources || {};
+    const loaded = (key) => sources[key]?.available === true;
+    const classification = classifyDataHealth(savedModel.modelLayers, {
+      teamForm: loaded("teamForm"),
+      personnel: loaded("personnel"),
+      playByPlay: loaded("playByPlay"),
+      market: loaded("odds"),
     });
-
     saveDataHealthSnapshot({
       id: `${Number(week) || 0}:${away.code}:${home.code}:${kickoff || "unknown"}`,
       week: Number(week) || 0,
@@ -690,9 +428,9 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, venue, 
       gameSample: Math.min(finiteNumber(playByPlayData?.away?.games), finiteNumber(playByPlayData?.home?.games)),
       playByPlayGeneratedAt: playByPlayData?.generatedAt || playByPlayData?.refreshedAt || null,
       auditVersion: 3,
-      auditNote: "fourth-down data health snapshot",
+      auditNote: "fourth-down data health snapshot (from the saved prediction)",
     });
-  }, [away.code, home.code, week, kickoff, prediction.modelLayers, teamForm, personnel, playByPlayData, playerMatchup, opponentNetwork, marketEvent, weather]);
+  }, [officialSnapshot, savedModel?.modelLayers, away.code, home.code, week, kickoff, playByPlayData]);
 
   const comparisonCard = (
     <section className="card prediction-comparison-card">
@@ -1294,6 +1032,15 @@ function finiteNumber(value) {
 
 // The top of a matchup, as in the design prototype: both teams facing each other with the
 // pick's win chance between them, the result tiles, and the factors behind the pick.
+// A stand-in while there is no saved prediction: the teams only, no pick or score.
+function pendingPrediction(awayCode, homeCode) {
+  return {
+    away: { code: normalizeCode(awayCode), score: null },
+    home: { code: normalizeCode(homeCode), score: null },
+    winner: null, margin: null, total: null, confidence: null, market: null, modelLayers: null,
+  };
+}
+
 function MatchupHero({ prediction, winnerLabel, comparison, liveScore, pickPending = null }) {
   const { away, home } = prediction;
   // Until the saved prediction is here, no pick is shown: the one estimated on this device can

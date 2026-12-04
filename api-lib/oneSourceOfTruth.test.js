@@ -25,7 +25,7 @@ test("only the server's rows are used, never ones this device made", () => {
 });
 
 test("the Matchup page shows no pick or reasons until the saved prediction is here", () => {
-  assert.match(matchup, /const pickPending = officialSnapshot \? null/);
+  assert.match(matchup, /const pickPending = savedModel \? null/);
   assert.match(matchup, /const winner = pickPending \? null : prediction\.winner;/);
   assert.match(matchup, /<MatchupHero [^>]*pickPending=\{pickPending\}/);
   assert.match(matchup, /\{!pickPending && <>\s*<div className="team-statistics-heading matchup-model-heading"/);

@@ -62,6 +62,10 @@ export async function handler(req, res) {
   if (String(req.query?.action || "").toLowerCase() === "predictions") {
     return handlePredictionLedger(req, res);
   }
+  if (String(req.query?.action || "").toLowerCase() === "weather") {
+    const { handleGameWeather } = await import("../../api-lib/gameWeather.js");
+    return handleGameWeather(req, res);
+  }
 
   if (req.method !== "GET") {
     return res.status(405).json({

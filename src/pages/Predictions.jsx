@@ -18,9 +18,8 @@ import { CHECK_PRICE_NOTE, combinedDecimalOdds, formatAustralianOdds, multiWorth
 
 const worthItText = (bet) => { const price = worthItPrice(bet?.modelProbability); return price ? `$${price.toFixed(2)} or better` : null; };
 import { getPlayerRating, resolveFullPlayerName } from "../services/playerRatings.js";
-import { getStadiumWeather } from "../services/weatherApi.js";
+import { getGamesWeather } from "../services/serverWeather.js";
 import { playerDiagnosticSummary, scorerProbabilityLabel, tdBettingDisplay } from "../services/playerBetDiagnostics.js";
-import { savedBestBetsDisplay } from "../services/savedBestBetsDisplay.js";
 import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsService.js";
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
@@ -164,38 +163,21 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           setStatus(`Calculating ${scheduleGames.length} Week ${week} predictions...`);
         }
 
-        // Weather must be loaded for the Predictions page itself. Do not rely
-        // on opening Matchup or on an older shared snapshot containing weather.
-        const games = await mapWithConcurrency(
-          scheduleGames,
-          4,
-          async (game) => {
-            if (isFinalGame(game.resultGame || game)) return game;
-            if (game.weather) return game;
-            if (!game.home || !game.sourceDate) return game;
-
-            try {
-              const weather = await getStadiumWeather(
-                game.home,
-                game.sourceDate,
-                controller.signal,
-                game.venue
-              );
-
-              return {
-                ...game,
-                weather: weather || null,
-              };
-            } catch (error) {
-              if (error?.name === "AbortError") throw error;
-              console.warn(
-                `Weather unavailable for ${game.away} at ${game.home}`,
-                error
-              );
-              return game;
-            }
-          }
-        );
+        // Weather for upcoming outdoor games comes from the server in one request (it fetches and
+        // shares each forecast). Do not rely on an older saved snapshot containing weather.
+        const needsWeather = scheduleGames.filter((game) =>
+          !isFinalGame(game.resultGame || game) && !game.weather && game.home && game.sourceDate);
+        const weatherByGame = new Map();
+        try {
+          const forecasts = await getGamesWeather(needsWeather.map((game) =>
+            ({ home: game.home, kickoff: game.sourceDate, venue: game.venue })), controller.signal);
+          needsWeather.forEach((game, index) => weatherByGame.set(game, forecasts[index] || null));
+        } catch (error) {
+          if (error?.name === "AbortError") throw error;
+          console.warn("Weather unavailable for this week", error);
+        }
+        const games = scheduleGames.map((game) =>
+          weatherByGame.has(game) ? { ...game, weather: weatherByGame.get(game) } : game);
         const [[oddsResult], sharedLedger] = await Promise.all([oddsRequest, ledgerRequest]);
 
         const oddsEvents =
@@ -1755,13 +1737,14 @@ function previewSavedPrediction(saved, game) {
   };
 }
 
-function enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents, now = new Date()) {
+function enrichSavedPredictionWithCurrentMarket(saved, game, oddsEvents) {
   const resolved = withGameResult(saved, game);
   const display = mapLedgerPrediction(resolved);
   if (hasFinalResult(resolved)) return {
     ...display, game: { ...game, ...saved.game },
   };
-  if (saved.displayBestBetsAsOf) display.bestBets = savedBestBetsDisplay(saved, oddsEvents, now);
+  // Best bets are shown exactly as the server checked them against current odds; they are not
+  // re-checked here, so every device shows the same bets.
   const oddsEvent = findOddsForGame(oddsEvents, game);
   const market = getCoreMarket(oddsEvent);
   const hasMarket = market.away !== null && market.home !== null;
@@ -1890,10 +1873,14 @@ function mapLedgerPrediction(row) {
     (typeof row.dataQuality?.bestBets === "object" ? row.dataQuality.bestBets : null);
   return {
     ...row,
-    bestBets: hasFinalResult(row) ? bestBets : bestBets ? { ...bestBets, anytimeTdModelPick: selectTdModelPick({
-      game: row, playerProjections: row.playerProjections, personnelViews: row.personnelViews,
-      oddsEvent: row.game?.oddsEvent,
-    }), anytimeTdScorer: tdBettingDisplay(
+    // The TD pick is the server's, chosen when it checked the bets. Older saved predictions made
+    // before it was stored get it from their own saved projections (no live odds), so it is the
+    // same on every device. Only an expired price is hidden.
+    bestBets: hasFinalResult(row) ? bestBets : bestBets ? { ...bestBets,
+      anytimeTdModelPick: bestBets.anytimeTdModelPick ?? selectTdModelPick({
+        game: row, playerProjections: row.playerProjections, personnelViews: row.personnelViews,
+      }),
+      anytimeTdScorer: tdBettingDisplay(
       bestBets.anytimeTdScorer, new Date(), { ...row, bestBets }
     ) } : null,
     awayCode: normalizeTeamCode(row.awayCode),
@@ -2106,28 +2093,6 @@ function mapScheduleGame(apiGame) {
 
 function getMarketExpectedScores(event) {
   return getCoreMarket(event);
-}
-
-async function mapWithConcurrency(items, limit, mapper) {
-  const results = new Array(items.length);
-  let nextIndex = 0;
-
-  async function worker() {
-    while (nextIndex < items.length) {
-      const index = nextIndex;
-      nextIndex += 1;
-      results[index] = await mapper(items[index], index);
-    }
-  }
-
-  await Promise.all(
-    Array.from(
-      { length: Math.min(limit, items.length) },
-      () => worker()
-    )
-  );
-
-  return results;
 }
 
 function normalizeName(value) {
