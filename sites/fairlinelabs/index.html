@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fair Line Labs</title>
+  <meta name="description" content="Sports prediction apps built on real data, not bookmaker lines.">
+  <meta name="theme-color" content="#0C0D11">
+  <meta property="og:title" content="Fair Line Labs">
+  <meta property="og:description" content="Sports prediction apps built on real data, not bookmaker lines.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.fairlinelabs.com.au/">
+  <link rel="canonical" href="https://www.fairlinelabs.com.au/">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/Manrope-Latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Manrope';
+      src: url('/fonts/Manrope-Latin.woff2') format('woff2');
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+    }
+
+    :root {
+      --ground: #0C0D11;
+      --surface: #16181E;
+      --raised: #1C1E25;
+      --line: #262931;
+      --text: #F3F0E8;
+      --muted: #A3A2AB;
+      --accent: #FF6B1A;
+      --accent-ink: #14100C;
+      --display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+      --radius: 24px;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { width: min(1080px, 100% - 32px); margin-inline: auto; }
+
+    /* Header */
+    header { padding: 22px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; color: var(--text); flex: none; }
+    .brand strong {
+      font-family: var(--display); font-weight: 800; font-size: 24px;
+      text-transform: uppercase; letter-spacing: .02em; line-height: 1;
+    }
+
+    /* Hero */
+    .hero { padding: 56px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow {
+      display: inline-block; margin: 0 0 18px; color: var(--accent);
+      font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 0; max-width: 15ch;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: clamp(44px, 9vw, 92px); line-height: .92; letter-spacing: -.005em;
+      text-wrap: balance;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { margin: 22px 0 0; max-width: 56ch; color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    h2 {
+      margin: 0 0 22px;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: clamp(30px, 5vw, 42px); line-height: 1;
+    }
+
+    /* App cards */
+    .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .app {
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 24px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--line);
+    }
+    .app.live { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .app-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .league {
+      font-family: var(--display); font-weight: 800; font-size: 15px;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    }
+    .status {
+      flex: none; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      background: var(--raised); color: var(--muted);
+    }
+    .live .status { background: var(--accent); color: var(--accent-ink); }
+    .app h3 {
+      margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 32px; line-height: 1;
+    }
+    .app p { margin: 0; color: var(--muted); }
+    .app .open {
+      margin-top: auto; align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 999px;
+      background: var(--text); color: var(--ground);
+      font-weight: 800; text-decoration: none;
+    }
+    .app .open:hover { background: var(--accent); color: var(--accent-ink); }
+    .app .soon { margin-top: auto; color: var(--muted); font-size: 14px; font-weight: 700; }
+
+    /* Principles */
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: p; }
+    .principle { padding: 22px 0 0; border-top: 2px solid var(--line); }
+    .principle h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+    .principle h3::before {
+      counter-increment: p; content: "0" counter(p);
+      display: block; margin-bottom: 10px;
+      font-family: var(--display); font-size: 15px; color: var(--accent); letter-spacing: .1em;
+    }
+    .principle p { margin: 0; color: var(--muted); }
+
+    /* Footer */
+    footer { padding: 40px 0 calc(48px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+    .notice {
+      padding: 20px 22px; border-radius: 18px; background: var(--surface);
+      color: var(--muted); font-size: 14px;
+    }
+    .notice strong { color: var(--text); }
+    .notice p { margin: 0 0 8px; }
+    .notice p:last-child { margin: 0; }
+    .notice a { color: var(--text); font-weight: 700; }
+    .legal { margin: 22px 0 0; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 820px) {
+      .apps, .principles { grid-template-columns: 1fr; }
+      .hero { padding: 36px 0 48px; }
+      section { padding: 44px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Fair Line Labs home">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.2" fill="currentColor" />
+        <path d="M1.4 12h21.2" stroke="#FF6B1A" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <strong>Fair Line Labs</strong>
+    </a>
+  </header>
+
+  <main>
+    <div class="hero wrap">
+      <p class="eyebrow">Sports prediction apps</p>
+      <h1>Built on real data, <em>not bookmaker lines.</em></h1>
+      <p class="lede">
+        Our models read the game itself: form, injuries, matchups and conditions. Every pick is
+        locked in before kickoff and graded against the final score, win or lose.
+      </p>
+    </div>
+
+    <section class="wrap" aria-labelledby="apps-heading">
+      <h2 id="apps-heading">Our apps</h2>
+      <div class="apps">
+        <article class="app live">
+          <div class="app-top"><span class="league">NFL</span><span class="status">Live</span></div>
+          <h3>Fourth Down</h3>
+          <p>Weekly NFL picks, projected scores and matchup breakdowns for every game.</p>
+          <a class="open" href="https://fourthdown.fairlinelabs.com.au">Open Fourth Down <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="app">
+          <div class="app-top"><span class="league">NRL</span><span class="status">In development</span></div>
+          <h3>NRL picks</h3>
+          <p>The same approach, built for rugby league.</p>
+          <span class="soon">Coming later</span>
+        </article>
+        <article class="app">
+          <div class="app-top"><span class="league">NBA</span><span class="status">In development</span></div>
+          <h3>NBA picks</h3>
+          <p>The same approach, built for basketball.</p>
+          <span class="soon">Coming later</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="how-heading">
+      <h2 id="how-heading">How we work</h2>
+      <div class="principles">
+        <div class="principle">
+          <h3>Real data in</h3>
+          <p>Predictions come from game data: results, player availability, matchups and conditions.</p>
+        </div>
+        <div class="principle">
+          <h3>The bookmaker line is never an input</h3>
+          <p>We show the market for comparison, but it never shapes our pick.</p>
+        </div>
+        <div class="principle">
+          <h3>Locked before kickoff</h3>
+          <p>Picks are saved before games start and never changed afterwards, so the record is honest.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div class="notice" role="note" aria-label="Responsible gambling">
+      <p><strong>Fair Line Labs publishes tips and statistics. We don't take bets.</strong></p>
+      <p>You must be 18 or over to bet. Only use bookmakers licensed in Australia. Tips are opinions, not guarantees.</p>
+      <p>
+        For free, confidential support 24/7, call Gambling Help Online on
+        <a href="tel:1800858858">1800 858 858</a> or visit
+        <a href="https://www.gamblinghelponline.org.au" rel="noopener">gamblinghelponline.org.au</a>.
+        To block every licensed Australian betting site, see
+        <a href="https://www.betstop.gov.au" rel="noopener">BetStop</a>.
+      </p>
+    </div>
+    <p class="legal">© <span id="year">2026</span> Fair Line Labs</p>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
