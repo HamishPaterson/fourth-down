@@ -4,14 +4,11 @@ import { findOddsForGame, getCoreMarket, getNflOdds } from "../services/oddsApi.
 import { applyPredictionSnapshot } from "../services/predictionSnapshot.js";
 import { getPlayByPlayMetrics } from "../services/nflApi.js";
 import {
-  savePredictionSnapshot,
   refreshPredictionLedger,
   findPredictionSnapshot,
   isCurrentCompletePrediction,
   readPredictionLedger,
   choosePredictionSnapshot,
-  CURRENT_MODEL_KEY,
-  CURRENT_MODEL_VERSION,
 } from "../services/predictionLedger.js";
 import { getPlayerRating } from "../services/playerRatings.js";
 import { classifyDataHealth, normaliseLayers, saveDataHealthSnapshot } from "../services/dataHealth.js";
@@ -347,61 +344,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
     Number.isFinite(Number(actualAwayScore)) && Number.isFinite(Number(actualHomeScore));
   const actualTotal = hasActual ? Number(actualAwayScore) + Number(actualHomeScore) : null;
 
-  useEffect(() => {
-    if (!away?.code || !home?.code || !hasActual || !officialSnapshot) return;
-
-    const kickoffDate = kickoff ? new Date(kickoff) : null;
-    const validKickoff = kickoffDate && !Number.isNaN(kickoffDate.getTime());
-    const beforeKickoff = validKickoff && Date.now() < kickoffDate.getTime();
-    const id = `${Number(week) || 0}:${away.code}:${home.code}:${validKickoff ? kickoffDate.toISOString() : "unknown"}`;
-    const fourthDownPick = winner || null;
-    const oddsPick = comparison.available
-      ? comparison.marketAway > comparison.marketHome
-        ? away.code
-        : comparison.marketHome > comparison.marketAway
-          ? home.code
-          : null
-      : null;
-    const actualWinner = hasActual
-      ? Number(actualAwayScore) > Number(actualHomeScore)
-        ? away.code
-        : Number(actualHomeScore) > Number(actualAwayScore)
-          ? home.code
-          : "TIE"
-      : null;
-
-    savePredictionSnapshot({
-      ...officialSnapshot,
-      id,
-      source: officialSnapshot.source,
-      modelVersion: CURRENT_MODEL_VERSION,
-      modelKey: CURRENT_MODEL_KEY,
-      predictionPayload: prediction,
-      dataQuality: officialSnapshot.dataQuality,
-      week: Number(week) || 0,
-      kickoff: validKickoff ? kickoffDate.toISOString() : null,
-      awayCode: away.code,
-      homeCode: home.code,
-      fourthDownPick,
-      fourthDownAwayScore: away.score,
-      fourthDownHomeScore: home.score,
-      oddsPick,
-      marketAwayScore: comparison.available ? comparison.marketAway : null,
-      marketHomeScore: comparison.available ? comparison.marketHome : null,
-      fourthDownAwayWinProbability: prediction.awayWinProbability,
-      fourthDownHomeWinProbability: prediction.homeWinProbability,
-      fourthDownWinnerProbability: prediction.winnerWinProbability,
-      confidenceScore: prediction.confidenceScore,
-      confidenceLabel: prediction.confidence,
-      savedBeforeKickoff: beforeKickoff,
-      actualAwayScore: hasActual ? Number(actualAwayScore) : null,
-      actualHomeScore: hasActual ? Number(actualHomeScore) : null,
-      actualWinner,
-      fourthDownCorrect: actualWinner && fourthDownPick ? actualWinner === fourthDownPick : null,
-      oddsCorrect: actualWinner && oddsPick ? actualWinner === oddsPick : null,
-      gradedAt: actualWinner ? new Date().toISOString() : null,
-    });
-  }, [officialSnapshot, hasActual, actualAwayScore, actualHomeScore]);
+  // Results are graded and saved by the server alone; this page only shows them.
   useEffect(() => {
     if (!officialSnapshot || !savedModel?.modelLayers) return;
     const layerEntries = normaliseLayers(savedModel.modelLayers);

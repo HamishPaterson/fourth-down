@@ -79,3 +79,38 @@ test("visitors arriving during a rebuild share it", async () => {
   const answers = await Promise.all([cache("k", 100, load), cache("k", 100, load), cache("k", 100, load)]);
   assert.deepEqual(answers, [1, 1, 1]);
 });
+
+const later = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+test("a new server instance waits past the quick limit for a slow shared copy instead of rebuilding first", async () => {
+  const kept = [], asked = [];
+  const shared = { get: async (key, options) => { asked.push(options?.timeoutMs); return later(60, { value: "shared", at: 0 }); },
+    set: async () => {} };
+  const cache = createServerCache({ now: () => 10, shared, background: (p) => kept.push(p), quickReadMs: 20, patientReadMs: 500 });
+  const slowBuild = async () => later(400, "rebuilt");
+  assert.equal(await cache("view", 100, slowBuild, { staleMs: 1000 }), "shared", "the shared copy arrived first");
+  assert.deepEqual(asked, [500], "the read is allowed the longer wait");
+  await Promise.all(kept);
+  assert.equal(await cache("view", 100, slowBuild, { staleMs: 1000 }), "rebuilt", "the rebuild that ran alongside is kept");
+});
+
+test("if the shared copy is slower than the rebuild, the rebuild answers", async () => {
+  const shared = { get: async () => later(300, { value: "shared", at: 0 }), set: async () => {} };
+  const cache = createServerCache({ now: () => 10, shared, background: () => {}, quickReadMs: 20, patientReadMs: 500 });
+  assert.equal(await cache("view", 100, async () => later(40, "rebuilt"), { staleMs: 1000 }), "rebuilt");
+});
+
+test("if both the shared read and the rebuild fail, the rebuild's error is reported", async () => {
+  const shared = { get: async () => later(60, null), set: async () => {} };
+  const cache = createServerCache({ now: () => 10, shared, background: () => {}, quickReadMs: 20, patientReadMs: 500 });
+  await assert.rejects(cache("view", 100, async () => { await later(80); throw new Error("feed down"); }, { staleMs: 1000 }), /feed down/);
+});
+
+test("a quick shared read behaves as before and starts no extra rebuild", async () => {
+  let loads = 0;
+  const shared = memoryShared();
+  shared.rows.set("view", { value: "shared", at: 5 });
+  const cache = createServerCache({ now: () => 10, shared, background: () => assert.fail("no rebuild"), quickReadMs: 200 });
+  assert.equal(await cache("view", 100, async () => { loads += 1; return "rebuilt"; }, { staleMs: 1000 }), "shared");
+  assert.equal(loads, 0);
+});

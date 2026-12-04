@@ -6,8 +6,6 @@ import { TEAM_NAMES } from "../data.js";
 import { getTeamTheme } from "../services/teamThemes.js";
 import { teamNickname } from "../services/teamAccent.js";
 import {
-  hasMigratedSharedLedger,
-  migrateLocalPredictionLedger,
   readPredictionLedger,
   refreshPredictionLedger,
   CURRENT_MODEL_KEY,
@@ -125,12 +123,6 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         if (scheduleResult.status === "fulfilled") {
           writeScheduleCache(SEASON, week, mergedSchedule);
-        }
-
-        if (!hasMigratedSharedLedger()) {
-          void migrateLocalPredictionLedger().catch((sharedError) => {
-            console.warn("Initial shared-ledger migration failed", sharedError);
-          });
         }
 
         // The predictions, odds and weather don't depend on each other, so all three load side by

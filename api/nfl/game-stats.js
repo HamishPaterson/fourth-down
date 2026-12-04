@@ -3,7 +3,7 @@ import NFLVERSE_PLAYER_METRICS from "../../data/nflverse-player-metrics.js";
 import { playerMetricsResponse } from "../../api-lib/playerMetrics.js";
 import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
-import { providerCache, MINUTE } from "../../api-lib/serverCache.js";
+import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
 
 const STATS_URL =
@@ -1736,12 +1736,15 @@ function roundThree(value) {
 }
 
 // Shared Supabase prediction ledger actions.
-const handlePredictionLedger = createPredictionLedgerHandler();
+const handlePredictionLedger = createPredictionLedgerHandler({ gradeOnRead: true });
 
 export function createPredictionLedgerHandler({
   createClient = createServerClient,
   loadResults = loadGradingResults,
   now = () => new Date(),
+  gradeOnRead = false,
+  cache = providerCache,
+  background = keepAlive,
 } = {}) {
   return async function predictionLedgerHandler(request, response) {
     setLedgerHeaders(response);
@@ -1783,6 +1786,7 @@ export function createPredictionLedgerHandler({
         return await gradeCurrentSnapshots(supabase, response, { loadResults, now: now() });
       }
       if (request.method === "GET") {
+        if (gradeOnRead) gradeInBackground(supabase, { loadResults, now: now(), cache, background });
         return await readSnapshots(supabase, request, response);
       }
 
@@ -1796,6 +1800,11 @@ export function createPredictionLedgerHandler({
           return await gradeSnapshots(supabase, {
             body: { results: (data || []).map(databaseToSnapshot) },
           }, response, { loadResults, dryRun: parseBody(request.body).dryRun, savedRows: data || [] });
+        }
+        // Predictions and results are written by the server's own jobs alone: one source of
+        // truth, never a copy made or graded on someone's device.
+        if (!isTrustedJob(request.headers?.authorization)) {
+          return response.status(403).json({ error: "Predictions and results are saved by the server" });
         }
         if (!isSameOriginRequest(request)) {
           return response.status(403).json({ error: "Cross-origin writes are not allowed" });
@@ -1844,6 +1853,24 @@ export function pickedWinProbability(snapshot) {
 // first visitor doesn't wait the full 15 seconds either.
 export const DISPLAY_VIEW_CACHE_MS = 2 * MINUTE;
 export const DISPLAY_VIEW_STALE_MS = 60 * MINUTE;
+
+// Results are saved soon after each game ends rather than waiting for the daily job: a read
+// starts the server's own grading in the background at most once every few minutes across all
+// server instances. It never slows the read and never takes anything from the device.
+export const GRADE_ON_READ_MS = 10 * MINUTE;
+const quietResponse = { status() { return this; }, json(body) { return body; } };
+
+export function gradeInBackground(supabase, { loadResults, now, cache = providerCache, background = keepAlive }) {
+  const run = cache("prediction-grading:current-run", GRADE_ON_READ_MS, async () => {
+    const summary = await gradeCurrentSnapshots(supabase, quietResponse, { loadResults, now });
+    return { ranAt: now.toISOString(), graded: summary?.graded?.length || 0 };
+  }).catch(() => {
+    console.error("Background grading failed");
+    return null;
+  });
+  background(run);
+  return run;
+}
 
 async function readSnapshots(supabase, request, response) {
   const season = ledgerIntegerOrNull(request.query?.season);

@@ -3,8 +3,6 @@ import { isValidCompletedResult, normalizeResultTeam as normalizeTeamCode, withS
 import { YourPicksRecord } from "../components/YourPicks.jsx";
 import { compareMyPicks } from "../services/userPicks.js";
 import {
-  hasMigratedSharedLedger,
-  migrateLocalPredictionLedger,
   readPredictionLedger,
   refreshPredictionLedger,
 } from "../services/predictionLedger.js";
@@ -34,10 +32,6 @@ export default function Results() {
       setSyncStatus("Loading results...");
 
       try {
-        if (!hasMigratedSharedLedger()) {
-          await migrateLocalPredictionLedger();
-        }
-
         const sharedRows = await refreshPredictionLedger({
           signal: controller.signal,
           resultsView: true,

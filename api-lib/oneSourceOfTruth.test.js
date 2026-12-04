@@ -31,3 +31,14 @@ test("the Matchup page shows no pick or reasons until the saved prediction is he
   assert.match(matchup, /\{!pickPending && <>\s*<div className="team-statistics-heading matchup-model-heading"/);
   assert.doesNotMatch(matchup, /not an official saved prediction/);
 });
+
+test("the app only reads predictions and results; it never sends any to the server", () => {
+  const shared = readFileSync(new URL("../src/services/sharedPredictionLedger.js", import.meta.url), "utf8");
+  const ledger = readFileSync(new URL("../src/services/predictionLedger.js", import.meta.url), "utf8");
+  const results = readFileSync(new URL("../src/pages/Results.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(shared, /method:\s*["']POST|mode=grade|body:/);
+  assert.doesNotMatch(ledger, /saveSharedPredictionSnapshots|gradeSharedPredictions|migrateLocalPredictionLedger/);
+  for (const page of [predictions, matchup, results]) {
+    assert.doesNotMatch(page, /migrateLocalPredictionLedger|savePredictionSnapshot\(|saveGradedPredictions\(/);
+  }
+});

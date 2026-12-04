@@ -1,5 +1,6 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import process from "node:process";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -138,7 +139,7 @@ test("real ledger refresh repairs corrupted local scores at the same saved times
   try {
     const ledger = await server.ssrLoadModule("/src/services/predictionLedger.js");
     await ledger.refreshPredictionLedger({ season: 2030, week: 6 });
-    await ledger.migrateLocalPredictionLedger();
+    assert.equal(ledger.migrateLocalPredictionLedger, undefined, "the device never uploads its own copy");
     const row = readPredictionLedger().find((r) => r.id === saved().id);
     assert.equal(row.fourthDownAwayScore, 21);
     assert.equal(row.snapshotAt, saved().snapshotAt);
@@ -294,11 +295,18 @@ function database({ initial = [], error = null, throwError = false } = {}) {
     },
   };
 }
+// Saves come only from the server job, so test saves carry its key.
 async function ledgerRequest(db, overrides = {}) {
-  const res = response();
-  await createPredictionLedgerHandler({ createClient: () => db })({
-    method: "GET", query: {}, headers: { host: "example.test", origin: "https://example.test" }, ...overrides,
-  }, res);
+  const res = response(), prior = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "ledger-job-test";
+  try {
+    await createPredictionLedgerHandler({ createClient: () => db })({
+      method: "GET", query: {}, headers: { host: "example.test", origin: "https://example.test",
+        authorization: "Bearer ledger-job-test" }, ...overrides,
+    }, res);
+  } finally {
+    if (prior === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = prior;
+  }
   assert.equal(res.responses, 1);
   assert.equal(res.lateHeaders, 0);
   return res;
@@ -486,7 +494,7 @@ test("actual Predictions and Matchup renders use the same saved score sum rather
   assert.doesNotMatch(matchup, /Scoring breakdown/);
   const source = readFileSync(new URL("../src/components/MatchupPrediction.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /getFullGamePrediction|createOfficialSnapshot/);
-  assert.match(source, /!hasActual \|\| !officialSnapshot/);
+  assert.doesNotMatch(source, /savePredictionSnapshot|saveGradedPredictions/, "Matchup only shows saved results");
 });
 
 test("actual Multi render guards invalid individual/combined odds while preserving probability and ticks/crosses", () => {

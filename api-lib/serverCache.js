@@ -10,13 +10,20 @@
 // request: only the provider's data is shared.
 // With { staleMs }, an answer older than ttlMs but younger than staleMs is still returned at once,
 // and a fresh one is built in the background for the next request, so nobody waits for a rebuild
-// while a recent copy exists.
+// while a recent copy exists. Such answers are slow to rebuild, so a server instance that has
+// none in memory (a new one after a deploy) waits longer for the shared copy; if it hasn't come
+// within QUICK_READ_MS the rebuild starts alongside, and whichever answer arrives first is used.
 import { isDeepStrictEqual } from "node:util";
 import { createSharedCacheStore } from "./sharedCacheStore.js";
 
 const MAX_ENTRIES = 500;
+export const QUICK_READ_MS = 1500;
+export const PATIENT_READ_MS = 10_000;
+const WAITING = Symbol("waiting");
+const pause = (ms) => new Promise((resolve) => { setTimeout(() => resolve(WAITING), ms).unref?.(); });
 
-export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, shared = null, background = keepAlive } = {}) {
+export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, shared = null, background = keepAlive,
+  quickReadMs = QUICK_READ_MS, patientReadMs = PATIENT_READ_MS } = {}) {
   const entries = new Map(), inFlight = new Map();
   let calls = 0;
   const remember = (key, value, at) => {
@@ -54,7 +61,28 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
     if (usable(hit)) { refreshInBackground(key, load); return hit.value; }
     if (inFlight.has(key)) return inFlight.get(key);
     const pending = (async () => {
-      const stored = shared ? await shared.get(key).catch(() => null) : null;
+      if (shared && staleMs) {
+        const read = shared.get(key, { timeoutMs: patientReadMs }).catch(() => null);
+        const early = await Promise.race([read, pause(quickReadMs)]);
+        if (early === WAITING) {
+          // Still waiting on the shared copy: start the rebuild too and take whichever comes first.
+          inFlight.delete(key);
+          const building = rebuild(key, load);
+          background(building.catch(() => {}));
+          const copy = read.then((stored) => (usable(stored) ? stored : Promise.reject(new Error("No shared copy"))));
+          try {
+            const first = await Promise.any([copy, building.then((value) => ({ value, built: true }))]);
+            if (!first.built && !entries.has(key)) remember(key, first.value, first.at);
+            return first.value;
+          } catch {
+            return building;
+          }
+        }
+        return useStored(early);
+      }
+      return useStored(shared ? await shared.get(key).catch(() => null) : null);
+    })();
+    function useStored(stored) {
       if (fresh(stored)) { remember(key, stored.value, stored.at); return stored.value; }
       if (usable(stored)) {
         remember(key, stored.value, stored.at);
@@ -64,7 +92,7 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
       }
       inFlight.delete(key);
       return rebuild(key, load);
-    })();
+    }
     // Requests arriving while the shared copy is being read wait for the same answer.
     inFlight.set(key, pending);
     try { return await pending; } finally { if (inFlight.get(key) === pending) inFlight.delete(key); }
@@ -77,7 +105,7 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
 // Keeps a server function running until a background rebuild finishes, using the hook Vercel
 // gives each request (the same one @vercel/functions' waitUntil uses). Elsewhere (tests, local
 // runs) the work simply carries on in the open process.
-function keepAlive(promise) {
+export function keepAlive(promise) {
   try { globalThis[Symbol.for("@vercel/request-context")]?.get?.()?.waitUntil?.(promise); } catch { /* not on Vercel */ }
 }
 

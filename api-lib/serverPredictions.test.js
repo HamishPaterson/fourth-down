@@ -72,27 +72,19 @@ test("pre-lock explicit refresh may replace stale authority, but cannot upgrade 
   await assert.rejects(saveAuthoritativePrediction(database(), { ...snapshot, week: 7 }, now), /Week 7.*prohibited/);
 });
 
-test("client saves cannot claim authority or replace server prediction inputs when supplying final results", async () => {
+test("the app can never save predictions or results: only the server job writes them", async () => {
   const snapshot = lockFixture().predictions[0];
   const original = { ...snapshotToDatabase(snapshot), id: "server", updated_at: "server" };
   for (const existing of [[], [original]]) {
     const db = database({ prediction_snapshots: structuredClone(existing) });
     const res = lockResponse();
     await createPredictionLedgerHandler({ createClient: () => db })({
-      method: "POST", headers: { host: "example.test", origin: "https://example.test" }, query: {},
-      body: { snapshots: [{ ...snapshot, fourthDownAwayScore: 99,
+      method: "POST", headers: { host: "example.test", origin: "https://example.test", authorization: "Bearer user-jwt" },
+      query: {}, body: { snapshots: [{ ...snapshot, fourthDownAwayScore: 99,
         actualWinner: snapshot.awayCode, actualAwayScore: 24, actualHomeScore: 20 }] },
     }, res);
-    assert.equal(res.statusCode, 200);
-    const saved = databaseToSnapshot(db.tables.prediction_snapshots[0]);
-    if (existing.length) {
-      assert.equal(saved.fourthDownAwayScore, snapshot.fourthDownAwayScore);
-      assert.deepEqual(saved.bestBets, snapshot.bestBets);
-      assert.deepEqual(saved.lockProvenance, snapshot.lockProvenance);
-    } else {
-      assert.notEqual(saved.authoritative, true);
-      assert.equal(saved.lockProvenance, undefined);
-    }
+    assert.equal(res.statusCode, 403);
+    assert.deepEqual(db.tables.prediction_snapshots, existing);
   }
 });
 

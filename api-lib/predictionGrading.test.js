@@ -1,5 +1,6 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
+import process from "node:process";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -87,10 +88,15 @@ function response() {
 }
 const request = (results = [snapshot()]) => ({
   method: "POST", query: { mode: "grade" },
-  headers: { host: "fourth-down.test", origin: "https://fourth-down.test" },
+  headers: { host: "fourth-down.test", origin: "https://fourth-down.test", authorization: "Bearer grading-job-test" },
   body: { results },
 });
 const withoutGrades = (row) => Object.fromEntries(Object.entries(row).filter(([key]) => !gradeColumns.has(key)));
+
+// Only the server job may save grades, so these requests carry its key.
+const priorCronSecret = process.env.CRON_SECRET;
+before(() => { process.env.CRON_SECRET = "grading-job-test"; });
+after(() => { if (priorCronSecret === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = priorCronSecret; });
 
 function cronSecret(t) {
   const prior = process.env.CRON_SECRET;
@@ -546,71 +552,20 @@ before(async () => {
 });
 after(async () => { await server?.close(); });
 
-test("supplementary verified grades persist locally immediately and remotely through only the existing grade endpoint", async (t) => {
-  const priorWindow = globalThis.window;
+test("the device keeps finals it sees on screen but never uploads results to the server", async (t) => {
+  const priorWindow = globalThis.window, priorFetch = globalThis.fetch;
   const storage = new Map(), calls = [], db = database([dbRow()]);
-  const original = structuredClone(db.rows[0]);
   globalThis.window = { localStorage: { getItem: (key) => storage.get(key) || null,
     setItem: (key, value) => storage.set(key, value) }, dispatchEvent() {} };
-  t.after(() => { globalThis.window = priorWindow; delete globalThis.gradingFetch; });
-  let finishRemote;
-  const waiting = new Promise((resolve) => { finishRemote = resolve; });
-  const route = createPredictionLedgerHandler({ createClient: () => db, loadResults: async () => [finalGame()] });
-  globalThis.gradingFetch = async (url, options) => {
-    calls.push({ url, options });
-    await waiting;
-    const res = response();
-    await route({ ...request(), body: JSON.parse(options.body) }, res);
-    return { ok: res.statusCode === 200, text: async () => JSON.stringify(res.body) };
-  };
+  globalThis.gradingFetch = async (url, options) => { calls.push({ url, options }); throw new Error("no uploads"); };
+  globalThis.fetch = globalThis.gradingFetch;
+  t.after(() => { globalThis.window = priorWindow; globalThis.fetch = priorFetch; delete globalThis.gradingFetch; });
   const graded = { ...snapshot(), actualAwayScore: 27, actualHomeScore: 20, actualWinner: "NE" };
-  const done = ledger.saveGradedPredictions([graded]);
+  await ledger.saveGradedPredictions([graded]);
   const local = JSON.parse(storage.get("fourth-down:prediction-ledger:v1"));
   assert.equal(local[0].actualWinner, "NE");
-  for (const [key, value] of Object.entries(snapshot())) {
-    if (!["actualAwayScore", "actualHomeScore", "actualWinner"].includes(key)) {
-      assert.deepEqual(local[0][key], value, `Local prediction evidence changed: ${key}`);
-    }
-  }
-  assert.equal(db.rows[0].actual_winner, null);
-  finishRemote();
-  await done;
-  assert.equal(db.rows[0].actual_winner, "NE");
-  assert.equal(calls.length, 1);
-  assert.match(calls[0].url, /action=predictions&mode=grade/);
-  assert.equal(db.writes.length, 1);
-  assert.deepEqual(withoutGrades(db.rows[0]), withoutGrades(original));
-  await ledger.saveGradedPredictions([graded]);
-  assert.equal(db.writes.length, 1);
-});
-
-test("remote grading rejection retains immediate local finals and reports failure, without snapshot POSTs", async (t) => {
-  const priorWindow = globalThis.window, storage = new Map(), warnings = [];
-  globalThis.window = { localStorage: { getItem: (key) => storage.get(key) || null,
-    setItem: (key, value) => storage.set(key, value) }, dispatchEvent() {} };
-  t.after(() => { globalThis.window = priorWindow; delete globalThis.gradingFetch; });
-  t.mock.method(console, "warn", (...args) => warnings.push(args));
-  for (const failure of ["network", "partial", "pending", "server-write"]) {
-    const db = database([dbRow()]);
-    db.failWrites();
-    globalThis.gradingFetch = async (url, options) => {
-      assert.match(url, /mode=grade/);
-      if (failure === "network") throw new Error("Offline");
-      if (failure === "server-write") {
-        const res = response();
-        await createPredictionLedgerHandler({ createClient: () => db, loadResults: async () => [finalGame()] })(
-          { ...request(), body: JSON.parse(options.body) }, res);
-        assert.equal(res.statusCode, 500);
-        return { ok: false, status: 500, text: async () => JSON.stringify(res.body) };
-      }
-      if (failure === "pending") return { ok: true, text: async () => JSON.stringify({ pending: [snapshot()] }) };
-      return { ok: true, text: async () => JSON.stringify({ rejected: [{ reason: "Write failed" }] }) };
-    };
-    await ledger.saveGradedPredictions([{ ...snapshot(), actualAwayScore: 27, actualHomeScore: 20, actualWinner: "NE" }]);
-    assert.equal(JSON.parse(storage.get("fourth-down:prediction-ledger:v1"))[0].actualWinner, "NE");
-  }
-  assert.equal(warnings.length, 4);
-  assert.ok(warnings.every(([message]) => /local results retained/.test(message)));
+  assert.equal(calls.length, 0, "the device sent nothing");
+  assert.equal(db.writes.length, 0);
 });
 
 test("Results weekly breakdown dynamically includes every persisted graded week", async () => {
@@ -686,13 +641,13 @@ test("grading remains behind JWT approval and CRON server authorization without 
       maybeSingle: async () => ({ data: { user_id: "user", approved }, error: null }) }),
   }) });
   for (const [authorization, approval, status] of [[undefined, false, 401],
-    ["Bearer user-jwt", false, 403], ["Bearer user-jwt", true, 200]]) {
+    ["Bearer user-jwt", false, 403], ["Bearer user-jwt", true, 403]]) {
     approved = approval;
     const res = response(), req = request();
     await route({ ...req, headers: { ...req.headers, authorization } }, res);
     assert.equal(res.statusCode, status);
     assert.equal(res.headers["Cache-Control"], "private, no-store");
-    if (status !== 200) assert.equal(db.writes.length, 0);
+    assert.equal(db.writes.length, 0, "a signed-in user can never save grades");
   }
   const prior = process.env.CRON_SECRET;
   process.env.CRON_SECRET = "grading-job-test";
@@ -703,5 +658,48 @@ test("grading remains behind JWT approval and CRON server authorization without 
   await route({ method: "POST", query: { mode: "backfill-grades" },
     headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, body: { dryRun: false } }, cron);
   assert.equal(cron.statusCode, 200);
-  assert.equal(cron.body.unchanged.length, 1);
+  assert.equal(cron.body.graded.length, 1, "only the server job saved the result");
+  assert.equal(db.writes.length, 1);
+});
+
+test("reading predictions starts the server's own grading in the background, at most once per window", async () => {
+  const { createServerCache } = await import("./serverCache.js");
+  let clock = Date.UTC(2026, 10, 16, 6);
+  const now = () => new Date(clock);
+  const kickoff = new Date(clock - 6 * 60 * 60 * 1000).toISOString();
+  const db = database([{ ...dbRow(10), kickoff }]);
+  let reads = 0;
+  const started = [];
+  const route = createPredictionLedgerHandler({ createClient: () => db, now, gradeOnRead: true,
+    cache: createServerCache({ now: () => clock }),
+    background: (promise) => started.push(promise),
+    loadResults: async () => { reads++; return [{ ...finalGame(10), date: kickoff }]; } });
+  const read = async () => {
+    const res = response();
+    await route({ method: "GET", query: {}, headers: { host: "fourth-down.test" } }, res);
+    assert.equal(res.statusCode, 200, "the read itself is never held up");
+  };
+  await read();
+  await Promise.all(started);
+  assert.equal(reads, 1);
+  assert.equal(db.writes.length, 1);
+  assert.equal(db.rows[0].actual_winner, "NE");
+  await read();
+  await Promise.all(started);
+  assert.equal(reads, 1, "a second read inside the window does not grade again");
+  clock += 11 * 60 * 1000;
+  await read();
+  await Promise.all(started);
+  assert.equal(db.writes.length, 1, "already graded results are left alone");
+});
+
+test("the plain ledger handler never grades on read unless the live route asks it to", async () => {
+  const db = database([dbRow(10)]);
+  let reads = 0;
+  const route = createPredictionLedgerHandler({ createClient: () => db,
+    loadResults: async () => { reads++; return []; } });
+  await route({ method: "GET", query: {}, headers: {} }, response());
+  assert.equal(reads, 0);
+  const source = readFileSync(new URL("../api/nfl/game-stats.js", import.meta.url), "utf8");
+  assert.match(source, /createPredictionLedgerHandler\(\{ gradeOnRead: true \}\)/);
 });

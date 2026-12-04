@@ -8,8 +8,9 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 
 export const SERVER_CACHE_TABLE = "server_cache";
-// Reads sit in front of a page load, so they give up quickly; writes can take longer.
-const READ_TIMEOUT_MS = 1500;
+// Reads sit in front of a page load, so they give up quickly; writes can take longer. A caller
+// whose answer is slow to rebuild may wait longer (a new server instance's first read is slower).
+export const READ_TIMEOUT_MS = 1500;
 const WRITE_TIMEOUT_MS = 5000;
 const MISSING = /42P01|PGRST205|does not exist|schema cache/i;
 // Big answers (the Sleeper player list is a few MB) are stored gzipped, about a tenth the size.
@@ -40,9 +41,9 @@ export function createSharedCacheStore({ env = process.env, createClientImpl = c
     throw new Error("Shared cache unavailable");
   };
   return {
-    async get(cacheKey) {
+    async get(cacheKey, { timeoutMs = READ_TIMEOUT_MS } = {}) {
       if (off) return null;
-      const { data, error } = await withTimeout(db().from(SERVER_CACHE_TABLE).select("value,cached_at").eq("key", cacheKey).maybeSingle(), READ_TIMEOUT_MS);
+      const { data, error } = await withTimeout(db().from(SERVER_CACHE_TABLE).select("value,cached_at").eq("key", cacheKey).maybeSingle(), timeoutMs);
       if (error) failed(error);
       return data ? { value: unpackValue(data.value), at: Date.parse(data.cached_at) } : null;
     },

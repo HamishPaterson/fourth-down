@@ -1,8 +1,4 @@
-import {
-  fetchSharedPredictionLedger,
-  gradeSharedPredictions,
-  saveSharedPredictionSnapshots,
-} from "./sharedPredictionLedger.js";
+import { fetchSharedPredictionLedger } from "./sharedPredictionLedger.js";
 import { CURRENT_MODEL_VERSION, CURRENT_MODEL_KEY, isCurrentModelIdentity } from "./modelIdentity.js";
 
 const LEDGER_KEY = "fourth-down:prediction-ledger:v1";
@@ -41,29 +37,6 @@ export async function refreshPredictionLedger(options = {}) {
   writeStoredRows(merged, { dispatch: false });
   window.dispatchEvent(new Event("fourth-down-ledger-updated"));
   return merged;
-}
-
-export async function migrateLocalPredictionLedger() {
-  if (typeof window === "undefined") return [];
-
-  const localRows = readStoredRows().filter((row) => row.shared !== true && isCurrentCompletePrediction(row));
-
-  const saved = localRows.length ? await saveSharedPredictionSnapshots(localRows) : [];
-  const merged = mergeLedgerCollections(readStoredRows(), saved);
-  writeStoredRows(merged, { dispatch: false });
-  window.localStorage.setItem(
-    "fourth-down:shared-ledger-migrated:v1",
-    new Date().toISOString()
-  );
-  window.dispatchEvent(new Event("fourth-down-ledger-updated"));
-  return saved;
-}
-
-export function hasMigratedSharedLedger() {
-  if (typeof window === "undefined") return false;
-  return Boolean(
-    window.localStorage.getItem("fourth-down:shared-ledger-migrated:v1")
-  );
 }
 
 export function readPredictionLedger() {
@@ -161,8 +134,8 @@ export function savePredictionSnapshot(snapshot) {
   if (index >= 0) rows[index] = next;
   else rows.push(next);
 
+  // Kept on this device only: predictions and results are saved by the server alone.
   writeStoredRows(rows);
-  persistSnapshots([next]);
 }
 
 export function saveGradedPrediction(row) {
@@ -198,8 +171,8 @@ export function saveGradedPredictions(rows) {
   for (const row of stored) mergeRow(merged, row);
   for (const row of rows) mergeRow(merged, row);
 
+  // Kept on this device only: results are graded and saved by the server alone.
   writeStoredRows([...merged.values()]);
-  return persistGradedRows(rows);
 }
 
 function mergeLedgerCollections(firstRows, secondRows) {
@@ -232,29 +205,6 @@ function reconcileSharedSnapshot(local, shared) {
   return reconciled;
 }
 
-function persistSnapshots(rows) {
-  if (typeof window === "undefined" || !rows?.length) return;
-  saveSharedPredictionSnapshots(rows)
-    .then((saved) => {
-      if (!saved.length) return;
-      const merged = mergeLedgerCollections(readStoredRows(), saved);
-      writeStoredRows(merged, { dispatch: false });
-      window.dispatchEvent(new Event("fourth-down-ledger-updated"));
-    })
-    .catch((error) => {
-      console.warn("Shared prediction save failed; local ledger retained", error);
-    });
-}
-
-function persistGradedRows(rows) {
-  if (typeof window === "undefined" || !rows?.length) return;
-  const graded = rows.filter((row) => hasFinalResult(row));
-  if (!graded.length) return;
-
-  return gradeSharedPredictions(graded).catch((error) => {
-    console.warn("Shared grading failed; local results retained", error);
-  });
-}
 
 function mergeVerifiedFinal(map, finalResult) {
   const teams = new Set([normaliseTeam(finalResult.awayCode), normaliseTeam(finalResult.homeCode)]);
