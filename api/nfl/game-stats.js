@@ -1881,8 +1881,12 @@ async function readSnapshots(supabase, request, response) {
   }
   try {
     const load = () => loadSnapshotList(supabase, request, season, week);
-    const result = request.query?.bets === "display" && !ledgerGameFilter(request.query)
-      ? await providerCache(displayViewCacheKey(request.query, season, week), DISPLAY_VIEW_CACHE_MS,
+    const displayView = request.query?.bets === "display" && !ledgerGameFilter(request.query);
+    // One source of truth: the shared copy is keyed to when the week's predictions last changed,
+    // so a saved or re-run pick (or a new result) is never answered with an older copy.
+    const version = displayView ? await weekVersion(supabase, season, week) : null;
+    const result = displayView
+      ? await providerCache(displayViewCacheKey(request.query, season, week, version), DISPLAY_VIEW_CACHE_MS,
         async () => slimDisplaySnapshots(await load()), { staleMs: DISPLAY_VIEW_STALE_MS })
       : await load();
     return response.status(200).json({ ...result, source: "supabase" });
@@ -1899,9 +1903,23 @@ export function ledgerGameFilter(query) {
   return /^[A-Z]{2,3}$/.test(away) && /^[A-Z]{2,3}$/.test(home) && away !== home ? { away, home } : null;
 }
 
-export function displayViewCacheKey(query, season, week) {
+export function displayViewCacheKey(query, season, week, version = "") {
   const view = String(query?.view || "").toLowerCase() === "results" ? "results" : "full";
-  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}`;
+  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}:v${version || ""}`;
+}
+
+// When the week's saved predictions last changed: the newest save (updated_at) or result
+// (graded_at, which a grade writes without touching updated_at), plus the row count, so a new or
+// removed game counts too. One small read of two plain columns.
+export async function weekVersion(supabase, season, week) {
+  let query = supabase.from("prediction_snapshots").select("updated_at,graded_at");
+  if (season !== null) query = query.eq("season", season);
+  if (week !== null) query = query.eq("week", week);
+  const { data, error } = await query;
+  if (error) throw Object.assign(new Error(error.message), { ledgerReadFailed: true });
+  const newest = (data || []).reduce((latest, row) => Math.max(latest,
+    Date.parse(row.updated_at) || 0, Date.parse(row.graded_at) || 0), 0);
+  return `${data?.length || 0}-${newest}`;
 }
 
 // Drops what the browser never reads from the display view, about half its size: the copies of

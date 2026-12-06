@@ -3,13 +3,21 @@ import assert from "node:assert/strict";
 import { createPredictionLedgerHandler, displayViewCacheKey, ledgerGameFilter, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
 import { providerCache } from "./serverCache.js";
 
-function fakeClient(result) {
-  const calls = { reads: 0 };
-  const query = {
-    select() { return query; }, order() { return query; }, eq() { return query; },
-    then(resolve) { calls.reads += 1; return Promise.resolve(result()).then(resolve); },
+// reads counts the full row reads; versionReads the small read of when the week last changed.
+function fakeClient(result, version = () => ({ data: [{ updated_at: "2025-10-01T00:00:00Z", graded_at: null }], error: null })) {
+  const calls = { reads: 0, versionReads: 0 };
+  const from = () => {
+    let columns = "*";
+    const query = {
+      select(cols) { columns = cols; return query; }, order() { return query; }, eq() { return query; },
+      then(resolve) {
+        if (columns === "updated_at,graded_at") { calls.versionReads += 1; return Promise.resolve(version()).then(resolve); }
+        calls.reads += 1; return Promise.resolve(result()).then(resolve);
+      },
+    };
+    return query;
   };
-  return { calls, client: { from: () => query } };
+  return { calls, client: { from } };
 }
 
 function response() {
@@ -40,7 +48,8 @@ test("the Predictions view is built once and shared, not rebuilt for every visit
   await handler(displayRequest, first);
   await handler(displayRequest, second);
   assert.equal(first.statusCode, 200);
-  assert.equal(calls.reads, 1, "one database read for both visitors");
+  assert.equal(calls.reads, 1, "one full database read for both visitors");
+  assert.equal(calls.versionReads, 2, "each visit only checks when the week last changed");
   assert.deepEqual(second.body, first.body);
   assert.equal(first.body.snapshots.length, 1);
 });
@@ -59,6 +68,29 @@ test("a failed read is reported and never kept, so the next visitor tries again"
   await handler(displayRequest, ok);
   assert.equal(ok.statusCode, 200);
   assert.equal(calls.reads, 2);
+});
+
+test("a changed pick is served at once: the shared copy is never older than the saved predictions", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  let row = storedRow, changed = "2025-10-01T00:00:00Z", graded = null;
+  const { calls, client } = fakeClient(() => ({ data: [row], error: null }),
+    () => ({ data: [{ updated_at: changed, graded_at: graded }], error: null }));
+  const handler = createPredictionLedgerHandler({ createClient: () => client });
+  const before = response();
+  await handler(displayRequest, before);
+  assert.equal(before.body.snapshots[0].fourthDownPick, "KC");
+  row = { ...storedRow, fourth_down_pick: "BUF" };
+  changed = "2025-10-02T00:00:00Z";
+  const after = response();
+  await handler(displayRequest, after);
+  assert.equal(after.body.snapshots[0].fourthDownPick, "BUF", "the new pick, never the older copy");
+  graded = "2025-10-06T03:00:00Z";
+  row = { ...row, actual_winner: "BUF", actual_away_score: 24, actual_home_score: 20 };
+  const final = response();
+  await handler(displayRequest, final);
+  assert.equal(final.body.snapshots[0].actualWinner, "BUF", "a new result also refreshes the copy");
+  assert.equal(calls.reads, 3);
 });
 
 test("other reads are not shared: the Matchup page and saves always see the database", async (t) => {

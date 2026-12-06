@@ -79,13 +79,15 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
       setStatus(`Loading Week ${week} predictions...`);
       let showingLive = false;
 
-      // This week as it looked on the last visit shows at once, while everything else loads.
-      const savedView = readWeekView(SEASON, week).then((saved) => {
+      // Games whose pick can no longer change (see settledRows) show at once from the last visit;
+      // every other game waits for the server, so no pick is ever shown and then replaced.
+      const savedView = readWeekView(SEASON, week).then((view) => {
+        const saved = view?.complete ? view.rows : null;
         if (active && serverRows(saved).length && !showingLive) {
           setRows(serverRows(saved).map((row) => previewSavedPrediction(row, null)));
           setStatus(`Updating Week ${week} predictions...`);
         }
-        return serverRows(saved);
+        return view;
       });
 
       try {
@@ -142,9 +144,10 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         // Show the games now: this week's saved predictions (from this visit or the last one),
         // else the schedule, while the latest predictions, odds and weather arrive.
-        let ledger = serverRows(readPredictionLedger());
-        const lastVisit = await savedView;
-        const previewLedger = [...ledger, ...lastVisit];
+        // Only the settled copy from the last visit: the older on-device ledger has no record of
+        // when it was saved, so it can't be trusted to match the server.
+        const previewLedger = serverRows((await savedView)?.rows);
+        let ledger = previewLedger;
         if (active) {
           const previewRows = scheduleGames.map((game) => {
             const saved = findLedgerRow(previewLedger, game);
@@ -233,9 +236,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         console.error("Predictions loading failed", error);
 
-        const thisWeek = readPredictionLedger()
-          .filter((row) => Number(row.week) === Number(week));
-        const savedRows = (thisWeek.length ? thisWeek : await savedView).map(mapLedgerPrediction);
+        // Only games whose pick can no longer change; never an older on-device copy.
+        const savedRows = serverRows((await savedView)?.rows).map(mapLedgerPrediction);
         if (!active) return;
 
         setRows(savedRows);

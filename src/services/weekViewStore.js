@@ -7,6 +7,23 @@ const DB_NAME = "fourth-down";
 const STORE = "week-views";
 const VERSION = 1;
 const KEEP_WEEKS = 3;
+// The server may still re-run a game's prediction until an hour before its kickoff (the late
+// injury refresh), so a copy saved before then could be out of date. Half an hour gives margin.
+export const SETTLED_BEFORE_KICKOFF_MS = 30 * 60 * 1000;
+
+// One source of truth: a saved copy of a game is shown before the server answers only if that
+// game's pick could not have changed since the copy was saved: the copy was taken after the
+// game's last possible re-run, or after its final result. Anything else waits for the server, so
+// the page never shows a pick that is then replaced.
+export function settledRows(rows, savedAt) {
+  const saved = Number(savedAt);
+  if (!Array.isArray(rows) || !Number.isFinite(saved)) return [];
+  return rows.filter((row) => {
+    if (row?.actualWinner) return true;
+    const kickoff = Date.parse(row?.kickoff);
+    return Number.isFinite(kickoff) && saved >= kickoff - SETTLED_BEFORE_KICKOFF_MS;
+  });
+}
 
 let opening = null;
 
@@ -42,7 +59,10 @@ export async function readWeekView(season, week) {
     const db = await openDb();
     if (!db) return null;
     const saved = await done(db.transaction(STORE, "readonly").objectStore(STORE).get(weekViewKey(season, week)));
-    return Array.isArray(saved?.rows) && saved.rows.length ? saved.rows : null;
+    const all = Array.isArray(saved?.rows) ? saved.rows : [];
+    const rows = settledRows(all, saved?.savedAt);
+    // complete: every game of the saved week is settled, so the whole week can show at once.
+    return rows.length ? { rows, complete: rows.length === all.length } : null;
   } catch {
     return null;
   }

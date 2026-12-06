@@ -19,9 +19,13 @@ test("a game without a saved prediction shows no pick, never the bookmakers' fav
 });
 
 test("only the server's rows are used, never ones this device made", () => {
-  assert.match(predictions, /let ledger = serverRows\(readPredictionLedger\(\)\);/);
+  assert.match(predictions, /const previewLedger = serverRows\(\(await savedView\)\?\.rows\);/);
   assert.match(predictions, /ledger = serverRows\(sharedLedger\.rows\);/);
-  assert.match(predictions, /return serverRows\(saved\);/);
+  assert.match(predictions, /const saved = view\?\.complete \? view\.rows : null;/,
+    "the instant view shows only when every game in it is settled");
+  const loading = predictions.slice(predictions.indexOf("async function loadPredictions"), predictions.indexOf("loadPredictions();"));
+  assert.doesNotMatch(loading, /readPredictionLedger\(/, "the older on-device ledger never paints a pick");
+  assert.doesNotMatch(matchup, /readPredictionLedger\(|choosePredictionSnapshot\(/, "Matchup starts only from the page's copy");
 });
 
 test("the Matchup page shows no pick or reasons until the saved prediction is here", () => {

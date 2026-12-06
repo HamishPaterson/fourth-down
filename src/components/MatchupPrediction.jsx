@@ -7,8 +7,6 @@ import {
   refreshPredictionLedger,
   findPredictionSnapshot,
   isCurrentCompletePrediction,
-  readPredictionLedger,
-  choosePredictionSnapshot,
 } from "../services/predictionLedger.js";
 import { getPlayerRating } from "../services/playerRatings.js";
 import { classifyDataHealth, normaliseLayers, saveDataHealthSnapshot } from "../services/dataHealth.js";
@@ -135,7 +133,9 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
   const season = Number(savedPrediction?.season) || 2026;
   const matchingSnapshot = (rows) => findPredictionSnapshot(rows, Number(week) || 0, awayCode, homeCode, season);
   const suppliedSnapshot = matchingSnapshot([savedPrediction].filter(Boolean));
-  const initialSnapshot = choosePredictionSnapshot(matchingSnapshot(readPredictionLedger()), suppliedSnapshot);
+  // Only the copy the Predictions page passed in (which is the server's, or settled); never an
+  // older on-device copy, which could show a pick the server has since replaced.
+  const initialSnapshot = suppliedSnapshot;
   const [officialSnapshot, setOfficialSnapshot] = useState(() => isCurrentCompletePrediction(initialSnapshot) ? initialSnapshot : null);
   const [predictionLoadError, setPredictionLoadError] = useState(() => isCurrentCompletePrediction(initialSnapshot)
     ? "" : "Loading shared prediction.");
@@ -235,8 +235,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
     if (!awayCode || !homeCode) return undefined;
     const controller = new AbortController();
     let active = true;
-    const cached = matchingSnapshot(readPredictionLedger());
-    const seed = choosePredictionSnapshot(cached, suppliedSnapshot);
+    const seed = suppliedSnapshot;
     setOfficialSnapshot(isCurrentCompletePrediction(seed) ? seed : null);
     setPredictionLoadError(isCurrentCompletePrediction(seed) ? "" : "Loading shared prediction.");
     async function loadOfficialPrediction() {
@@ -253,7 +252,8 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
         const started = Number.isFinite(kickoffTime) && kickoffTime > 0 && Date.now() >= kickoffTime;
         if (saved && (started || isCurrentCompletePrediction(saved))) {
           if (active) {
-            setOfficialSnapshot(choosePredictionSnapshot(seed, saved));
+            // The server's copy is the one source of truth.
+            setOfficialSnapshot(saved);
             setPredictionLoadError("");
           }
           return;
