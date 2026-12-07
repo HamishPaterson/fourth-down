@@ -403,7 +403,8 @@ test("completed display exclusions preserve saved Best Bets and skip all current
   assert.equal(res.body.snapshots.length, 1);
   assert.deepEqual(res.body.snapshots[0].bestBets, snapshot.bestBets);
   assert.equal(res.body.snapshots[0].displayBestBetsAsOf, undefined);
-  assert.deepEqual(tables, ["prediction_snapshots", "prediction_snapshots"], "the week's version, then its rows");
+  assert.ok(tables.length && tables.every((table) => table === "prediction_snapshots"),
+    "only the saved predictions (the week's version and its rows), never a quote read");
   assert.deepEqual(db.writes, []);
   assert.deepEqual(initial, before);
 });

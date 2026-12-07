@@ -114,3 +114,12 @@ test("a quick shared read behaves as before and starts no extra rebuild", async 
   assert.equal(await cache("view", 100, async () => { loads += 1; return "rebuilt"; }, { staleMs: 1000 }), "shared");
   assert.equal(loads, 0);
 });
+
+test("rebuild replaces a kept answer at once, for a caller that knows it is out of date", async () => {
+  let loads = 0;
+  const cache = createServerCache({ now: () => 10, background: () => {} });
+  const load = async () => { loads += 1; return loads; };
+  assert.equal(await cache("k", 1000, load), 1);
+  assert.equal(await cache.rebuild("k", load), 2);
+  assert.equal(await cache("k", 1000, load), 2, "the rebuilt answer is the one kept");
+});

@@ -97,6 +97,9 @@ export function createServerCache({ now = Date.now, maxEntries = MAX_ENTRIES, sh
     inFlight.set(key, pending);
     try { return await pending; } finally { if (inFlight.get(key) === pending) inFlight.delete(key); }
   }
+  // Builds a fresh answer now and keeps it (memory and shared), for a caller that knows the kept one
+  // is out of date. Shares a build already under way for the same key.
+  cached.rebuild = (key, load) => rebuild(key, load);
   cached.calls = () => calls;
   cached.clear = () => { entries.clear(); inFlight.clear(); calls = 0; };
   return cached;

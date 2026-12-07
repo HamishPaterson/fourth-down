@@ -1872,6 +1872,26 @@ export function gradeInBackground(supabase, { loadResults, now, cache = provider
   return run;
 }
 
+// One source of truth: the kept copy of the week records the week's version (when its predictions
+// last changed) and is only served while that still matches, so a saved or re-run pick, or a new
+// result, is never answered with an older copy. The version check and the kept copy are read at
+// the same time, so a visit costs one round trip, not two; a mismatch rebuilds the copy first.
+export async function readDisplayView(supabase, request, season, week, load, cache = providerCache) {
+  const key = displayViewCacheKey(request.query, season, week);
+  const build = async () => {
+    const version = await weekVersion(supabase, season, week);
+    return { ...slimDisplaySnapshots(await load()), version };
+  };
+  const [version, kept] = await Promise.all([
+    weekVersion(supabase, season, week),
+    cache(key, DISPLAY_VIEW_CACHE_MS, build, { staleMs: DISPLAY_VIEW_STALE_MS }),
+  ]);
+  const current = kept?.version === version ? kept : await cache.rebuild(key, build);
+  const view = { ...current };
+  delete view.version;
+  return view;
+}
+
 async function readSnapshots(supabase, request, response) {
   const season = ledgerIntegerOrNull(request.query?.season);
   const week = ledgerIntegerOrNull(request.query?.week);
@@ -1882,13 +1902,7 @@ async function readSnapshots(supabase, request, response) {
   try {
     const load = () => loadSnapshotList(supabase, request, season, week);
     const displayView = request.query?.bets === "display" && !ledgerGameFilter(request.query);
-    // One source of truth: the shared copy is keyed to when the week's predictions last changed,
-    // so a saved or re-run pick (or a new result) is never answered with an older copy.
-    const version = displayView ? await weekVersion(supabase, season, week) : null;
-    const result = displayView
-      ? await providerCache(displayViewCacheKey(request.query, season, week, version), DISPLAY_VIEW_CACHE_MS,
-        async () => slimDisplaySnapshots(await load()), { staleMs: DISPLAY_VIEW_STALE_MS })
-      : await load();
+    const result = displayView ? await readDisplayView(supabase, request, season, week, load) : await load();
     return response.status(200).json({ ...result, source: "supabase" });
   } catch (error) {
     // A database read error is reported as before; anything unexpected goes to the outer handler.
@@ -1903,9 +1917,9 @@ export function ledgerGameFilter(query) {
   return /^[A-Z]{2,3}$/.test(away) && /^[A-Z]{2,3}$/.test(home) && away !== home ? { away, home } : null;
 }
 
-export function displayViewCacheKey(query, season, week, version = "") {
+export function displayViewCacheKey(query, season, week) {
   const view = String(query?.view || "").toLowerCase() === "results" ? "results" : "full";
-  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}:v${version || ""}`;
+  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}`;
 }
 
 // When the week's saved predictions last changed: the newest save (updated_at) or result

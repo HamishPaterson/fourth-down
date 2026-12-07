@@ -49,7 +49,7 @@ test("the Predictions view is built once and shared, not rebuilt for every visit
   await handler(displayRequest, second);
   assert.equal(first.statusCode, 200);
   assert.equal(calls.reads, 1, "one full database read for both visitors");
-  assert.equal(calls.versionReads, 2, "each visit only checks when the week last changed");
+  assert.equal(calls.versionReads, 3, "each visit checks when the week last changed (and the build records it)");
   assert.deepEqual(second.body, first.body);
   assert.equal(first.body.snapshots.length, 1);
 });
