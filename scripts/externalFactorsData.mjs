@@ -33,7 +33,7 @@ export async function fetchPredictionSnapshots() {
 
   for (let week = 1; week <= 18; week++) {
     const url =
-      `https://fourth-down-coral.vercel.app/api/nfl/game-stats?action=predictions&view=results&season=${SEASON}&week=${week}`;
+      `https://fourthdown.fairlinelabs.com.au/api/nfl/game-stats?action=predictions&view=results&season=${SEASON}&week=${week}`;
 
     let body = null;
     let lastError = null;

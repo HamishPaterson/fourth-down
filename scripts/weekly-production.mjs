@@ -103,7 +103,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     process.exit(0);
   }
   const week = getCalendarWeek(), log = (line) => console.log(new Date().toISOString(), line);
-  const call = createClient({ base: process.env.PRODUCTION_URL || "https://fourth-down-coral.vercel.app", secret: process.env.CRON_SECRET });
+  const call = createClient({ base: process.env.PRODUCTION_URL || "https://fourthdown.fairlinelabs.com.au", secret: process.env.CRON_SECRET });
   if (process.argv.includes("--injury-refresh")) {
     // Odds come from the daily snapshot crons; the locked Multi is never touched.
     await refreshPredictions(call, week, { log, injuryRefresh: true });

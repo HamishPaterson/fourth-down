@@ -57,7 +57,7 @@ test("weekly production ledger GET reads authenticate and cover the complete sea
   assert.equal(requests.length, 18);
   for (const [index, request] of requests.entries()) {
     const url = new URL(request.url);
-    assert.equal(url.origin, "https://fourth-down-coral.vercel.app");
+    assert.equal(url.origin, "https://fourthdown.fairlinelabs.com.au");
     assert.equal(url.searchParams.get("week"), String(index + 1));
     assert.equal(request.options.headers.Accept, "application/json");
     assert.match(request.options.headers.Authorization, /^Bearer /);

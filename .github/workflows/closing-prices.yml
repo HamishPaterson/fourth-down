@@ -29,7 +29,7 @@ jobs:
       - name: Capture closing prices
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://fourth-down-coral.vercel.app' }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://fourthdown.fairlinelabs.com.au' }}
         run: |
           status=$(curl -sS -o /tmp/closing.json -w "%{http_code}" --max-time 90 \
             -H "Authorization: Bearer $CRON_SECRET" "$PRODUCTION_URL/api/nfl/odds?captureClosing=1")
