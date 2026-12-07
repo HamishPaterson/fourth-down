@@ -299,7 +299,7 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
   const playerLayer = modelLayers.playerRatings;
   const expectedPossessions = possessionsFromPaceLayer(modelLayers.pace);
   const specialTeams = options.specialTeams || createDefaultSpecialTeamsModel(awayTeam, homeTeam);
-  const away = projectTeam(awayTeam, homeTeam, adjustedExpected.away, weatherImpact, {
+  let away = projectTeam(awayTeam, homeTeam, adjustedExpected.away, weatherImpact, {
     expectedPossessions,
     passingMultiplier: playerLayer.awayPassingMultiplier,
     rushingMultiplier: playerLayer.awayRushingMultiplier,
@@ -307,7 +307,7 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
     seed: `${awayTeam}-${homeTeam}-${options.week || 1}-away`,
     kicker: specialTeams.away,
   }, options.espnSnapshot);
-  const home = projectTeam(homeTeam, awayTeam, adjustedExpected.home, weatherImpact, {
+  let home = projectTeam(homeTeam, awayTeam, adjustedExpected.home, weatherImpact, {
     expectedPossessions,
     passingMultiplier: playerLayer.homePassingMultiplier,
     rushingMultiplier: playerLayer.homeRushingMultiplier,
@@ -327,8 +327,14 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
     away.expectedPoints = round3(away.expectedPoints + excess / 2);
     home.expectedPoints = round3(away.expectedPoints + continuousMargin);
   }
-  const projectedMargin = home.score - away.score;
   const probability = calculateWinProbability(continuousMargin, modelLayers, market);
+  const favourite = probability.home > probability.away ? "home"
+    : probability.away > probability.home ? "away" : null;
+  const shownLeader = home.score > away.score ? "home" : away.score > home.score ? "away" : null;
+  if (favourite && shownLeader && favourite !== shownLeader) {
+    ({ away, home } = alignShownScore(away, home, favourite));
+  }
+  const projectedMargin = home.score - away.score;
   const projectedTie = home.score === away.score;
   let winner = null;
   if (!projectedTie) winner = home.score > away.score ? homeTeam : awayTeam;
@@ -1318,7 +1324,37 @@ function buildScoringEvents(
     }
   }
   assertFiniteSimulation(result.specialTeamsSimulation, "special-teams simulation");
+  // Kept off the saved prediction: lets the game pick a different shown score from the
+  // same simulations when the first choice would lead the other way to the win chance.
+  Object.defineProperty(result, "reselectRepresentative", {
+    value: (bounds) => selectRepresentativeSimulation(simulations, calibratedPoints, bounds),
+    enumerable: false,
+  });
   return result;
+}
+
+// The shown score must lead the same way as the win chance. When the representative
+// games disagree (near-even matchups), re-pick one team's shown score from its own
+// simulations so the favourite leads, changing whichever score moves least from its
+// expected points. Win chances and expected points are untouched.
+export function alignShownScore(away, home, favourite) {
+  const homeLeads = favourite === "home";
+  const options = [];
+  const homePick = home.reselectRepresentative?.(
+    homeLeads ? { above: away.score } : { below: away.score });
+  if (homePick) {
+    options.push({ away, home: { ...home, ...homePick },
+      cost: Math.abs(homePick.score - home.expectedPoints) });
+  }
+  const awayPick = away.reselectRepresentative?.(
+    homeLeads ? { below: home.score } : { above: home.score });
+  if (awayPick) {
+    options.push({ away: { ...away, ...awayPick }, home,
+      cost: Math.abs(awayPick.score - away.expectedPoints) });
+  }
+  if (!options.length) return { away, home };
+  const best = options.reduce((pick, option) => option.cost < pick.cost ? option : pick);
+  return { away: best.away, home: best.home };
 }
 
 function normalizedKickShares(priors) {
@@ -1433,12 +1469,18 @@ function chooseKickBucket(shares, value) {
   return Object.keys(shares).at(-1) || "from40to49";
 }
 
-function selectRepresentativeSimulation(simulations, targetPoints) {
+function selectRepresentativeSimulation(simulations, targetPoints, bounds = null) {
   const averages = averageSimulationEvents(simulations);
-  let best = simulations[0];
+  const candidates = bounds
+    ? simulations.filter((candidate) =>
+      (bounds.above == null || candidate.score > bounds.above) &&
+      (bounds.below == null || candidate.score < bounds.below))
+    : simulations;
+  if (!candidates.length) return null;
+  let best = candidates[0];
   let bestDistance = Number.POSITIVE_INFINITY;
 
-  for (const candidate of simulations) {
+  for (const candidate of candidates) {
     const distance =
       Math.abs(candidate.score - targetPoints) * 2.5 +
       Math.abs(candidate.passingTD - averages.passingTD) * 1.2 +

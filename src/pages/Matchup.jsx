@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch as fetch } from "../services/supabaseAuth.js";
-import {
-  CalendarDays,
-  Clock,
-  CloudSun,
-  MapPin,
-  RefreshCw,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { getTeamTheme } from "../services/teamThemes.js";
-import { describeWeather } from "../services/weatherApi.js";
 import { getStadiumWeather } from "../services/serverWeather.js";
 import {
   findOddsForGame,
@@ -142,21 +135,6 @@ export default function Matchup({ game, onBack }) {
     liveGame?.date || game.sourceDate || game.date
   );
   const validKickoff = !Number.isNaN(kickoff.getTime());
-  const dateText = validKickoff
-    ? kickoff.toLocaleDateString(undefined, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : game.date;
-  const timeText = validKickoff
-    ? kickoff.toLocaleTimeString(undefined, {
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short",
-      })
-    : game.time;
   const gameStatus =
     liveGame?.status_state ||
     liveGame?.status ||
@@ -257,22 +235,11 @@ export default function Matchup({ game, onBack }) {
         actualHomeScore={isCompletedStatus(gameStatus) ? homeScore : null}
         liveScore={showScore ? { away: awayScore, home: homeScore, label: formatStatus(gameStatus) } : null}
       >
-        <section className="card matchup-section" aria-label="Game details">
-          <h2>Game details</h2>
-          <div className="matchup-details-grid matchup-colour-details">
-            <GameDetail className="away-detail" icon={<CalendarDays size={18} />} label="Date" value={dateText} />
-            <GameDetail className="split-detail" icon={<Clock size={18} />} label="Local time" value={timeText} />
-            <GameDetail className="home-detail" icon={<MapPin size={18} />} label="Venue"
-              value={liveGame?.venue || game.venue || "Venue unavailable"} />
-            <GameDetail className="weather-detail" icon={<CloudSun size={18} />} label="Weather"
-              value={describeWeather(weather) || "Forecast unavailable"} />
-          </div>
-          {liveGame ? (
+        {showScore && liveGame && hasQuarterScores(liveGame) && (
+          <section className="card matchup-section" aria-label="Scoring by quarter">
             <QuarterScoreTable game={liveGame} awayCode={awayCode} homeCode={homeCode} />
-          ) : (
-            <EmptyPanel title="Scoring by quarter" text="Quarter scores will appear once game information is available." />
-          )}
-        </section>
+          </section>
+        )}
 
         {game.savedPrediction && (
           <section className="matchup-section matchup-pick-detail" aria-label="Pick and best bets">
@@ -358,31 +325,13 @@ function scoreOrNull(value) {
   return Number.isFinite(score) ? score : null;
 }
 
-function GameDetail({
-  icon,
-  label,
-  value,
-  className = "",
-}) {
-  return (
-    <div className={`matchup-detail ${className}`}>
-      <span className="matchup-detail-icon">{icon}</span>
-      <div>
-        <small>{label}</small>
-        <strong>{value}</strong>
-      </div>
-    </div>
-  );
+// Quarter scores show once the game has started and stay after it finishes.
+function hasQuarterScores(game) {
+  return QUARTER_FIELDS.some((field) => game?.[field] !== null && game?.[field] !== undefined);
 }
 
-function EmptyPanel({ title, text }) {
-  return (
-    <div className="quarter-score-empty matchup-split-panel">
-      <strong>{title}</strong>
-      <span>{text}</span>
-    </div>
-  );
-}
+const QUARTER_FIELDS = ["q1", "q2", "q3", "q4", "ot"]
+  .flatMap((quarter) => [`visitor_team_${quarter}`, `home_team_${quarter}`]);
 
 function QuarterScoreTable({
   game,
@@ -403,24 +352,6 @@ function QuarterScoreTable({
     game.home_team_q4,
     game.home_team_ot,
   ];
-  const hasQuarterData = [
-    ...awayScores,
-    ...homeScores,
-  ].some(
-    (score) =>
-      score !== null &&
-      score !== undefined
-  );
-
-  if (!hasQuarterData) {
-    return (
-      <EmptyPanel
-        title="Scoring by quarter"
-        text="Quarter scores will appear here once the game begins."
-      />
-    );
-  }
-
   return (
     <div className="quarter-score-wrapper">
       <h3>Scoring by quarter</h3>
