@@ -68,5 +68,8 @@ export async function replaceAuthoritativePredictionWeek(client, {
     const codes = ["BATCH_INVALID", "STALE_STATE", "SCOPE_BUSY", "WRITE_FAILED", "FINAL_VERIFICATION_FAILED"];
     throw new Error(`ATOMIC_WEEK_${codes.includes(data?.failureCode) ? data.failureCode : "FAILED"}`);
   }
+  // The week's Predictions copy is rebuilt straight after, so no visitor waits for it.
+  import("../api/nfl/game-stats.js").then((stats) => stats.afterPredictionWrite(client, context.season, context.week))
+    .catch(() => {});
   return data;
 }

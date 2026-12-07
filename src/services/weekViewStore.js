@@ -60,21 +60,24 @@ export async function readWeekView(season, week) {
     if (!db) return null;
     const saved = await done(db.transaction(STORE, "readonly").objectStore(STORE).get(weekViewKey(season, week)));
     const all = Array.isArray(saved?.rows) ? saved.rows : [];
+    if (!all.length) return null;
     const rows = settledRows(all, saved?.savedAt);
-    // complete: every game of the saved week is settled, so the whole week can show at once.
-    return rows.length ? { rows, complete: rows.length === all.length } : null;
+    // rows: only the settled games, safe to show before the server answers. complete: every game
+    // is settled, so the whole week can show at once. all and hash: the whole saved copy and its
+    // fingerprint, shown only once the server confirms it is still current.
+    return { rows, complete: rows.length === all.length, all, hash: typeof saved?.hash === "string" ? saved.hash : null };
   } catch {
     return null;
   }
 }
 
-export async function saveWeekView(season, week, rows) {
+export async function saveWeekView(season, week, rows, hash = null) {
   try {
     if (!Array.isArray(rows) || !rows.length) return false;
     const db = await openDb();
     if (!db) return false;
     // One transaction per step: some browsers close a transaction once a promise is awaited.
-    await done(db.transaction(STORE, "readwrite").objectStore(STORE).put({ rows, savedAt: Date.now() }, weekViewKey(season, week)));
+    await done(db.transaction(STORE, "readwrite").objectStore(STORE).put({ rows, savedAt: Date.now(), hash }, weekViewKey(season, week)));
     const keys = await done(db.transaction(STORE, "readonly").objectStore(STORE).getAllKeys());
     const old = keys.map(String).sort(byWeek).slice(0, Math.max(0, keys.length - KEEP_WEEKS));
     if (old.length) {

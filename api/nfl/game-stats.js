@@ -3,6 +3,7 @@ import NFLVERSE_PLAYER_METRICS from "../../data/nflverse-player-metrics.js";
 import { playerMetricsResponse } from "../../api-lib/playerMetrics.js";
 import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
+import { createHash } from "node:crypto";
 import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
 
@@ -33,7 +34,7 @@ const TEAM_ALIASES = {
 };
 
 import { isTrustedJob, withApprovedUser } from "../../api-lib/authorization.js";
-import { isFinalGame, getGameTeamCode as getResultTeamCode, getGameScore as getResultScore } from "../../src/services/gameResults.js";
+import { isFinalGame, isValidCompletedResult as isCompletedResult, getGameTeamCode as getResultTeamCode, getGameScore as getResultScore } from "../../src/services/gameResults.js";
 
 export default withApprovedUser(handler);
 export async function handler(req, res) {
@@ -1878,18 +1879,112 @@ export function gradeInBackground(supabase, { loadResults, now, cache = provider
 // the same time, so a visit costs one round trip, not two; a mismatch rebuilds the copy first.
 export async function readDisplayView(supabase, request, season, week, load, cache = providerCache) {
   const key = displayViewCacheKey(request.query, season, week);
-  const build = async () => {
-    const version = await weekVersion(supabase, season, week);
-    return { ...slimDisplaySnapshots(await load()), version };
-  };
+  const build = displayViewBuilder(supabase, season, week, load);
   const [version, kept] = await Promise.all([
     weekVersion(supabase, season, week),
     cache(key, DISPLAY_VIEW_CACHE_MS, build, { staleMs: DISPLAY_VIEW_STALE_MS }),
   ]);
   const current = kept?.version === version ? kept : await cache.rebuild(key, build);
+  // "Still current?": a device that already holds this exact copy is told so, and downloads nothing.
+  if (current.hash && String(request.query?.have || "") === current.hash) {
+    return { unchanged: true, hash: current.hash, count: current.count };
+  }
   const view = { ...current };
   delete view.version;
   return view;
+}
+
+const GAME_OVER_AFTER_MS = 4 * 60 * MINUTE;
+
+// Builds the Predictions page's copy of a week: the week's version (see weekVersion), a fingerprint
+// of what is shown (hash), and each game as a small list row (listViewSnapshot).
+function displayViewBuilder(supabase, season, week, load) {
+  return async () => {
+    const version = await weekVersion(supabase, season, week);
+    const [{ selectTdModelPick }, { tdBettingDisplay }] = await Promise.all([
+      import("../../src/services/bestBetsService.js"), import("../../src/services/playerBetDiagnostics.js")]);
+    const now = new Date();
+    const slim = slimDisplaySnapshots(await load());
+    const snapshots = slim.snapshots.map((snapshot) => listViewSnapshot(snapshot, now, { selectTdModelPick, tdBettingDisplay }));
+    return { ...slim, snapshots, version, hash: displayHash(snapshots) };
+  };
+}
+
+const LIST_VIEW_DROPPED = ["personnelViews", "playerProjections", "predictionPayload", "lockProvenance", "generationMarketDependencies"];
+const CORE_ODDS_MARKETS = new Set(["h2h", "spreads", "totals"]);
+const DIAGNOSTIC_SUMMARY = ["playerFailureCounts", "playerMarkets", "matchedPlayerMarkets"];
+
+// One game as the Predictions page shows it, about a tenth of the stored row. The page never reads
+// the player lists, the model's full working or the bookmakers' player-prop prices, so they stay on
+// the server; the Matchup page reads its own full copy of the game. What the page used to work out
+// from them (the TD pick and its explanation) is worked out here instead, so every device shows the
+// same answer and none works anything out itself. listView marks the row as display-ready.
+export function listViewSnapshot(snapshot, now, { selectTdModelPick, tdBettingDisplay }) {
+  const dataQuality = snapshot.dataQuality && typeof snapshot.dataQuality === "object" ? snapshot.dataQuality : {};
+  let bestBets = snapshot.bestBets || dataQuality.bestBetsPayload ||
+    (typeof dataQuality.bestBets === "object" ? dataQuality.bestBets : null);
+  if (bestBets) {
+    // A finished game keeps its bets exactly as saved.
+    const finished = isCompletedResult(snapshot) || now.getTime() >= Date.parse(snapshot.kickoff) + GAME_OVER_AFTER_MS;
+    const rest = { ...bestBets };
+    delete rest.quarantinedOffers;
+    if (!finished) {
+      rest.anytimeTdModelPick = bestBets.anytimeTdModelPick ?? selectTdModelPick({
+        game: snapshot, playerProjections: snapshot.playerProjections, personnelViews: snapshot.personnelViews });
+      rest.anytimeTdScorer = tdBettingDisplay(bestBets.anytimeTdScorer, now, { ...snapshot, bestBets });
+    }
+    const diagnostics = bestBets.marketDiagnostics;
+    if (diagnostics && typeof diagnostics === "object") {
+      rest.marketDiagnostics = Object.fromEntries(DIAGNOSTIC_SUMMARY.filter((key) => key in diagnostics)
+        .map((key) => [key, diagnostics[key]]));
+    }
+    bestBets = rest;
+  }
+  const row = { ...snapshot, bestBets, dataQuality: dataQuality.weather ? { weather: dataQuality.weather } : {}, listView: true };
+  for (const key of LIST_VIEW_DROPPED) delete row[key];
+  if (row.game?.oddsEvent) row.game = { ...row.game, oddsEvent: coreOddsEvent(row.game.oddsEvent) };
+  return row;
+}
+
+// The main lines only (head to head, line and total), which is all the page and Matchup read from it.
+export function coreOddsEvent(event) {
+  if (!event || typeof event !== "object" || !Array.isArray(event.bookmakers)) return event;
+  return { ...event, bookmakers: event.bookmakers.map((book) => ({
+    ...book, markets: (book.markets || []).filter((market) => CORE_ODDS_MARKETS.has(market?.key)) })) };
+}
+
+// A fingerprint of what the page shows. Times that only record when the server last checked
+// (…AsOf) are left out, so a re-check that changes nothing keeps the same fingerprint.
+export function displayHash(snapshots) {
+  const json = JSON.stringify(snapshots, (key, value) => (/AsOf$/.test(key) ? undefined : value));
+  return createHash("sha1").update(json).digest("hex").slice(0, 20);
+}
+
+// Builds a week's Predictions copy right after its predictions or results are saved, so no visitor
+// waits for a rebuild. Saves arrive in bursts (a whole week, a game at a time), so the rebuild waits
+// until the burst has been quiet for a moment and then runs once.
+const WEEK_VIEW_QUIET_MS = 1500;
+const pendingWeekViews = new Map();
+export function refreshWeekDisplayView(supabase, season, week, { cache = providerCache, background = keepAlive, quietMs = WEEK_VIEW_QUIET_MS } = {}) {
+  const seasonNumber = Number(season), weekNumber = Number(week);
+  if (!(Number.isInteger(seasonNumber) && seasonNumber > 0 && Number.isInteger(weekNumber) && weekNumber > 0)) return Promise.resolve(null);
+  const id = `${seasonNumber}:${weekNumber}`;
+  const pending = pendingWeekViews.get(id);
+  if (pending) { clearTimeout(pending.timer); pending.timer = setTimeout(pending.run, quietMs); return pending.promise; }
+  const entry = {};
+  entry.promise = new Promise((resolve) => {
+    entry.run = () => {
+      pendingWeekViews.delete(id);
+      const query = { season: String(seasonNumber), week: String(weekNumber), bets: "display" };
+      const load = () => loadSnapshotList(supabase, { query }, seasonNumber, weekNumber);
+      cache.rebuild(displayViewCacheKey(query, seasonNumber, weekNumber), displayViewBuilder(supabase, seasonNumber, weekNumber, load))
+        .then(resolve, () => { console.error("Week view rebuild failed"); resolve(null); });
+    };
+  });
+  entry.timer = setTimeout(entry.run, quietMs);
+  pendingWeekViews.set(id, entry);
+  background(entry.promise);
+  return entry.promise;
 }
 
 async function readSnapshots(supabase, request, response) {
@@ -1919,7 +2014,7 @@ export function ledgerGameFilter(query) {
 
 export function displayViewCacheKey(query, season, week) {
   const view = String(query?.view || "").toLowerCase() === "results" ? "results" : "full";
-  return `predictions-display:${season}:${week}:${view}:${String(query?.historicalGames || "")}`;
+  return `predictions-list:${season}:${week}:${view}`;
 }
 
 // When the week's saved predictions last changed: the newest save (updated_at) or result
@@ -2023,10 +2118,12 @@ async function loadSnapshotList(supabase, request, season, week) {
     const { resultGameKey, isValidCompletedResult } = await import("../../src/services/gameResults.js");
     const historicalGames = new Set(String(request.query?.historicalGames || "").split(","));
     const now = new Date();
+    // A game is over well within four hours of kickoff; its bets are then kept as saved.
+    const over = (snapshot) => now.getTime() >= Date.parse(snapshot.kickoff) + GAME_OVER_AFTER_MS;
     const { getCurrentWeekWindow } = await import("./odds.js");
     if (season === 2026 && week === getCurrentWeekWindow(now.getTime()).week) {
       const needsDisplayAssessment = (snapshot) => completePrediction(snapshot) &&
-        !isValidCompletedResult(snapshot) && !historicalGames.has(resultGameKey(snapshot));
+        !isValidCompletedResult(snapshot) && !historicalGames.has(resultGameKey(snapshot)) && !over(snapshot);
       const { readPredictionOdds, refreshSavedBestBets } = await import("../../api-lib/serverPredictions.js");
       const odds = snapshots.some(needsDisplayAssessment) ? await readPredictionOdds(supabase, now) : null;
       snapshots = snapshots.map((snapshot) => {
@@ -2318,6 +2415,7 @@ async function gradeSnapshots(supabase, request, response, { loadResults, dryRun
       rejected.push({ result: identity, reason: error?.message || "Prediction changed concurrently; retry grading" });
     } else {
       graded.push(gradingSummary(databaseToSnapshot(data)));
+      afterPredictionWrite(supabase, data.season, data.week);
     }
   }
 
@@ -2369,7 +2467,15 @@ export async function writePredictionVersion(client, snapshot, existing) {
     query = table.insert(row);
   }
   const { data, error } = await query.select("*").maybeSingle();
+  if (data && !error) afterPredictionWrite(client, data.season, data.week);
   return { data, error: error || (!data ? { code: "CONCURRENT_WRITE", message: "Prediction changed concurrently; retry the refresh" } : null) };
+}
+
+// Every save of a prediction or result rebuilds that week's Predictions copy straight after (see
+// refreshWeekDisplayView). Skipped inside the test runner, whose fake databases it would read.
+export function afterPredictionWrite(client, season, week) {
+  if (globalThis.process?.env?.NODE_TEST_CONTEXT) return null;
+  return refreshWeekDisplayView(client, season, week);
 }
 
 export function snapshotToDatabase(snapshot, existingId) {

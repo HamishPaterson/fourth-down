@@ -46,3 +46,23 @@ test("the app only reads predictions and results; it never sends any to the serv
     assert.doesNotMatch(page, /migrateLocalPredictionLedger|savePredictionSnapshot\(|saveGradedPredictions\(/);
   }
 });
+
+test("the page sends the fingerprint of its copy and keeps that copy when the server says it is current", async (t) => {
+  const { fetchWeekDisplayView } = await import("../src/services/sharedPredictionLedger.js");
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const urls = [];
+  let reply = { unchanged: true, hash: "abc", count: 1 };
+  globalThis.fetch = async (url) => { urls.push(String(url)); return { ok: true, text: async () => JSON.stringify(reply) }; };
+  assert.deepEqual(await fetchWeekDisplayView({ season: 2026, week: 14, have: "abc" }), { unchanged: true, hash: "abc", rows: null });
+  assert.match(urls[0], /season=2026&week=14&bets=display&have=abc/);
+  reply = { hash: "def", snapshots: [{ id: 1, listView: true }] };
+  const fresh = await fetchWeekDisplayView({ season: 2026, week: 14 });
+  assert.doesNotMatch(urls[1], /have=/);
+  assert.deepEqual(fresh, { unchanged: false, hash: "def", rows: [{ id: 1, listView: true, shared: true }] });
+  assert.match(predictions, /const rows = result\.unchanged \? view\?\.all \|\| \[\] : result\.rows;/);
+});
+
+test("Matchup never starts from the page's small list row; it waits for its own full copy of the game", () => {
+  assert.match(matchup, /const suppliedSnapshot = savedPrediction\?\.listView \? null :/);
+});

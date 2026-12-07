@@ -132,7 +132,9 @@ function normalizeCode(code) {
 export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEvent, savedPrediction, week, actualAwayScore = null, actualHomeScore = null, liveScore = null, children = null }) {
   const season = Number(savedPrediction?.season) || 2026;
   const matchingSnapshot = (rows) => findPredictionSnapshot(rows, Number(week) || 0, awayCode, homeCode, season);
-  const suppliedSnapshot = matchingSnapshot([savedPrediction].filter(Boolean));
+  // A list row from the Predictions page is trimmed (no player lists or model working), so Matchup
+  // never starts from it: it waits for its own full copy of the game rather than filling in later.
+  const suppliedSnapshot = savedPrediction?.listView ? null : matchingSnapshot([savedPrediction].filter(Boolean));
   // Only the copy the Predictions page passed in (which is the server's, or settled); never an
   // older on-device copy, which could show a pick the server has since replaced.
   const initialSnapshot = suppliedSnapshot;

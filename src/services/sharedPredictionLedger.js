@@ -31,6 +31,22 @@ export async function fetchSharedPredictionLedger(options = {}) {
   return Array.isArray(body?.snapshots) ? body.snapshots : [];
 }
 
+// The Predictions page's copy of a week: small list rows, worked out by the server. have: the
+// fingerprint of the copy this device already holds; if it is still current the server answers
+// { unchanged: true } and nothing is downloaded.
+export async function fetchWeekDisplayView({ season, week, have = null, signal } = {}) {
+  const params = new URLSearchParams({ season: String(season), week: String(week), bets: "display" });
+  if (have) params.set("have", have);
+  const response = await fetch(`${ENDPOINT}&${params.toString()}`, {
+    signal, cache: "no-store", headers: { Accept: "application/json" },
+  });
+  const body = await readJson(response);
+  if (!response.ok) throw new Error(body?.error || `Predictions request failed (${response.status})`);
+  if (body?.unchanged === true) return { unchanged: true, hash: body.hash || have, rows: null };
+  const rows = Array.isArray(body?.snapshots) ? body.snapshots.map((row) => ({ ...row, shared: true })) : [];
+  return { unchanged: false, hash: typeof body?.hash === "string" ? body.hash : null, rows };
+}
+
 // Predictions and results are written by the server alone; the app only reads them.
 
 async function readJson(response) {

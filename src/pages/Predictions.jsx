@@ -7,10 +7,10 @@ import { getTeamTheme } from "../services/teamThemes.js";
 import { teamNickname } from "../services/teamAccent.js";
 import {
   readPredictionLedger,
-  refreshPredictionLedger,
   CURRENT_MODEL_KEY,
   CURRENT_MODEL_VERSION,
 } from "../services/predictionLedger.js";
+import { fetchWeekDisplayView } from "../services/sharedPredictionLedger.js";
 import { findOddsForGame, getCoreMarket, getNflOddsWithProps } from "../services/oddsApi.js";
 import { CHECK_PRICE_NOTE, combinedDecimalOdds, formatAustralianOdds, multiWorthItPrice, usableDecimalOdds, worthItPrice } from "../services/oddsDisplay.js";
 
@@ -90,6 +90,17 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         return view;
       });
 
+      // The week's predictions are asked for at once (they don't need the schedule), with the
+      // fingerprint of the copy on this device: if it is still current, nothing is downloaded and
+      // that copy, now confirmed, is shown.
+      const sameWeek = (row) => Number(row.week) === Number(week);
+      const ledgerRequest = savedView.then(async (view) => {
+        const result = await fetchWeekDisplayView({ season: SEASON, week, have: view?.hash || null, signal: controller.signal });
+        const rows = result.unchanged ? view?.all || [] : result.rows;
+        void saveWeekView(SEASON, week, rows.filter(sameWeek), result.hash);
+        return { ok: true, rows };
+      }).catch((error) => ({ ok: false, error }));
+
       try {
         const cachedSchedule = readScheduleCache(SEASON, week);
         const [scheduleResult] = await Promise.allSettled([
@@ -127,16 +138,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           writeScheduleCache(SEASON, week, mergedSchedule);
         }
 
-        // The predictions, odds and weather don't depend on each other, so all three load side by
-        // side as soon as the schedule is known.
-        const ledgerRequest = refreshPredictionLedger({
-          season: SEASON,
-          week,
-          displayBets: true,
-          historicalGames: scheduleGames.filter((game) => isFinalGame(game.resultGame || game))
-            .map(resultGameKey).filter(Boolean),
-          signal: controller.signal,
-        }).then((rows) => ({ ok: true, rows }), (error) => ({ ok: false, error }));
+        // Odds and weather load alongside the predictions, which were asked for at the start.
         const oddsRequest = Promise.allSettled([
           scheduleGames.some((game) => !isFinalGame(game.resultGame || game))
             ? getNflOddsWithProps(controller.signal) : Promise.resolve([]),
@@ -159,6 +161,17 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           setRows(previewRows);
           setStatus(`Calculating ${scheduleGames.length} Week ${week} predictions...`);
         }
+        // Our picks show as soon as the server sends them; odds and weather fill in after. The pick
+        // shown here is the same saved one the finished page shows.
+        let finished = false;
+        ledgerRequest.then((result) => {
+          if (!active || finished || !result.ok) return;
+          const fresh = serverRows(result.rows);
+          setRows(scheduleGames.map((game) => {
+            const saved = findLedgerRow(fresh, game);
+            return saved ? previewSavedPrediction(saved, game) : buildMarketFallback(game, [], new Error("Loading our pick"));
+          }));
+        });
 
         // Weather for upcoming outdoor games comes from the server in one request (it fetches and
         // shares each forecast). Do not rely on an older saved snapshot containing weather.
@@ -185,7 +198,6 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         if (sharedLedger.ok) {
           ledger = serverRows(sharedLedger.rows);
-          void saveWeekView(SEASON, week, ledger.filter((row) => Number(row.week) === Number(week)));
         } else if (sharedLedger.error?.name === "AbortError") {
           return;
         } else {
@@ -220,6 +232,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         if (!active) return;
 
+        finished = true;
         setRows(generated);
 
         const failedCount = generated.filter(
@@ -1889,6 +1902,8 @@ function hasSavedPrediction(row) {
 }
 
 function mapLedgerPrediction(row) {
+  // A list row from the server is display-ready: its TD pick and explanation were worked out there.
+  if (row.listView) return { ...row, awayCode: normalizeTeamCode(row.awayCode), homeCode: normalizeTeamCode(row.homeCode) };
   const bestBets = row.bestBets || row.dataQuality?.bestBetsPayload ||
     (typeof row.dataQuality?.bestBets === "object" ? row.dataQuality.bestBets : null);
   return {

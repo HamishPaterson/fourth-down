@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPredictionLedgerHandler, displayViewCacheKey, ledgerGameFilter, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
+import { createPredictionLedgerHandler, displayViewCacheKey, displayHash, ledgerGameFilter, listViewSnapshot,
+  refreshWeekDisplayView, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
 import { providerCache } from "./serverCache.js";
 
 // reads counts the full row reads; versionReads the small read of when the week last changed.
@@ -121,14 +122,15 @@ test("the display view drops only the copies and audit evidence the browser neve
   assert.deepEqual(legacy.dataQuality, { predictionPayload: { a: 1 }, bestBetsPayload: { b: 1 } });
 });
 
-test("each week, view and set of finished games is kept apart", () => {
+test("each week and view is kept apart; the browser cannot split the copy", () => {
   const keys = new Set([
     displayViewCacheKey({}, 2026, 13),
     displayViewCacheKey({}, 2026, 14),
     displayViewCacheKey({ view: "results" }, 2026, 13),
-    displayViewCacheKey({ historicalGames: "a,b" }, 2026, 13),
   ]);
-  assert.equal(keys.size, 4);
+  assert.equal(keys.size, 3);
+  assert.equal(displayViewCacheKey({ historicalGames: "a,b" }, 2026, 13), displayViewCacheKey({}, 2026, 13),
+    "which games are finished is decided by the server, so every device shares one copy");
 });
 
 test("the Matchup page reads only its own game, never the whole week", async (t) => {
@@ -153,4 +155,72 @@ test("only plain team codes filter the read", () => {
   assert.equal(ledgerGameFilter({ away: "BUF" }), null);
   assert.equal(ledgerGameFilter({ away: "KC", home: "KC" }), null);
   assert.equal(ledgerGameFilter({ away: "KC,BUF", home: "LAR" }), null);
+});
+
+test("a device that already holds the current copy downloads nothing", async (t) => {
+  providerCache.clear();
+  t.after(() => providerCache.clear());
+  const { client } = fakeClient(() => ({ data: [storedRow], error: null }));
+  const handler = createPredictionLedgerHandler({ createClient: () => client });
+  const first = response();
+  await handler(displayRequest, first);
+  assert.match(first.body.hash, /^[0-9a-f]{20}$/);
+  assert.equal(first.body.version, undefined, "the week's version stays on the server");
+  const again = response();
+  await handler({ ...displayRequest, query: { ...displayRequest.query, have: first.body.hash } }, again);
+  assert.deepEqual({ ...again.body, source: undefined }, { unchanged: true, hash: first.body.hash, count: first.body.count, source: undefined });
+  assert.equal(again.body.snapshots, undefined);
+  const stale = response();
+  await handler({ ...displayRequest, query: { ...displayRequest.query, have: "older" } }, stale);
+  assert.equal(stale.body.snapshots.length, 1, "an older copy gets the full list");
+});
+
+test("the fingerprint ignores when the server last checked, not what is shown", () => {
+  const rows = [{ fourthDownPick: "KC", displayBestBetsAsOf: "2025-10-01T00:00:00Z" }];
+  assert.equal(displayHash(rows), displayHash([{ ...rows[0], displayBestBetsAsOf: "2025-10-02T00:00:00Z" }]));
+  assert.notEqual(displayHash(rows), displayHash([{ ...rows[0], fourthDownPick: "BUF" }]));
+});
+
+test("a list row is small and display-ready: the TD pick is worked out on the server", () => {
+  const now = new Date("2025-10-05T10:00:00Z");
+  const odds = { id: "e", bookmakers: [{ key: "b", markets: [{ key: "h2h" }, { key: "spreads" }, { key: "totals" }, { key: "player_anytime_td" }] }] };
+  const snapshot = {
+    id: 1, kickoff: "2025-10-05T20:25:00Z", fourthDownPick: "KC", game: { oddsEvent: odds },
+    personnelViews: { big: 1 }, playerProjections: [{ name: "x" }], predictionPayload: { a: 1 }, lockProvenance: {},
+    bestBets: { assessed: 3, quarantinedOffers: [1], anytimeTdScorer: { selection: "x" },
+      marketDiagnostics: { playerMarkets: 4, playerFailureCounts: {}, perOffer: [1, 2, 3] } },
+    dataQuality: { weather: { tempF: 50 }, bestBets: { assessed: 3 } },
+  };
+  const seen = [];
+  const row = listViewSnapshot(snapshot, now, {
+    selectTdModelPick: (input) => { seen.push(input.playerProjections); return { selection: "model" }; },
+    tdBettingDisplay: (scorer) => ({ ...scorer, shown: true }),
+  });
+  assert.equal(row.listView, true);
+  assert.deepEqual(seen, [snapshot.playerProjections], "worked out from the full saved row");
+  assert.deepEqual(row.bestBets.anytimeTdModelPick, { selection: "model" });
+  assert.deepEqual(row.bestBets.anytimeTdScorer, { selection: "x", shown: true });
+  assert.equal(row.bestBets.quarantinedOffers, undefined);
+  assert.deepEqual(row.bestBets.marketDiagnostics, { playerFailureCounts: {}, playerMarkets: 4 });
+  assert.deepEqual(row.dataQuality, { weather: { tempF: 50 } });
+  for (const key of ["personnelViews", "playerProjections", "predictionPayload", "lockProvenance"]) assert.equal(row[key], undefined);
+  assert.deepEqual(row.game.oddsEvent.bookmakers[0].markets.map((m) => m.key), ["h2h", "spreads", "totals"]);
+  assert.equal(snapshot.game.oddsEvent.bookmakers[0].markets.length, 4, "the stored row itself is untouched");
+  const later = listViewSnapshot(snapshot, new Date("2025-10-06T03:00:00Z"), {
+    selectTdModelPick: () => assert.fail("a finished game keeps its bets as saved"), tdBettingDisplay: () => assert.fail("no re-check") });
+  assert.equal(later.bestBets.anytimeTdModelPick, undefined);
+});
+
+test("saves in a burst rebuild the week's copy once, after they stop", async () => {
+  const rebuilt = [], kept = [];
+  const cache = { rebuild: (key, build) => { rebuilt.push(key); return Promise.resolve({ key }); } };
+  const options = { cache, background: (promise) => kept.push(promise), quietMs: 20 };
+  const first = refreshWeekDisplayView({}, 2025, 5, options);
+  const second = refreshWeekDisplayView({}, "2025", "5", options);
+  refreshWeekDisplayView({}, 2025, 6, options);
+  assert.equal(first, second, "the second save joins the waiting rebuild");
+  await Promise.all(kept);
+  assert.deepEqual(rebuilt.sort(), [displayViewCacheKey({}, 2025, 5), displayViewCacheKey({}, 2025, 6)]);
+  assert.equal(kept.length, 2, "the server keeps running until each rebuild is done");
+  assert.equal(await refreshWeekDisplayView({}, null, 5, options), null);
 });
