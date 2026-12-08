@@ -275,6 +275,8 @@ function normalizeEspnEvent(event, week) {
     postseason: false,
     status: event.status?.type?.description || event.status?.type?.name || "",
     status_state: event.status?.type?.state || "",
+    // Game clock for live scores, e.g. "8:34 - 2nd" or "Halftime".
+    status_detail: event.status?.type?.shortDetail || "",
     visitor_team: {
       abbreviation: normalizeTeamCode(away.team?.abbreviation),
       name: away.team?.displayName || away.team?.name || "",

@@ -29,6 +29,7 @@ import { sameGameIdea } from "../services/sameGameIdeas.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 import { readWeekView, saveWeekView } from "../services/weekViewStore.js";
 import { glanceGames } from "../services/glanceGames.js";
+import { liveKey, liveScoreMap, liveScoreText, needsLiveScores } from "../services/liveScores.js";
 
 const SEASON = 2026;
 const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
@@ -273,6 +274,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
   const predictions = useMemo(() => rows, [rows]);
   const weeklyParlay = useWeeklyParlay(predictions, week);
+  const liveScores = useLiveScores(predictions, week);
 
   const filtered = filterPredictions(predictions, filter);
   const showInitialLoader = shouldShowBlockingLoader({
@@ -356,6 +358,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
                   <PickRow
                     key={key}
                     prediction={prediction}
+                    live={liveScores.get(liveKey(prediction.awayCode, prediction.homeCode))}
                     onOpen={onOpen}
                     expanded={expandedPick === key}
                     onToggle={() => setExpandedPick((current) => (current === key ? null : key))}
@@ -393,6 +396,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
                     const key = `glance:${prediction.id || matchupKey(prediction.week, prediction.awayCode, prediction.homeCode)}`;
                     return (
                       <PickRow key={key} prediction={prediction} onOpen={onOpen}
+                        live={liveScores.get(liveKey(prediction.awayCode, prediction.homeCode))}
                         expanded={expandedPick === key}
                         onToggle={() => setExpandedPick((current) => (current === key ? null : key))} />
                     );
@@ -564,7 +568,7 @@ export function FeaturedBet({ featured, onOpen }) {
 // One game. Tapping it opens a small panel underneath with the score prediction and Best Bets;
 // tapping the selected tab again opens the full matchup. Finished games show the winner's logo
 // on a slanted panel at the end of the row instead of our pick.
-export function PickRow({ prediction, onOpen, expanded = false, onToggle }) {
+export function PickRow({ prediction, onOpen, expanded = false, onToggle, live = null }) {
   const [tab, setTab] = useState("score");
   const isFinal = hasFinalResult(prediction);
   const winner = isFinal ? normalizeTeamCode(prediction.actualWinner) : null;
@@ -603,6 +607,12 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle }) {
               )}
               <span aria-hidden="true">{displayScore(prediction.actualAwayScore)}–{displayScore(prediction.actualHomeScore)}</span>
             </span>
+          ) : live ? (
+            <small className={`pick-row-live${live.live ? " playing" : ""}`}
+              aria-label={`${live.live ? "Live score" : "Score"}: ${liveScoreText(live, prediction.awayCode, prediction.homeCode)}`}>
+              {live.live && <span className="pick-row-live-tag">Live</span>}
+              {liveScoreText(live, prediction.awayCode, prediction.homeCode)}
+            </small>
           ) : (
             <small>{subtitle}</small>
           )}
@@ -1948,6 +1958,54 @@ function mergePredictionRows(scheduleRows, ledgerRows) {
 
   return [...merged.values()].filter(Boolean).sort(sortPredictions);
 }
+
+// Live scores from our own server while a game on the page is under way. Display only: saved
+// picks and results come from the saved predictions. Polls every minute while the tab is open.
+const LIVE_POLL_MS = 60_000;
+function useLiveScores(rows, week) {
+  const [scores, setScores] = useState(() => ({ week: null, map: EMPTY_LIVE }));
+  const [clock, setClock] = useState(() => Date.now());
+  const wanted = needsLiveScores(rows, clock);
+
+  // Re-check once a minute, so polling starts at kickoff without a reload.
+  useEffect(() => {
+    const id = setInterval(() => setClock(Date.now()), LIVE_POLL_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!wanted) return undefined;
+    let active = true;
+    let timer = null;
+    const controller = new AbortController();
+    async function load() {
+      clearTimeout(timer);
+      if (document.visibilityState !== "hidden") {
+        try {
+          const params = new URLSearchParams({ season: String(SEASON), week: String(week), results: "1" });
+          const response = await fetch(`/api/nfl/schedule?${params}`, { signal: controller.signal, headers: { Accept: "application/json" } });
+          const body = response.ok ? await response.json() : null;
+          if (active && body) setScores({ week, map: liveScoreMap(extractScheduleGames(body)) });
+        } catch {
+          // Keep the last scores; the next poll tries again.
+        }
+      }
+      if (active) timer = setTimeout(load, LIVE_POLL_MS);
+    }
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [wanted, week]);
+
+  return wanted && scores.week === week ? scores.map : EMPTY_LIVE;
+}
+const EMPTY_LIVE = new Map();
 
 function hasFinalResult(row) {
   const away = Number(row?.actualAwayScore);

@@ -235,6 +235,11 @@
 .pick-row-copy { display: grid; gap: 2px; min-width: 0; }
 .pick-row-copy strong { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-row-copy small { color: var(--fd-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-row-copy small.pick-row-live { color: var(--fd-text, #fff); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pick-row-live-tag { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; padding: 1px 6px; border-radius: 4px; background: #E5383B; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; vertical-align: 1px; }
+.pick-row-live-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pick-live-pulse 1.4s ease-in-out infinite; }
+@keyframes pick-live-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .pick-row-live-tag::before { animation: none; } }
 .pick-row-pick { display: grid; justify-items: end; gap: 2px; }
 .pick-row-pick strong { color: var(--accent); font-family: var(--fd-display); font-size: 22px; font-weight: 800; line-height: 1; white-space: nowrap; }
 .pick-row-pick small { display: inline-flex; align-items: center; gap: 4px; color: var(--fd-muted); font-size: 12px; white-space: nowrap; }
