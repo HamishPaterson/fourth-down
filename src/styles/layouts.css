@@ -682,6 +682,13 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 /* Team-news disclaimer under a prediction */
 .team-news-note { position: relative; z-index: 2; margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,.28); color: var(--fd-muted); font-size: 12px; line-height: 1.45; }
 .predictions-game-card .team-news-note { margin: 12px 0; }
+.late-news-update { position: relative; z-index: 2; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,196,0,.35); background: rgba(255,196,0,.08); font-size: 13px; line-height: 1.45; }
+.late-news-update.is-flipped { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.1); }
+.late-news-update .eyebrow { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffc400; }
+.late-news-update ul { margin: 0 0 6px; padding-left: 18px; }
+.late-news-update p { margin: 4px 0 0; }
+.late-news-update .late-news-model { font-weight: 600; }
+.late-news-update small { display: block; margin-top: 6px; color: var(--fd-muted); }
 
 /* Matchup breakdown: reads like a stats page. Offence-vs-defence tables, the edges that
    move the projection with their points, the expected game script and a bottom line. */

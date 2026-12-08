@@ -54,6 +54,9 @@ export async function handler(req, res) {
   if (String(req.query?.action || "").toLowerCase() === "lock-day-refresh") {
     return handleLockDayRefresh(req, res);
   }
+  if (String(req.query?.action || "").toLowerCase() === "late-news-refresh") {
+    return handleLateNewsRefresh(req, res);
+  }
   if (String(req.query?.action || "").toLowerCase() === "send-alert") {
     return handleSendAlert(req, res);
   }
@@ -401,6 +404,26 @@ async function handleLockDayRefresh(req, res, { run } = {}) {
   }
 }
 export { handleLockDayRefresh };
+
+// Weekend late team news, kept beside each saved pick (api-lib/lateNewsRefresh.js).
+async function handleLateNewsRefresh(req, res, { run } = {}) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isTrustedJob(req.headers?.authorization)) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    let runRefresh = run;
+    if (!runRefresh) {
+      const [{ runLateNewsRefresh }, { createPredictionRefreshHandler }] = await Promise.all([
+        import("../../api-lib/lateNewsRefresh.js"), import("../../api-lib/predictionRefresh.js")]);
+      runRefresh = () => runLateNewsRefresh({ refresh: createPredictionRefreshHandler() });
+    }
+    const result = await runRefresh();
+    if (result.status === "failed") console.error("Late team news failed:", result.reason);
+    return res.status(result.status === "failed" ? 502 : 200).json(result);
+  } catch (error) {
+    return res.status(502).json({ error: error instanceof Error ? error.message : "Late team news failed" });
+  }
+}
+export { handleLateNewsRefresh };
 
 // Every Best Bet and Weekly Multi graded at the saved price, for the Results page. Read only.
 async function handleTrackRecord(req, res, { createClient = createServerClient, load = loadTrackRecord } = {}) {
@@ -2024,11 +2047,18 @@ export async function weekVersion(supabase, season, week) {
   let query = supabase.from("prediction_snapshots").select("updated_at,graded_at");
   if (season !== null) query = query.eq("season", season);
   if (week !== null) query = query.eq("week", week);
-  const { data, error } = await query;
+  // Late team news is part of what the page shows, so a new update is a new version too. Read at
+  // the same time; a failed or missing news read leaves the version as the predictions alone.
+  const newsRead = season !== null && week !== null
+    ? Promise.resolve().then(() => supabase.from("prediction_news_updates").select("generated_at")
+      .eq("season", season).eq("week", week)).then((answer) => answer, () => null)
+    : null;
+  const [{ data, error }, updates] = await Promise.all([query, newsRead]);
   if (error) throw Object.assign(new Error(error.message), { ledgerReadFailed: true });
   const newest = (data || []).reduce((latest, row) => Math.max(latest,
     Date.parse(row.updated_at) || 0, Date.parse(row.graded_at) || 0), 0);
-  return `${data?.length || 0}-${newest}`;
+  const news = updates?.error ? 0 : (updates?.data || []).reduce((latest, row) => Math.max(latest, Date.parse(row.generated_at) || 0), 0);
+  return `${data?.length || 0}-${newest}${news ? `-n${news}` : ""}`;
 }
 
 // Drops what the browser never reads from the display view, about half its size: the copies of
@@ -2132,7 +2162,28 @@ async function loadSnapshotList(supabase, request, season, week) {
       });
     }
   }
+  if (!resultsView && season !== null && week !== null && snapshots.length) {
+    snapshots = await withNewsUpdates(supabase, snapshots, season, week);
+  }
   return { snapshots, count: data?.length || 0 };
+}
+
+// Late team news beside each saved pick (api-lib/predictionNewsUpdates.js). Shown only before
+// kickoff; a missing table or failed read leaves the picks exactly as they are.
+async function withNewsUpdates(supabase, snapshots, season, week) {
+  try {
+    const { readNewsUpdates, displayNewsUpdate } = await import("../../api-lib/predictionNewsUpdates.js");
+    const updates = await readNewsUpdates(supabase, season, week);
+    if (!updates.size) return snapshots;
+    const now = Date.now();
+    return snapshots.map((snapshot) => {
+      const update = Date.parse(snapshot.kickoff) > now
+        ? displayNewsUpdate(updates.get(`${snapshot.awayCode}:${snapshot.homeCode}`), snapshot) : null;
+      return update ? { ...snapshot, newsUpdate: update } : snapshot;
+    });
+  } catch {
+    return snapshots;
+  }
 }
 
 async function saveSnapshots(supabase, request, response) {

@@ -22,6 +22,7 @@ import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsServi
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
+import LateNewsUpdate from "../components/LateNewsUpdate.jsx";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
@@ -2179,10 +2180,15 @@ function TeamNewsNote({ prediction }) {
   const made = new Date(prediction.generatedAt);
   const when = Number.isNaN(made.getTime()) ? null : formatKickoff(made);
   return (
+    <>
+    <LateNewsUpdate update={prediction.newsUpdate} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
     <p className="team-news-note">
       {when ? `Based on team news up to ${when}. ` : "Based on the team news available when this prediction was made. "}
-      Players ruled out after that, including the NFL's Friday injury report, aren't reflected. Check the latest team news before betting.
+      {prediction.newsUpdate
+        ? "The pick doesn't change after that; later news is shown above. Check the latest team news before betting."
+        : "Players ruled out after that, including the NFL's Friday injury report, aren't reflected. Check the latest team news before betting."}
     </p>
+    </>
   );
 }
 

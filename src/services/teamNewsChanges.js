@@ -54,3 +54,14 @@ export function teamNewsSentence(change, nick = (code) => code) {
   if (change.kind === "returning") return `${who} was ${change.before.toLowerCase()} but is no longer on the injury report.`;
   return `${who} is now listed ${change.now === "IR" ? "on injured reserve" : change.now.toLowerCase()}${change.before === "Active" ? "" : ` (was ${change.before.toLowerCase()})`}.`;
 }
+
+// The same comparison on the server, between two saved personnel views: the one the pick was made
+// with and the one from the late team-news run (api-lib/predictionNewsUpdates.js).
+export function personnelViewChanges(savedView, newView) {
+  const live = new Map((newView?.players || []).filter((p) => p?.canonicalId)
+    .map((p) => [String(p.canonicalId), { gsisId: p.canonicalId, injuryStatus: viewStatus(p.status), fullName: p.name }]));
+  return teamNewsChanges(savedView, { groups: { all: [...live.values()] } });
+}
+
+// A personnel view's status ("Active", "Unknown", "Out"...) as an injury report entry.
+const viewStatus = (status) => (!status || status === "Active" || status === "Unknown" ? null : status);

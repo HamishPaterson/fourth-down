@@ -22,8 +22,9 @@ test("both routes share one Sleeper download, across server instances too", asyn
   const fetchImpl = async () => { calls++; return new Response(JSON.stringify(sleeperFile), { status: 200 }); };
   const instanceA = createServerCache({ shared }), instanceB = createServerCache({ shared });
   const now = () => new Date("2026-12-02T00:00:00Z");
-  const a = await loadSleeperPlayers({ fetchImpl, cache: instanceA, now });
-  const b = await loadSleeperPlayers({ fetchImpl, cache: instanceB, now });
+  const injuries = async () => null;
+  const a = await loadSleeperPlayers({ fetchImpl, cache: instanceA, now, injuries });
+  const b = await loadSleeperPlayers({ fetchImpl, cache: instanceB, now, injuries });
   assert.equal(calls, 1);
   assert.deepEqual(Object.keys(a.players), ["1", "4"]);
   assert.deepEqual(b, a);
@@ -34,8 +35,9 @@ test("a failed Sleeper download is reported and not kept", async () => {
   const cache = createServerCache();
   let n = 0;
   const fetchImpl = async () => (++n === 1 ? new Response("down", { status: 503 }) : new Response(JSON.stringify(sleeperFile), { status: 200 }));
-  await assert.rejects(loadSleeperPlayers({ fetchImpl, cache }), /HTTP 503/);
-  assert.equal(Object.keys((await loadSleeperPlayers({ fetchImpl, cache })).players).length, 2);
+  const injuries = async () => null;
+  await assert.rejects(loadSleeperPlayers({ fetchImpl, cache, injuries }), /HTTP 503/);
+  assert.equal(Object.keys((await loadSleeperPlayers({ fetchImpl, cache, injuries })).players).length, 2);
 });
 
 test("big shared answers are stored compressed and come back the same", () => {

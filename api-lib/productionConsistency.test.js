@@ -396,15 +396,16 @@ test("completed display exclusions preserve saved Best Bets and skip all current
   const initial = [snapshotToDatabase(snapshot)];
   const before = structuredClone(initial);
   const db = database({ initial }), tables = [], originalFrom = db.from;
-  db.from = (table) => { tables.push(table); assert.equal(table, "prediction_snapshots"); return originalFrom.call(db, table); };
+  const allowedTables = new Set(["prediction_snapshots", "prediction_news_updates"]);
+  db.from = (table) => { tables.push(table); assert.ok(allowedTables.has(table), table); return originalFrom.call(db, table); };
   const res = await ledgerRequest(db, { query: { season: "2026", week: String(week), bets: "display",
     historicalGames: resultGameKey(snapshot) } });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.snapshots.length, 1);
   assert.deepEqual(res.body.snapshots[0].bestBets, snapshot.bestBets);
   assert.equal(res.body.snapshots[0].displayBestBetsAsOf, undefined);
-  assert.ok(tables.length && tables.every((table) => table === "prediction_snapshots"),
-    "only the saved predictions (the week's version and its rows), never a quote read");
+  assert.ok(tables.length && tables.every((table) => allowedTables.has(table)),
+    "only the saved predictions and their late team news, never a quote read");
   assert.deepEqual(db.writes, []);
   assert.deepEqual(initial, before);
 });

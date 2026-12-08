@@ -6,9 +6,14 @@ import { providerCache } from "./serverCache.js";
 
 // reads counts the full row reads; versionReads the small read of when the week last changed.
 function fakeClient(result, version = () => ({ data: [{ updated_at: "2025-10-01T00:00:00Z", graded_at: null }], error: null })) {
-  const calls = { reads: 0, versionReads: 0 };
-  const from = () => {
+  const calls = { reads: 0, versionReads: 0, newsReads: 0 };
+  const from = (table) => {
     let columns = "*";
+    if (table === "prediction_news_updates") {
+      const news = { select() { return news; }, eq() { return news; },
+        then(resolve) { calls.newsReads += 1; return Promise.resolve({ data: [], error: null }).then(resolve); } };
+      return news;
+    }
     const query = {
       select(cols) { columns = cols; return query; }, order() { return query; }, eq() { return query; },
       then(resolve) {
@@ -142,7 +147,8 @@ test("the Matchup page reads only its own game, never the whole week", async (t)
     eq(column, value) { filters.push([column, value]); return query; },
     then(resolve) { return Promise.resolve({ data: [storedRow], error: null }).then(resolve); },
   };
-  const handler = createPredictionLedgerHandler({ createClient: () => ({ from: () => query }) });
+  const news = { select() { return news; }, eq() { return news; }, then(resolve) { return Promise.resolve({ data: [], error: null }).then(resolve); } };
+  const handler = createPredictionLedgerHandler({ createClient: () => ({ from: (table) => (table === "prediction_news_updates" ? news : query) }) });
   const request = { method: "GET", query: { action: "predictions", season: "2025", week: "5", away: "buf", home: "KC" }, headers: {} };
   const result = response();
   await handler(request, result);

@@ -117,7 +117,7 @@ export async function handler(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=43200, stale-while-revalidate=86400"
+      "public, s-maxage=1800, stale-while-revalidate=3600"
     );
 
     return res.status(200).json({

@@ -16,6 +16,7 @@ import LineMovement from "./LineMovement.jsx";
 import TeamLogo from "./TeamLogo.jsx";
 import { teamNickname } from "../services/teamAccent.js";
 import { teamNewsChanges, teamNewsSentence } from "../services/teamNewsChanges.js";
+import LateNewsUpdate from "./LateNewsUpdate.jsx";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
 
 async function readRosterResponse(response) {
@@ -326,7 +327,9 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
   const explanation = pickPending ? null : buildPredictionExplanation(prediction, week, playByPlayData);
   // Key players whose status changed after the saved prediction, shown until kickoff.
   const beforeKickoff = !hasActualScore(actualAwayScore, actualHomeScore) && !liveScore && (!kickoff || Date.parse(kickoff) > Date.now());
-  const newsChanges = officialSnapshot && beforeKickoff ? [
+  // The server's late team news, when it has run, is shown instead of the device's own check.
+  const serverNews = beforeKickoff ? officialSnapshot?.newsUpdate || null : null;
+  const newsChanges = officialSnapshot && beforeKickoff && !serverNews ? [
     ...teamNewsChanges(officialSnapshot.personnelViews?.away, loadedPlayerMatchup?.rosters?.away),
     ...teamNewsChanges(officialSnapshot.personnelViews?.home, loadedPlayerMatchup?.rosters?.home),
   ] : [];
@@ -430,6 +433,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
     <div className="matchup-prediction team-statistics matchup-team-statistics">
       {predictionLoadError && !pickPending?.startsWith("Loading") && <p role="status" className="prediction-note">{predictionLoadError}</p>}
       <MatchupHero prediction={prediction} winnerLabel={winnerLabel} comparison={comparison} liveScore={liveScore} pickPending={pickPending} />
+      {serverNews && <LateNewsUpdate className="card" update={serverNews} awayCode={officialSnapshot.awayCode} homeCode={officialSnapshot.homeCode} />}
       {newsChanges.length > 0 && (
         <section className="card team-news-changes" role="status">
           <span className="eyebrow">TEAM NEWS SINCE THIS PREDICTION</span>

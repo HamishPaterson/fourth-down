@@ -20,14 +20,14 @@ export function inLockDayWindow(now) {
   return now.getUTCDay() === 3 && now.getUTCHours() >= 21;
 }
 
-async function callRefresh(refresh, secret) {
+async function callRefresh(refresh, secret, body = LOCK_DAY_REFRESH_BODY) {
   const captured = { status: 200, body: null };
   const res = {
     setHeader() {},
     status(code) { captured.status = code; return this; },
     json(body) { captured.body = body; return this; },
   };
-  await refresh({ method: "POST", headers: { authorization: `Bearer ${secret}` }, query: {}, body: { ...LOCK_DAY_REFRESH_BODY } }, res);
+  await refresh({ method: "POST", headers: { authorization: `Bearer ${secret}` }, query: {}, body: { ...body } }, res);
   return captured;
 }
 
@@ -35,17 +35,24 @@ async function callRefresh(refresh, secret) {
 export async function runLockDayRefresh({ refresh, secret = process.env.CRON_SECRET, now = new Date(),
   clock = Date.now, budgetMs = BATCH_START_BUDGET_MS, maxBatches = 10 } = {}) {
   if (!inLockDayWindow(now)) return { status: "skipped", reason: "outside Thursday 7–10 am Brisbane" };
+  return runRefreshBatches({ refresh, secret, body: LOCK_DAY_REFRESH_BODY, clock, budgetMs, maxBatches });
+}
+
+// Calls the refresh again and again until it reports complete, a call fails, or the time budget
+// for starting new batches is spent. Shared with the late team-news run (lateNewsRefresh.js).
+export async function runRefreshBatches({ refresh, secret = process.env.CRON_SECRET, body,
+  clock = Date.now, budgetMs = BATCH_START_BUDGET_MS, maxBatches = 10 } = {}) {
   if (!secret) throw new Error("CRON_SECRET is not configured");
   const started = clock();
   let batches = 0, processed = 0, last = null;
   while (batches < maxBatches) {
-    last = await callRefresh(refresh, secret);
+    last = await callRefresh(refresh, secret, body);
     batches += 1;
     if (last.status !== 200 || !last.body) {
       return { status: "failed", batches, processed, reason: last.body?.reason || last.body?.error || `HTTP ${last.status}` };
     }
     processed += Number(last.body.processed) || 0;
-    if (last.body.complete) return { status: "complete", week: last.body.week, batches, processed };
+    if (last.body.complete) return { status: last.body.status === "waiting" ? "waiting" : "complete", week: last.body.week, batches, processed };
     if (clock() - started >= budgetMs) break;
   }
   return { status: "partial", week: last?.body?.week, batches, processed, remaining: last?.body?.remaining };

@@ -12,6 +12,7 @@ import { completePrediction, predictionCompletenessStatus, predictionMissingOdds
 import { predictionFeatureStatus, PREDICTION_FEATURE_VERSION } from "../src/services/predictionFeatures.js";
 import { playerTeam } from "./playerMetrics.js";
 import { findOddsForGame } from "../src/services/oddsApi.js";
+import { buildNewsUpdate, readNewsUpdates, saveNewsUpdates } from "./predictionNewsUpdates.js";
 import dataset from "../api/nfl/nflverse-team-metrics.js";
 import externalFactors from "../src/services/externalFactors2026Data.js";
 
@@ -131,6 +132,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
   const save = overrides.savePrediction || saveAuthoritativePrediction;
   const savePlan = overrides.saveLockPlan || saveWeeklyLockPlan;
   const batchLimit = overrides.batchLimit || 2;
+  const readUpdates = overrides.readNewsUpdates || readNewsUpdates;
+  const saveUpdates = overrides.saveNewsUpdates || saveNewsUpdates;
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     if (!["GET", "POST"].includes(req.method)) return res.status(405).json({ error: "Method not allowed" });
@@ -140,8 +143,10 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const dryRun = req.method !== "POST" || req.body?.dryRun !== false;
       const sourceGames = await readSchedule(dataset.season, { deadline: Date.now() + 55000 });
       // Late injury refresh (after the NFL's final injury reports): re-runs only games more than an
-      // hour from kickoff whose prediction is over two hours old, reading injury news up to each
-      // game's own kickoff. It never touches the locked Multi, started or graded games.
+      // hour from kickoff, at most every two hours, reading injury news up to each game's own
+      // kickoff. It never changes a saved prediction: what the model now thinks is stored beside the
+      // pick as late team news (predictionNewsUpdates.js). It only runs once the week's Multi lock
+      // time has passed, and never for started or graded games.
       const injuryRefresh = req.body?.injuryRefresh === true;
       if (injuryRefresh && req.body?.prepareWeeklyLock === true) return res.status(400).json({ error: "Injury refresh can't prepare the Multi" });
       const context = await resolveContext(sourceGames, now, undefined, { afterFirstKickoff: injuryRefresh });
@@ -160,6 +165,14 @@ export function createPredictionRefreshHandler(overrides = {}) {
         const s = databaseToSnapshot(row), key = `${s.awayCode}:${s.homeCode}`;
         if (prior.has(key)) throw new Error("Duplicate saved prediction identity");
         prior.set(key, s);
+      }
+      let newsUpdates = new Map();
+      if (injuryRefresh) {
+        if (now.getTime() < Date.parse(lockContext.lockAt)) {
+          return res.status(200).json({ status: "waiting", reason: "Late team news starts after the week's lock",
+            injuryRefresh, season: context.season, week: context.week, processed: 0, remaining: 0, complete: true });
+        }
+        newsUpdates = await readUpdates(client, context.season, context.week);
       }
       const odds = await readOdds(client, now, context);
       // Reprice only while this week's immutable Multi can still be locked.
@@ -192,7 +205,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
             const due = existing?.authoritative && !existing.frozenAt && !existing.actualWinner && !existing.gradedAt &&
               Date.parse(existing.kickoff) === Date.parse(game.sourceDate) &&
               Date.parse(game.sourceDate) > now.getTime() + INJURY_REFRESH_MIN_LEAD_MS &&
-              !(Date.parse(existing.generatedAt) >= now.getTime() - INJURY_REFRESH_MIN_AGE_MS);
+              !(Date.parse(existing.generatedAt) >= now.getTime() - INJURY_REFRESH_MIN_AGE_MS) &&
+              !(Date.parse(newsUpdates.get(identity(game))?.generated_at) >= now.getTime() - INJURY_REFRESH_MIN_AGE_MS);
             if (!due) { reused++; return null; }
             if (selected >= batchLimit) { remaining++; return null; }
             selected++;
@@ -254,6 +268,18 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const snapshots = generated.filter(Boolean);
       const batchContext = { ...context, games: processedGames };
       validatePredictionRefreshBatch(snapshots, batchContext, getNow());
+      if (injuryRefresh) {
+        const rows = await Promise.all(snapshots.map((snapshot) =>
+          buildNewsUpdate(prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`), snapshot, getNow())));
+        if (!dryRun) await saveUpdates(client, rows);
+        return res.status(200).json({
+          status: dryRun ? "dry run" : "late team news saved", dryRun, injuryRefresh, season: context.season, week: context.week,
+          processed: snapshots.length, remaining, complete: remaining === 0, reused, writes: dryRun ? 0 : rows.length,
+          updates: rows.map((row) => ({ game: `${row.away_code} at ${row.home_code}`, pick: row.payload.pick,
+            savedPick: row.payload.savedPick, probabilities: [row.payload.awayWinProbability, row.payload.homeWinProbability],
+            changes: row.payload.changes.length })),
+        });
+      }
       if (!dryRun) {
         for (const snapshot of snapshots) {
           if (prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`) !== snapshot) {

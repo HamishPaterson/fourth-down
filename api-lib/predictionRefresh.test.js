@@ -949,7 +949,7 @@ test("late injury refresh re-runs only games more than an hour away, with each g
   saved[0].actualWinner = saved[0].homeCode;
   let cutoffs = null;
   const { res, db } = await run({
-    db: database(saved), dryRun: true, body: { injuryRefresh: true },
+    db: database(saved), dryRun: true, body: { injuryRefresh: true }, readNewsUpdates: async () => new Map(),
     resolveContext: (_, __, ___, options) => { assert.equal(options?.afterFirstKickoff, true); return { ...context, cutoff: weekend[0].sourceDate, games: weekend }; },
     createGenerator: ({ personnelCutoffs }) => { cutoffs = personnelCutoffs; return async (game) => fixture(game, NOW); },
   });
@@ -966,9 +966,51 @@ test("late injury refresh leaves a game alone when it was refreshed in the last 
   const weekend = [{ ...games[2], sourceDate: at(20) }];
   const recent = new Date(NOW.getTime() - 3600000);
   const { res } = await run({ db: database([{ ...fixture(weekend[0], recent), authoritative: true }]), body: { injuryRefresh: true },
-    resolveContext: () => ({ ...context, games: weekend }) });
+    readNewsUpdates: async () => new Map(), resolveContext: () => ({ ...context, games: weekend }) });
   assert.equal(res.statusCode, 200, res.body?.error);
   assert.equal(res.body.processed, 0);
   const refused = await run({ body: { injuryRefresh: true, prepareWeeklyLock: true } });
   assert.equal(refused.res.statusCode, 400);
+});
+
+test("late team news is saved beside the pick and never changes the saved prediction", async () => {
+  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
+  const weekend = [{ ...games[2], sourceDate: at(20) }, { ...games[3], sourceDate: at(44) }];
+  const old = new Date(NOW.getTime() - 30 * 3600000);
+  const saved = weekend.map((game) => ({ ...fixture(game, old), authoritative: true }));
+  const before = structuredClone(saved);
+  let stored = null;
+  const recentKey = `${weekend[1].away}:${weekend[1].home}`;
+  const { res, db } = await run({
+    db: database(saved), dryRun: false, body: { injuryRefresh: true },
+    resolveContext: () => ({ ...context, cutoff: at(-40), games: weekend }),
+    readNewsUpdates: async () => new Map([[recentKey, { generated_at: at(-1) }]]),
+    saveNewsUpdates: async (_, rows) => { stored = rows; },
+    createGenerator: () => async (game) => {
+      const snapshot = fixture(game, NOW);
+      const view = structuredClone(snapshot.personnelViews?.home || { team: game.home, players: [] });
+      view.team = game.home;
+      view.players = [{ canonicalId: "00-QB", name: "Home QB", position: "QB", rank: 1, status: "Out" }];
+      return { ...snapshot, personnelViews: { ...snapshot.personnelViews, home: view } };
+    },
+  });
+  assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
+  assert.equal(res.body.status, "late team news saved");
+  assert.equal(res.body.processed, 1, "the Monday game was checked within the last two hours");
+  assert.deepEqual(db.writes, [], "no prediction is written");
+  assert.deepEqual(saved, before);
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].away_code, weekend[0].away);
+  assert.equal(stored[0].base_generated_at, saved[0].generatedAt);
+  assert.equal(typeof stored[0].payload.homeWinProbability, "number");
+});
+
+test("late team news waits until the week's Multi lock time has passed", async () => {
+  const { res, generated } = await run({ body: { injuryRefresh: true },
+    resolveContext: () => ({ ...context, cutoff: new Date(NOW.getTime() + 9 * 86400000).toISOString() }),
+    readNewsUpdates: () => assert.fail("nothing is read before the lock") });
+  assert.equal(res.statusCode, 200, res.body?.reason);
+  assert.equal(res.body.status, "waiting");
+  assert.equal(res.body.complete, true);
+  assert.equal(generated, 0);
 });

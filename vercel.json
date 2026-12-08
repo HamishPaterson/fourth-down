@@ -39,6 +39,30 @@
       "schedule": "0 9 * * *"
     },
     {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "5 2 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "20 2 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "40 2 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "5 15 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "20 15 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=late-news-refresh",
+      "schedule": "40 15 * * *"
+    },
+    {
       "path": "/api/nfl/game-stats?action=lock-day-refresh",
       "schedule": "1 21 * * *"
     },
