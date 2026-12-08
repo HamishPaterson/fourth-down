@@ -1,6 +1,6 @@
 const NFLVERSE_TEAM_METRICS = {
   "season": 2026,
-  "generatedAt": "2026-12-08T21:44:05.178Z",
+  "generatedAt": "2026-12-08T22:36:19.145Z",
   "source": "nflverse/nflfastR",
   "garbageTimeFilter": "Win probability between 5% and 95%",
   "weighting": {
@@ -21,19 +21,19 @@ const NFLVERSE_TEAM_METRICS = {
       "available": true,
       "required": true,
       "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
-      "fetchedAt": "2026-12-08T21:43:31.610Z"
+      "fetchedAt": "2026-12-08T22:35:45.587Z"
     },
     "snapCounts": {
       "available": true,
       "required": true,
       "url": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv",
-      "fetchedAt": "2026-12-08T21:43:31.629Z"
+      "fetchedAt": "2026-12-08T22:35:45.726Z"
     },
     "depthCharts": {
       "available": true,
       "required": true,
       "url": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_2026.csv.gz",
-      "fetchedAt": "2026-12-08T21:43:32.127Z"
+      "fetchedAt": "2026-12-08T22:35:46.490Z"
     }
   },
   "metricsByWeek": {
@@ -594379,7 +594379,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:ARI:LAC",
@@ -594572,7 +594572,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -596065,7 +596065,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:ATL:PIT",
@@ -596248,7 +596248,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -597741,7 +597741,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:BAL:IND",
@@ -597924,7 +597924,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -599311,7 +599311,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:BUF:HOU",
@@ -599494,7 +599494,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -600971,7 +600971,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CAR:CHI",
@@ -601154,7 +601154,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -602677,7 +602677,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CAR:CHI",
@@ -602860,7 +602860,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -604262,7 +604262,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CIN:TB",
@@ -604445,7 +604445,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -605922,7 +605922,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CLE:JAX",
@@ -606105,7 +606105,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -607583,7 +607583,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DAL:NYG",
@@ -607776,7 +607776,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -609253,7 +609253,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DEN:KC",
@@ -609436,7 +609436,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -610974,7 +610974,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DET:NO",
@@ -611157,7 +611157,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -612664,7 +612664,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:GB:MIN",
@@ -612847,7 +612847,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -614369,7 +614369,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:BUF:HOU",
@@ -614552,7 +614552,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -616014,7 +616014,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:BAL:IND",
@@ -616197,7 +616197,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -617689,7 +617689,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CLE:JAX",
@@ -617872,7 +617872,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -619394,7 +619394,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DEN:KC",
@@ -619577,7 +619577,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -621100,7 +621100,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:ARI:LAC",
@@ -621283,7 +621283,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -622820,7 +622820,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:LAR:SF",
@@ -623003,7 +623003,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -624451,7 +624451,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:LV:MIA",
@@ -624634,7 +624634,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -626111,7 +626111,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:LV:MIA",
@@ -626294,7 +626294,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -627741,7 +627741,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:GB:MIN",
@@ -627924,7 +627924,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -629401,7 +629401,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:NE:SEA",
@@ -629584,7 +629584,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -631047,7 +631047,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DET:NO",
@@ -631230,7 +631230,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -632782,7 +632782,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:DAL:NYG",
@@ -632965,7 +632965,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -634427,7 +634427,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:NYJ:TEN",
@@ -634610,7 +634610,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -636041,7 +636041,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:PHI:WSH",
@@ -636224,7 +636224,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -637715,7 +637715,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:ATL:PIT",
@@ -637898,7 +637898,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -639389,7 +639389,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:NE:SEA",
@@ -639572,7 +639572,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -641124,7 +641124,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:LAR:SF",
@@ -641307,7 +641307,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -642664,7 +642664,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:CIN:TB",
@@ -642847,7 +642847,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -644309,7 +644309,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:NYJ:TEN",
@@ -644492,7 +644492,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -645953,7 +645953,7 @@ const NFLVERSE_TEAM_METRICS = {
           "season": 2026,
           "predictionWeek": 14,
           "cutoff": "2026-12-11T01:15:00.000Z",
-          "sourceAsOf": "2026-12-08T21:44:05.178Z",
+          "sourceAsOf": "2026-12-08T22:36:19.145Z",
           "gameProvenance": [
             {
               "key": "2026:1:PHI:WSH",
@@ -646136,7 +646136,7 @@ const NFLVERSE_TEAM_METRICS = {
           },
           "league": {
             "cutoff": "2026-12-11T01:15:00.000Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
             "maxWeek": 13,
             "latestCompletion": "2026-12-08T21:01:11.218Z",
             "thirdDown": {
@@ -648091,7 +648091,7 @@ const NFLVERSE_TEAM_METRICS = {
         "unresolvedThirdDowns": 2,
         "unresolvedRedZoneDrives": 11
       },
-      "sourceAsOf": "2026-12-08T21:44:05.178Z",
+      "sourceAsOf": "2026-12-08T22:36:19.145Z",
       "cutoff": "2026-12-11T01:15:00.000Z"
     }
   },
@@ -686637,8 +686637,8 @@ const NFLVERSE_TEAM_METRICS = {
       "season": 2026,
       "predictionWeek": 14,
       "cutoff": "2026-12-11T01:15:00.000Z",
-      "sourceAsOf": "2026-12-08T21:44:05.178Z",
-      "generatedAt": "2026-12-08T21:44:05.178Z",
+      "sourceAsOf": "2026-12-08T22:36:19.145Z",
+      "generatedAt": "2026-12-08T22:36:19.145Z",
       "source": "nflverse play-by-play",
       "leaguePriors": {
         "fieldGoals": {
@@ -686892,8 +686892,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -687083,8 +687083,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -687274,8 +687274,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -687375,8 +687375,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -687534,8 +687534,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:48.507Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -687725,8 +687725,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:03.814Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -687806,8 +687806,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:48.507Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -687905,8 +687905,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:03.814Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -688054,8 +688054,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:45.082Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -688245,8 +688245,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -688436,8 +688436,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -688627,8 +688627,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -688818,8 +688818,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -689009,8 +689009,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -689200,8 +689200,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -689391,8 +689391,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -689592,8 +689592,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -689773,8 +689773,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:03.814Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -689852,8 +689852,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -690043,8 +690043,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -690234,8 +690234,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -690425,8 +690425,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -690616,8 +690616,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:03.814Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -690717,8 +690717,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -690836,8 +690836,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:17.235Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -690945,8 +690945,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:49.957Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -691136,8 +691136,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -691327,8 +691327,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -691518,8 +691518,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -691639,8 +691639,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -691778,8 +691778,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:37.669Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -691969,8 +691969,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:03.814Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -692160,8 +692160,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -692351,8 +692351,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -692432,8 +692432,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:28.250Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -692561,8 +692561,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -692640,8 +692640,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:28.250Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           },
           {
@@ -692759,8 +692759,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:00:17.235Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -692950,8 +692950,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -693141,8 +693141,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -693332,8 +693332,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ],
@@ -693523,8 +693523,8 @@ const NFLVERSE_TEAM_METRICS = {
             "predictionWeek": 14,
             "cutoff": "2026-12-11T01:15:00.000Z",
             "completedAsOf": "2026-12-08T21:01:11.218Z",
-            "sourceAsOf": "2026-12-08T21:44:05.178Z",
-            "generatedAt": "2026-12-08T21:44:05.178Z",
+            "sourceAsOf": "2026-12-08T22:36:19.145Z",
+            "generatedAt": "2026-12-08T22:36:19.145Z",
             "source": "nflverse play-by-play"
           }
         ]
@@ -703140,7 +703140,7 @@ const NFLVERSE_TEAM_METRICS = {
       "season": 2026,
       "predictionWeek": 14,
       "cutoff": "2026-12-11T01:15:00.000Z",
-      "sourceAsOf": "2026-12-08T21:44:05.178Z",
+      "sourceAsOf": "2026-12-08T22:36:19.145Z",
       "referenceWeek": 13,
       "eligiblePlays": 25469,
       "eligibleGames": 193,
@@ -726859,7 +726859,7 @@ const NFLVERSE_TEAM_METRICS = {
         "source": "Fourth Down completed-score Opponent Network",
         "performanceSource": "Final schedule games with matching NFLverse PBP",
         "cutoff": "2026-12-11T01:15:00.000Z",
-        "sourceAsOf": "2026-12-08T21:44:05.178Z",
+        "sourceAsOf": "2026-12-08T22:36:19.145Z",
         "gameProvenance": [
           {
             "key": "2026:1:ARI:LAC",

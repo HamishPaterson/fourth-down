@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T21:45:43.964Z",
+  "generatedAt": "2026-12-08T22:38:01.524Z",
   "season": 2026,
   "status": "review-only report; production consumes src/services/externalFactors2026Data.js read-only",
   "productionDataset": "src/services/externalFactors2026Data.js",
