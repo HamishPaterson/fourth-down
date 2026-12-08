@@ -46,6 +46,25 @@ test("the roster build keeps only the latest week and drops departures", () => {
   assert.deepEqual(validateRosterArtifact(rosters), []);
 });
 
+test("a team on its bye keeps its previous week's roster, and a stale team still fails", () => {
+  // NFLverse's Week 13 file had 28 teams: BAL, NYJ, IND and LV were on byes (weekly run, 2026-12-09).
+  const rows = [
+    { season: "2026", week: "12", team: "BAL", position: "QB", status: "ACT", full_name: "Bye Week QB", gsis_id: "5" },
+    { season: "2026", week: "13", team: "PIT", position: "QB", status: "ACT", full_name: "Current", gsis_id: "2" },
+    { season: "2026", week: "12", team: "PIT", position: "QB", status: "ACT", full_name: "Last Week", gsis_id: "6" },
+  ];
+  const artifact = buildRosterArtifact(rows, { season: 2026, now: new Date("2026-12-09T00:00:00Z") });
+  assert.equal(artifact.week, 13);
+  assert.deepEqual(artifact.teams.BAL.map((p) => p.name), ["Bye Week QB"]);
+  assert.deepEqual(artifact.teams.PIT.map((p) => p.name), ["Current"]);
+  assert.deepEqual(artifact.teamWeeks, { BAL: 12 });
+
+  assert.equal(Object.keys(rosters.teams).length, 32, "fixture has every team");
+  const withWeeks = (teamWeeks) => ({ ...rosters, week: 13, teamWeeks });
+  assert.deepEqual(validateRosterArtifact(withWeeks({ BAL: 12 })), []);
+  assert.deepEqual(validateRosterArtifact(withWeeks({ BAL: 11 })), ["BAL roster is from Week 11"]);
+});
+
 const ratings = { season: 2026, predictionWeek: 13, teams: {
   PIT: { qb: [{ gsisId: "00-0023459", name: "Aaron Rodgers", rating: 75, share: 0.92, quality: 0.5, dropbacks: 397 },
     { gsisId: "00-rudolph", name: "Mason Rudolph", rating: 65.6, share: 0.08, quality: -0.1, dropbacks: 6 }],

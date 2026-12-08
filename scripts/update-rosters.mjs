@@ -17,13 +17,24 @@ const teamCode = (value) => ({ WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD:
 export function buildRosterArtifact(rows, { season, now = new Date() }) {
   const current = rows.filter((row) => Number(row.season) === season);
   const week = Math.max(...current.map((row) => Number(row.week)).filter(Number.isFinite));
+  // NFLverse lists only the teams that played in a week, so a team on its bye is missing from the
+  // latest week. Each team's roster comes from that team's own latest week instead.
+  const teamWeeks = {};
+  for (const row of current) {
+    const code = teamCode(row.team);
+    const rowWeek = Number(row.week);
+    if (Number.isFinite(rowWeek) && rowWeek > (teamWeeks[code] ?? -Infinity)) teamWeeks[code] = rowWeek;
+  }
   const teams = {};
-  for (const row of current.filter((r) => Number(r.week) === week && !DEPARTED_STATUSES.has(r.status))) {
+  for (const row of current.filter((r) => Number(r.week) === teamWeeks[teamCode(r.team)] && !DEPARTED_STATUSES.has(r.status))) {
     (teams[teamCode(row.team)] ||= []).push({ sleeperId: row.sleeper_id || null, gsisId: row.gsis_id || null,
       pfrId: row.pfr_id || null, name: row.full_name, position: row.position, status: row.status });
   }
   for (const list of Object.values(teams)) list.sort((a, b) => a.name.localeCompare(b.name));
+  // Teams whose roster is from an earlier week than the latest (their bye), so it's visible.
+  const earlierWeeks = Object.fromEntries(Object.entries(teamWeeks).filter(([, w]) => w < week).sort(([a], [b]) => a.localeCompare(b)));
   return { schemaVersion: 1, season, week, generatedAt: now.toISOString(), source: "NFLverse weekly rosters",
+    ...(Object.keys(earlierWeeks).length ? { teamWeeks: earlierWeeks } : {}),
     teams: Object.fromEntries(Object.entries(teams).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
@@ -31,6 +42,10 @@ export function validateRosterArtifact(artifact) {
   const problems = [];
   const teams = Object.keys(artifact.teams || {});
   if (teams.length !== 32) problems.push(`${teams.length} teams`);
+  // A bye leaves a team one week behind. Further behind than that means the feed is stale for it.
+  for (const [code, teamWeek] of Object.entries(artifact.teamWeeks || {})) {
+    if (teamWeek < artifact.week - 1) problems.push(`${code} roster is from Week ${teamWeek}`);
+  }
   for (const code of teams) {
     const active = artifact.teams[code].filter((player) => player.status === "ACT").length;
     if (active < 45) problems.push(`${code} has ${active} active players`);
