@@ -52,15 +52,15 @@ test("only a real forecast change is worth mentioning", () => {
   assert.equal(weatherMoved(base, { ...base, dome: true, windSpeed: 50 }), false);
 });
 
-test("the weekend window runs from Friday evening to Monday night US time", () => {
+test("tentative picks update every day except lock morning (owner, 2026-12-09)", () => {
   const at = (iso) => inLateNewsWindow(new Date(iso));
-  assert.equal(at("2026-12-11T17:59:00Z"), false, "Friday before the report");
-  assert.equal(at("2026-12-11T18:00:00Z"), true);
-  assert.equal(at("2026-12-12T02:20:00Z"), true, "Saturday");
-  assert.equal(at("2026-12-13T15:20:00Z"), true, "Sunday morning US");
-  assert.equal(at("2026-12-15T01:59:00Z"), true, "Monday night");
-  assert.equal(at("2026-12-15T02:00:00Z"), false);
+  assert.equal(at("2026-12-08T15:20:00Z"), true, "Tuesday night US, before any injury report");
+  assert.equal(at("2026-12-10T02:20:00Z"), true, "Thursday noon Brisbane, after the Wednesday report");
+  assert.equal(at("2026-12-12T02:20:00Z"), true, "Saturday, after the Friday report");
+  assert.equal(at("2026-12-09T19:59:00Z"), true);
   assert.equal(at("2026-12-09T22:00:00Z"), false, "lock morning is left alone");
+  assert.equal(at("2026-12-10T00:59:00Z"), false);
+  assert.equal(at("2026-12-10T01:00:00Z"), true);
 });
 
 test("the run asks the refresh for late team news only, and does nothing outside the window", async () => {

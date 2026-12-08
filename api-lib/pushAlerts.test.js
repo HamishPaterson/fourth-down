@@ -28,7 +28,7 @@ test("each alert goes out once, and expired subscriptions are removed", async ()
   };
   const first = await sendAlert(client, "picks-ready", { season: 2026, week: 13 }, { env: ENV, send });
   assert.deepEqual([first.status, first.sent, first.removed], ["sent", 1, 1]);
-  assert.equal(payloads[0].title, "Week 13 picks are out");
+  assert.equal(payloads[0].title, "Week 13 tentative picks are out");
   assert.deepEqual(client.deleted, ["https://push.example/gone"]);
   assert.equal((await sendAlert(client, "picks-ready", { season: 2026, week: 13 }, { env: ENV, send })).status, "already sent");
   await assert.rejects(sendAlert(client, "made-up", { season: 2026, week: 13 }, { env: ENV, send }));

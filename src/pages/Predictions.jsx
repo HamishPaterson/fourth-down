@@ -22,7 +22,7 @@ import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsServi
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
-import LateNewsUpdate from "../components/LateNewsUpdate.jsx";
+import { finalReportAt, pickIsFinal } from "../services/pickStatus.js";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
@@ -322,6 +322,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         </div>
       </div>
 
+      <TentativeBanner predictions={predictions} />
+
       {recap && <WeekRecap recap={recap} week={week} />}
 
       {days.length > 1 && (
@@ -614,7 +616,10 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle, live =
               {liveScoreText(live, prediction.awayCode, prediction.homeCode)}
             </small>
           ) : (
-            <small>{subtitle}</small>
+            <small>
+              {normalizeTeamCode(prediction.fourthDownPick) && <PickStatusTag prediction={prediction} />}
+              {subtitle}
+            </small>
           )}
         </span>
         {isFinal ? (
@@ -2231,22 +2236,47 @@ function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
 }
 
-// Disclaimer: predictions use the team news known when they were made. Injuries and
-// late outs reported after that (e.g. Friday's final designations) are not included.
+// Top of the page while any upcoming pick is still tentative (owner, 2026-12-09).
+function tentativePicks(predictions, now) {
+  return predictions.filter((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
+    Date.parse(row.kickoff) > now && !pickIsFinal(row));
+}
+
+function TentativeBanner({ predictions }) {
+  const [now] = useState(() => Date.now());
+  const tentative = tentativePicks(predictions, now);
+  if (!tentative.length) return null;
+  const upcoming = predictions.filter((row) => !hasFinalResult(row) && Date.parse(row.kickoff) > now).length;
+  const next = tentative.map((row) => Date.parse(finalReportAt(row.kickoff))).filter((ms) => ms > now).sort((a, b) => a - b)[0];
+  return (
+    <div className="tentative-banner" role="status">
+      <strong>{tentative.length === upcoming ? "These picks are tentative" : `${tentative.length} of ${upcoming} picks are still tentative`}</strong>
+      <p>
+        They update as injury news comes in and lock after each game's final NFL injury report
+        {next ? ` (next report: ${formatKickoff(new Date(next))})` : ""}. Locked picks are marked Final pick and won't change.
+      </p>
+    </div>
+  );
+}
+
+// Picks are tentative until their game's final injury report, then final (pickStatus.js).
+function PickStatusTag({ prediction }) {
+  const final = pickIsFinal(prediction);
+  return <span className={`pick-status-tag${final ? " final" : ""}`}>{final ? "Final pick" : "Tentative"}</span>;
+}
+
 function TeamNewsNote({ prediction }) {
   if (hasFinalResult(prediction)) return null;
   const made = new Date(prediction.generatedAt);
   const when = Number.isNaN(made.getTime()) ? null : formatKickoff(made);
+  const report = finalReportAt(prediction.kickoff);
+  const reportWhen = report ? formatKickoff(new Date(report)) : null;
   return (
-    <>
-    <LateNewsUpdate update={prediction.newsUpdate} awayCode={prediction.awayCode} homeCode={prediction.homeCode} />
     <p className="team-news-note">
-      {when ? `Based on team news up to ${when}. ` : "Based on the team news available when this prediction was made. "}
-      {prediction.newsUpdate
-        ? "The pick doesn't change after that; later news is shown above. Check the latest team news before betting."
-        : "Players ruled out after that, including the NFL's Friday injury report, aren't reflected. Check the latest team news before betting."}
+      {pickIsFinal(prediction)
+        ? `Final pick, made ${when || "after"} the NFL's final injury report for this game. It won't change.`
+        : `Tentative pick${when ? `, based on team news up to ${when}` : ""}. It updates as injury news comes in and becomes final after the NFL's final injury report${reportWhen ? ` (${reportWhen})` : ""}.`}
     </p>
-    </>
   );
 }
 

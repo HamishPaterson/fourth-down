@@ -1005,3 +1005,8 @@ button.predictions-summary-card.selected { border-color: var(--accent); box-shad
 .teams-search-result small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fd-muted); font-size: 13px; }
 .teams-search-result > svg { color: var(--accent); }
 .teams-search-note { margin: 4px; color: var(--fd-muted); font-size: 14px; }
+.pick-status-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255, 196, 0, .16); color: #FFD24D; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
+.pick-status-tag.final { background: rgba(110, 231, 160, .14); color: #6EE7A0; }
+.tentative-banner { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 196, 0, .45); background: rgba(255, 196, 0, .1); }
+.tentative-banner strong { display: block; color: #FFD24D; font-size: 15px; font-weight: 800; }
+.tentative-banner p { margin: 4px 0 0; color: var(--fd-text, #F3F0E8); font-size: 13px; line-height: 1.5; }

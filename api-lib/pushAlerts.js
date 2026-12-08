@@ -1,7 +1,7 @@
 // Push alerts (server). Off until VAPID keys are set in Vercel:
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (server only, never logged), VAPID_SUBJECT (mailto: or https: contact)
 //   and VITE_VAPID_PUBLIC_KEY (the same public key, for the browser).
-// Alerts: the week's picks are out (after the weekly job), the Weekly Multi has locked, and a
+// Alerts: the week's tentative picks are out (after the weekly job), the Weekly Multi has locked, and a
 // reminder to lock in your own picks (sent by the owner; skips anyone who has already locked).
 // Each alert is sent once (push_alerts_sent); dead subscriptions are removed.
 import webpush from "web-push";
@@ -13,7 +13,7 @@ export function pushAlertsConfig(env = process.env) {
 
 export const ALERTS = {
   "picks-ready": ({ season, week }) => ({ key: `picks:${season}:${week}`,
-    payload: { title: `Week ${week} picks are out`, body: "Fourth Down's picks and Best Bets for the week are ready.", url: "/", tag: `picks-${week}` } }),
+    payload: { title: `Week ${week} tentative picks are out`, body: "They update with injury news and become final after each game's final injury report.", url: "/", tag: `picks-${week}` } }),
   "lock-picks": ({ season, week }) => ({ key: `lock-picks:${season}:${week}`,
     payload: { title: `Lock in your Week ${week} picks`, body: "Pick a winner for every game, then lock them in on My Picks. Picks also lock at kickoff.", url: "/?page=my-picks", tag: `lock-picks-${week}` } }),
   "multi-locked": ({ season, week }) => ({ key: `multi:${season}:${week}`,
