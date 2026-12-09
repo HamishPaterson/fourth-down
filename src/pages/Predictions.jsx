@@ -617,11 +617,11 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle, live =
             </small>
           ) : (
             <small>
-              {normalizeTeamCode(prediction.fourthDownPick) && <PickStatusTag prediction={prediction} />}
               {subtitle}
             </small>
           )}
         </span>
+        {!isFinal && !live && normalizeTeamCode(prediction.fourthDownPick) && <PickStatusTag prediction={prediction} />}
         {isFinal ? (
           <span className={`pick-row-slant pick-row-winner${correct === null ? "" : correct ? " correct" : " missed"}`}
             aria-label={winner === "TIE" ? "Tied game" : `${TEAM_NAMES[winner] || winner} won${correct === null ? "" : correct ? ", our pick was correct" : ", our pick missed"}`}>
@@ -2284,9 +2284,14 @@ function LockTimeline({ predictions }) {
 
 // Picks are a lean until their game's final injury report, then locked in (pickStatus.js).
 function PickStatusTag({ prediction }) {
-  return pickIsFinal(prediction)
-    ? <span className="pick-lock locked" title="Locked in after the final injury report"><Lock size={12} aria-hidden="true" />Locked<span className="visually-hidden">: </span></span>
-    : <span className="pick-lock" title="How we're leaning: locks after the final injury report"><LockOpen size={12} aria-hidden="true" /><span className="visually-hidden">Leaning: </span></span>;
+  const locked = pickIsFinal(prediction);
+  const label = locked ? "Locked in after the final injury report" : "How we're leaning: locks after the final injury report";
+  return (
+    <span className={`pick-lock${locked ? " locked" : ""}`} title={label}>
+      {locked ? <Lock size={18} aria-hidden="true" /> : <LockOpen size={18} aria-hidden="true" />}
+      <span className="visually-hidden">{label}</span>
+    </span>
+  );
 }
 
 function TeamNewsNote({ prediction }) {
