@@ -1,7 +1,7 @@
 import process from "node:process";
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createCachedSchedule, createPredictionRefreshHandler, predictionRefreshContext, validatePredictionRefreshBatch } from "./predictionRefresh.js";
+import { createCachedSchedule, createPredictionRefreshHandler, INJURY_REFRESH_START_BUDGET_MS, predictionRefreshContext, validatePredictionRefreshBatch } from "./predictionRefresh.js";
 import { finalReportAt, pickIsFinal } from "../src/services/pickStatus.js";
 import { validateWeeklyOpponentNetwork, loadWeeklyOpponentNetwork, NFL_TEAMS, createOpponentNetworkHandler } from "../api/nfl/opponent-network.js";
 import { completePrediction, personnelSignature, retainPrediction } from "./predictionEligibility.js";
@@ -1014,4 +1014,36 @@ test("tentative picks are updated before the Multi lock too", async () => {
   assert.equal(res.statusCode, 200, res.body?.reason);
   assert.equal(res.body.processed, 1);
   assert.equal(generated, 1);
+});
+
+test("late injury refresh re-runs every due game in one call, not two at a time (owner, 2026-12-09)", async () => {
+  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
+  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(20 + index) }));
+  const old = new Date(NOW.getTime() - 30 * 3600000);
+  const { res, loads } = await run({
+    db: database(weekend.map((game) => ({ ...fixture(game, old), authoritative: true }))), body: { injuryRefresh: true },
+    batchLimit: 1, resolveContext: () => ({ ...context, cutoff: at(-40), games: weekend }),
+    createGenerator: () => async (game) => fixture(game, NOW),
+  });
+  assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
+  assert.equal(res.body.processed, 4);
+  assert.equal(res.body.remaining, 0);
+  assert.equal(res.body.complete, true);
+  assert.ok(loads <= 1, "the week's data is loaded once");
+});
+
+test("late injury refresh stops starting games once its time budget is spent, leaving the rest for the next call", async () => {
+  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
+  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(20 + index) }));
+  const old = new Date(NOW.getTime() - 30 * 3600000);
+  let elapsed = 0;
+  const { res } = await run({
+    db: database(weekend.map((game) => ({ ...fixture(game, old), authoritative: true }))), body: { injuryRefresh: true },
+    clock: () => elapsed, resolveContext: () => ({ ...context, cutoff: at(-40), games: weekend }),
+    createGenerator: () => async (game) => { elapsed += INJURY_REFRESH_START_BUDGET_MS; return fixture(game, NOW); },
+  });
+  assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
+  assert.equal(res.body.processed, 3, "the first three run together; the fourth would start after the budget");
+  assert.equal(res.body.remaining, 1);
+  assert.equal(res.body.complete, false);
 });
