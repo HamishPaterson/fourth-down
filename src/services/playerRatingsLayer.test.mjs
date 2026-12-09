@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildInjuryLayer, buildPlayerRatingsLayer, buildQuarterbackLayer, quarterbackChange } from "./gamePredictionService.js";
+import { buildInjuryLayer, buildPlayerRatingsLayer, buildQuarterbackLayer, quarterbackChange, QB_CHANGE_SAMPLE_DROPBACKS } from "./gamePredictionService.js";
 import { ABSENCE_COSTS, UNITS, absenceCost, teamUnitRatings } from "./fourthDownRatings.js";
 import realRatings from "../../data/player-ratings-2026.js";
 import { buildWeekRatings, buildPriorIndex, validateRatingsArtifact } from "../../scripts/player-ratings.mjs";
@@ -89,7 +89,22 @@ test("a backup starting for the usual quarterback costs the measured loss of tha
 test("a replacement with a real season of his own is compared on quality", () => {
   const veteran = change({ name: "Veteran Starter" });
   assert.equal(veteran.starter.established, true);
-  assert.equal(veteran.points, -ABSENCE_COSTS.qb.quality * ((1 * 300 + 0.5 * 100) / 400 - 0.5), "against the season mix");
+  const weight = 100 / (100 + QB_CHANGE_SAMPLE_DROPBACKS);
+  const measured = ABSENCE_COSTS.qb.quality * ((1 * 300 + 0.5 * 100) / 400 - 0.5);
+  assert.ok(Math.abs(veteran.points - -(weight * measured + (1 - weight) * absenceCost("qb", 1))) < 1e-9,
+    "against the season mix, trusted in proportion to his dropbacks");
+});
+
+test("a replacement's small sample is not trusted over the plain backup cost (IND Week 14 2026)", () => {
+  const artifact = { season: 2026, predictionWeek: 14, teams: { IND: { qb: [
+    { gsisId: "00-jones", name: "Daniel Jones", rating: 67.4, share: 0.65, quality: -1.34, dropbacks: 392 },
+    { gsisId: "00-ar", name: "Anthony Richardson", rating: 69.4, share: 0.35, quality: -0.18, dropbacks: 33 }] } } };
+  const swap = (dropbacks) => quarterbackChange({ team: "IND", season: 2026, week: 14, starter: { name: "Anthony Richardson", canonicalId: "00-ar" },
+    ratings: { ...artifact, teams: { IND: { qb: [artifact.teams.IND.qb[0], { ...artifact.teams.IND.qb[1], dropbacks }] } } } });
+  const small = swap(33), large = swap(392);
+  assert.ok(small.points > 0 && small.points < 1, `33 dropbacks: ${small.points}`);
+  assert.ok(large.points > small.points + 0.8, `392 dropbacks: ${large.points}`);
+  assert.match(small.reason, /33 dropbacks, trusted 14%/);
 });
 
 test("the quarterback change replaces season QBR, which describes the usual starter", () => {

@@ -424,6 +424,10 @@ function selectedStartingQuarterback(personnelView) {
 // compared on quality with the team's season mix of quarterbacks (weighted by dropbacks),
 // because the team's season stats already include his own games.
 const QB_CHANGE_MAX_POINTS = 10;
+// A replacement's own quality is only trusted in proportion to his sample: with d dropbacks it
+// gets weight d / (d + 200), the rest going to the plain backup cost above. 200 dropbacks is
+// about six starts; 33 dropbacks (Anthony Richardson, Week 14 2026) gets 14% (owner, 2026-12-09).
+export const QB_CHANGE_SAMPLE_DROPBACKS = 200;
 
 function seasonQuarterbackQuality(list) {
   const measured = list.filter((player) => Number.isFinite(player.quality) && player.dropbacks > 0);
@@ -448,17 +452,20 @@ export function quarterbackChange({ team, season, week, starter: selected, ratin
   const replacement = list.find(same);
   const established = Number.isFinite(replacement?.quality) && replacement.share >= STARTER_SHARE.qb / 2;
   const baseline = seasonQuarterbackQuality(list) ?? usual.quality ?? 0;
+  const backupCost = absenceCost("qb", usual.quality);
+  const dropbacks = established ? Math.max(0, Number(replacement.dropbacks) || 0) : 0;
+  const sampleWeight = dropbacks / (dropbacks + QB_CHANGE_SAMPLE_DROPBACKS);
   const cost = established
-    ? ABSENCE_COSTS.qb.quality * (baseline - replacement.quality)
-    : absenceCost("qb", usual.quality);
+    ? sampleWeight * ABSENCE_COSTS.qb.quality * (baseline - replacement.quality) + (1 - sampleWeight) * backupCost
+    : backupCost;
   const points = clamp(-cost, -QB_CHANGE_MAX_POINTS, QB_CHANGE_MAX_POINTS);
   return {
     points,
     usual: { name: usual.name, rating: usual.rating, quality: usual.quality ?? null },
-    starter: { name: starter.name, rating: replacement?.rating ?? null, quality: replacement?.quality ?? null, established },
+    starter: { name: starter.name, rating: replacement?.rating ?? null, quality: replacement?.quality ?? null, established, dropbacks, sampleWeight },
     reason: `Quarterback change: ${starter.name} starts instead of ${usual.name}` +
       (established
-        ? ` (${starter.name} ${replacement.quality.toFixed(2)} SD against the team's season quarterback play ${baseline.toFixed(2)} SD)`
+        ? ` (${starter.name} ${replacement.quality.toFixed(2)} SD on ${dropbacks} dropbacks, trusted ${Math.round(sampleWeight * 100)}%, against the team's season quarterback play ${baseline.toFixed(2)} SD)`
         : ` (backup for a ${(usual.quality ?? 0).toFixed(2)} SD starter)`) +
       `; ${points >= 0 ? "+" : ""}${points.toFixed(2)} model points`,
   };
