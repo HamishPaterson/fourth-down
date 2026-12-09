@@ -2236,7 +2236,8 @@ function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
 }
 
-// Top of the page while any upcoming pick is still tentative (owner, 2026-12-09).
+// Top of the page while any upcoming pick can still change (owner, 2026-12-09): picks aren't final,
+// but on current data this is how we'd swing.
 function tentativePicks(predictions, now) {
   return predictions.filter((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
     Date.parse(row.kickoff) > now && !pickIsFinal(row));
@@ -2250,10 +2251,11 @@ function TentativeBanner({ predictions }) {
   const next = tentative.map((row) => Date.parse(finalReportAt(row.kickoff))).filter((ms) => ms > now).sort((a, b) => a - b)[0];
   return (
     <div className="tentative-banner" role="status">
-      <strong>{tentative.length === upcoming ? "These picks are tentative" : `${tentative.length} of ${upcoming} picks are still tentative`}</strong>
+      <strong>How we're leaning{tentative.length < upcoming ? ` · ${upcoming - tentative.length} of ${upcoming} locked in` : ""}</strong>
       <p>
-        They update as injury news comes in and lock after each game's final NFL injury report
-        {next ? ` (next report: ${formatKickoff(new Date(next))})` : ""}. Locked picks are marked Final pick and won't change.
+        Based on everything we know right now, this is how we'd swing. Injury news can still change our minds,
+        so each pick locks in once the NFL's final injury report for that game is out
+        {next ? ` (next one: ${formatKickoff(new Date(next))})` : ""}.
       </p>
     </div>
   );
@@ -2262,7 +2264,7 @@ function TentativeBanner({ predictions }) {
 // Picks are tentative until their game's final injury report, then final (pickStatus.js).
 function PickStatusTag({ prediction }) {
   const final = pickIsFinal(prediction);
-  return <span className={`pick-status-tag${final ? " final" : ""}`}>{final ? "Final pick" : "Tentative"}</span>;
+  return <span className={`pick-status-tag${final ? " final" : ""}`}>{final ? "Locked in" : "Leaning"}</span>;
 }
 
 function TeamNewsNote({ prediction }) {
@@ -2274,8 +2276,8 @@ function TeamNewsNote({ prediction }) {
   return (
     <p className="team-news-note">
       {pickIsFinal(prediction)
-        ? `Final pick, made ${when || "after"} the NFL's final injury report for this game. It won't change.`
-        : `Tentative pick${when ? `, based on team news up to ${when}` : ""}. It updates as injury news comes in and becomes final after the NFL's final injury report${reportWhen ? ` (${reportWhen})` : ""}.`}
+        ? "Locked in after the NFL's final injury report for this game. This pick won't change."
+        : `Our current lean${when ? `, based on team news up to ${when}` : ""}. If injury news changes the picture, so will this pick. It locks in after the NFL's final injury report${reportWhen ? ` (${reportWhen})` : ""}.`}
     </p>
   );
 }
