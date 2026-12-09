@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch as fetch } from "../services/supabaseAuth.js";
-import { CheckCircle2, ChevronRight, CircleHelp, CloudSun, MapPin, Swords, Wind, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, CircleHelp, CloudSun, Lock, LockOpen, MapPin, Swords, Wind, XCircle } from "lucide-react";
 import TeamLogo from "../components/TeamLogo.jsx";
 import { TEAM_NAMES } from "../data.js";
 import { getTeamTheme } from "../services/teamThemes.js";
@@ -322,7 +322,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         </div>
       </div>
 
-      <TentativeBanner predictions={predictions} />
+      <LockTimeline predictions={predictions} />
 
       {recap && <WeekRecap recap={recap} week={week} />}
 
@@ -2236,35 +2236,57 @@ function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
 }
 
-// Top of the page while any upcoming pick can still change (owner, 2026-12-09): picks aren't final,
-// but on current data this is how we'd swing.
+// Under the heading while any upcoming pick can still change (owner, 2026-12-09): picks aren't final,
+// but on current data this is how we'd swing. One dot per final injury report this week, filled once
+// every pick waiting on it has locked in.
 function tentativePicks(predictions, now) {
   return predictions.filter((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
     Date.parse(row.kickoff) > now && !pickIsFinal(row));
 }
 
-function TentativeBanner({ predictions }) {
+function lockReports(predictions, now) {
+  const reports = new Map();
+  for (const row of predictions) {
+    if (hasFinalResult(row) || !normalizeTeamCode(row.fourthDownPick) || !(Date.parse(row.kickoff) > now)) continue;
+    const at = finalReportAt(row.kickoff);
+    if (!at) continue;
+    const report = reports.get(at) || { at, locked: true };
+    report.locked = report.locked && pickIsFinal(row);
+    reports.set(at, report);
+  }
+  return [...reports.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+function LockTimeline({ predictions }) {
   const [now] = useState(() => Date.now());
-  const tentative = tentativePicks(predictions, now);
-  if (!tentative.length) return null;
-  const upcoming = predictions.filter((row) => !hasFinalResult(row) && Date.parse(row.kickoff) > now).length;
-  const next = tentative.map((row) => Date.parse(finalReportAt(row.kickoff))).filter((ms) => ms > now).sort((a, b) => a - b)[0];
+  if (!tentativePicks(predictions, now).length) return null;
+  const reports = lockReports(predictions, now);
   return (
-    <div className="tentative-banner" role="status">
-      <strong>How we're leaning{tentative.length < upcoming ? ` · ${upcoming - tentative.length} of ${upcoming} locked in` : ""}</strong>
-      <p>
-        Based on everything we know right now, this is how we'd swing. Injury news can still change our minds,
-        so each pick locks in once the NFL's final injury report for that game is out
-        {next ? ` (next one: ${formatKickoff(new Date(next))})` : ""}.
-      </p>
+    <div className="lock-timeline" role="note">
+      <span className="lock-timeline-label">Picks lock as injury reports land</span>
+      <ol className="lock-timeline-steps">
+        {reports.map((report) => {
+          const when = formatKickoff(new Date(report.at));
+          return (
+            <li key={report.at} className={report.locked ? "locked" : ""}
+              title={report.locked ? `Locked in after the ${when} report` : `Locks after the ${when} report`}>
+              <span className="lock-timeline-dot" aria-hidden="true" />
+              <span className="visually-hidden">{report.locked ? "Locked in after the " : "Locks after the "}</span>
+              {new Date(report.at).toLocaleDateString(undefined, { weekday: "short" })}
+              <span className="visually-hidden"> report ({when})</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
 
-// Picks are tentative until their game's final injury report, then final (pickStatus.js).
+// Picks are a lean until their game's final injury report, then locked in (pickStatus.js).
 function PickStatusTag({ prediction }) {
-  const final = pickIsFinal(prediction);
-  return <span className={`pick-status-tag${final ? " final" : ""}`}>{final ? "Locked in" : "Leaning"}</span>;
+  return pickIsFinal(prediction)
+    ? <span className="pick-lock locked" title="Locked in after the final injury report"><Lock size={12} aria-hidden="true" />Locked<span className="visually-hidden">: </span></span>
+    : <span className="pick-lock" title="How we're leaning: locks after the final injury report"><LockOpen size={12} aria-hidden="true" /><span className="visually-hidden">Leaning: </span></span>;
 }
 
 function TeamNewsNote({ prediction }) {

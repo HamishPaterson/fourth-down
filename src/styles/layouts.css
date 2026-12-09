@@ -685,6 +685,15 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 }
 
 /* Team-news disclaimer under a prediction */
+.pick-lock { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; color: var(--fd-muted); vertical-align: -1px; }
+.pick-lock.locked { color: #6EE7A0; font-weight: 700; }
+.lock-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 16px; color: var(--fd-muted); font-size: 13px; }
+.lock-timeline-steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.lock-timeline-steps li { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.lock-timeline-steps li + li::before { content: ""; width: 18px; height: 1px; margin: 0 8px; background: currentColor; opacity: .35; }
+.lock-timeline-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.lock-timeline-steps li.locked { color: #6EE7A0; }
+.lock-timeline-steps li.locked .lock-timeline-dot { background: currentColor; }
 .team-news-note { position: relative; z-index: 2; margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,.28); color: var(--fd-muted); font-size: 12px; line-height: 1.45; }
 .predictions-game-card .team-news-note { margin: 12px 0; }
 .late-news-update { position: relative; z-index: 2; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,196,0,.35); background: rgba(255,196,0,.08); font-size: 13px; line-height: 1.45; }
@@ -1005,8 +1014,3 @@ button.predictions-summary-card.selected { border-color: var(--accent); box-shad
 .teams-search-result small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fd-muted); font-size: 13px; }
 .teams-search-result > svg { color: var(--accent); }
 .teams-search-note { margin: 4px; color: var(--fd-muted); font-size: 14px; }
-.pick-status-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255, 196, 0, .16); color: #FFD24D; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
-.pick-status-tag.final { background: rgba(110, 231, 160, .14); color: #6EE7A0; }
-.tentative-banner { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 196, 0, .45); background: rgba(255, 196, 0, .1); }
-.tentative-banner strong { display: block; color: #FFD24D; font-size: 15px; font-weight: 800; }
-.tentative-banner p { margin: 4px 0 0; color: var(--fd-text, #F3F0E8); font-size: 13px; line-height: 1.5; }
