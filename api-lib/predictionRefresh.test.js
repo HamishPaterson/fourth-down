@@ -1047,3 +1047,9 @@ test("late injury refresh stops starting games once its time budget is spent, le
   assert.equal(res.body.remaining, 1);
   assert.equal(res.body.complete, false);
 });
+
+test("lock morning re-runs every game that needs it in one call and saves the Multi plan (owner, 2026-12-09)", async () => {
+  const all = await runReprice({ batchLimit: null });
+  assert.equal(all.res.statusCode, 200, all.res.body.reason);
+  assert.equal(all.generated, 3); assert.equal(all.res.body.complete, true); assert.equal(all.plans, 1);
+});

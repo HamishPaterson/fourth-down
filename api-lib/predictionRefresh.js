@@ -26,7 +26,7 @@ export const INJURY_REFRESH_MIN_AGE_MS = 2 * 60 * 60 * 1000;
 // running everything at once"), three at a time and sharing one load of the week's data. A new game
 // only starts this long into the call, so the call finishes inside Vercel's 60 seconds; anything
 // left is picked up by the next call.
-export const INJURY_REFRESH_START_BUDGET_MS = 30000;
+export const INJURY_REFRESH_START_BUDGET_MS = 25000;
 
 // afterFirstKickoff: the late injury refresh may run after the week's first game has started;
 // started games are then skipped, never refreshed.
@@ -139,6 +139,9 @@ export function createPredictionRefreshHandler(overrides = {}) {
   const savePlan = overrides.saveLockPlan || saveWeeklyLockPlan;
   const batchLimit = overrides.batchLimit || 2;
   const injuryBatchLimit = overrides.injuryBatchLimit || Infinity;
+  // Lock morning works the same way: the Multi only locks once every game is current, so each call
+  // runs every game that needs it within the time budget (owner, 2026-12-09: the Multi has to lock).
+  const lockBatchLimit = overrides.lockBatchLimit || overrides.batchLimit || Infinity;
   const clock = overrides.clock || Date.now;
   return async (req, res) => {
     const startedAt = clock();
@@ -247,7 +250,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
             reused++;
             return null;
           }
-          if (selected >= batchLimit) { remaining++; return null; }
+          const overBudget = prepareWeeklyLock && selected > 0 && clock() - startedAt >= INJURY_REFRESH_START_BUDGET_MS;
+          if (selected >= (prepareWeeklyLock ? lockBatchLimit : batchLimit) || overBudget) { remaining++; return null; }
           selected++;
           processedGames.push(game);
           if (outdated) repriced.set(identity(game), existing.generatedAt);
