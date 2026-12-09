@@ -13,6 +13,7 @@ import { predictionFeatureStatus, PREDICTION_FEATURE_VERSION } from "../src/serv
 import { playerTeam } from "./playerMetrics.js";
 import { findOddsForGame } from "../src/services/oddsApi.js";
 import { pickIsFinal } from "../src/services/pickStatus.js";
+import { thinSampleFlags } from "./thinSampleFlags.js";
 import dataset from "../api/nfl/nflverse-team-metrics.js";
 import externalFactors from "../src/services/externalFactors2026Data.js";
 
@@ -268,6 +269,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
         return res.status(200).json({
           status: dryRun ? "dry run" : "tentative picks updated", dryRun, injuryRefresh, season: context.season, week: context.week,
           processed: snapshots.length, remaining, complete: remaining === 0, reused, writes: dryRun ? 0 : snapshots.length,
+          thinSampleFlags: snapshots.flatMap((snapshot) => thinSampleFlags(snapshot)),
           updates: snapshots.map((snapshot) => {
             const before = prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`);
             return { game: `${snapshot.awayCode} at ${snapshot.homeCode}`, pick: pickOf(snapshot), previousPick: pickOf(before),
@@ -308,6 +310,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
         predictionFeatureVersion: PREDICTION_FEATURE_VERSION, networkComputations: generator ? 1 : 0,
         processed: snapshots.length, regenerated: snapshots.length, remaining, complete: remaining === 0,
         generated: snapshots.length, reused, writes: dryRun ? 0 : snapshots.length,
+        thinSampleFlags: snapshots.flatMap((snapshot) => thinSampleFlags(snapshot)),
         predictions: snapshots.map((s) => ({
           game: `${s.awayCode} at ${s.homeCode}`, ...predictionFeatureStatus(s),
           playerProjections: s.playerProjections.available,

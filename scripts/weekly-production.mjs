@@ -59,6 +59,7 @@ export async function refreshOdds(call, { sleep = pause, log = () => {}, markets
 // injuryRefresh: the weekend run after the NFL's final injury reports (late-injury-refresh.yml).
 export async function refreshPredictions(call, week, { sleep = pause, log = () => {}, maxCalls = 40, maxFailures = 6, injuryRefresh = false } = {}) {
   let failures = 0;
+  const flags = [];
   for (let index = 0; index < maxCalls; index += 1) {
     const { status, body } = await call("/api/nfl/game-stats?action=refresh-predictions",
       { method: "POST", body: injuryRefresh ? { dryRun: false, injuryRefresh: true } : { dryRun: false, prepareWeeklyLock: true } });
@@ -74,7 +75,8 @@ export async function refreshPredictions(call, week, { sleep = pause, log = () =
     failures = 0;
     if (body.week !== week) throw new Error(`Production is on Week ${body.week}, expected Week ${week}`);
     log(`processed ${body.processed}, remaining ${body.remaining}`);
-    if (body.complete) return body;
+    flags.push(...(body.thinSampleFlags || []));
+    if (body.complete) return { ...body, thinSampleFlags: flags };
   }
   throw new Error("Prediction refresh did not complete");
 }
@@ -87,6 +89,19 @@ export async function proposeMulti(call) {
   return { status: body.status, blocking: readiness.blockingReasons || [],
     legs: (readiness.selection?.legs || []).map((leg) => ({ game: `${leg.awayCode} at ${leg.homeCode}`, pick: `${leg.selection} (${leg.market})`,
       odds: leg.decimalOdds, chance: leg.tempered?.probability ?? null })) };
+}
+
+// Picks that lean on a thin-sample input (api-lib/thinSampleFlags.js), for the owner to look at.
+export function thinSampleSection(flags = []) {
+  if (!flags.length) return "**Thin-sample check:** no pick leans on a thin-sample input.";
+  return ["**Thin-sample check:** look at these picks before they go out.", "", "| Game | Pick | Input | Points (home margin) | Changes the pick | Detail |", "|---|---|---|---|---|---|",
+    ...flags.map((flag) => `| ${flag.game} | ${flag.pick} | ${flag.input} | ${flag.points >= 0 ? "+" : ""}${flag.points} | ${flag.flipsPick ? "Yes" : "No"} | ${String(flag.detail).replace(/\|/g, "/")} |`)].join("\n");
+}
+
+function warnThinSamples(flags = []) {
+  for (const flag of flags) {
+    console.log(`::warning title=Thin-sample pick: ${flag.game}::${flag.input}, ${flag.points >= 0 ? "+" : ""}${flag.points} points${flag.flipsPick ? ", changes the pick" : ""}. ${flag.detail}`);
+  }
 }
 
 export function inSeason(now) {
@@ -106,16 +121,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const call = createClient({ base: process.env.PRODUCTION_URL || "https://fourthdown.fairlinelabs.com.au", secret: process.env.CRON_SECRET });
   if (process.argv.includes("--injury-refresh")) {
     // Odds come from the daily snapshot crons; the locked Multi is never touched.
-    await refreshPredictions(call, week, { log, injuryRefresh: true });
+    const refreshed = await refreshPredictions(call, week, { log, injuryRefresh: true });
     const summary = `## Week ${week} late injury refresh
 
-Complete: every game more than an hour from kickoff now uses the latest injury reports. Started games and the locked Multi were left alone.`;
+Complete: every game more than an hour from kickoff now uses the latest injury reports. Started games and the locked Multi were left alone.
+
+${thinSampleSection(refreshed.thinSampleFlags)}`;
+    warnThinSamples(refreshed.thinSampleFlags);
     console.log(summary);
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
     process.exit(0);
   }
   const odds = await refreshOdds(call, { log });
-  await refreshPredictions(call, week, { log });
+  const refreshed = await refreshPredictions(call, week, { log });
+  warnThinSamples(refreshed.thinSampleFlags);
   const multi = await proposeMulti(call);
   // Push alert that the week's picks are out (sent once; off until VAPID keys are set).
   const alert = await call(`/api/nfl/game-stats?action=send-alert&kind=picks-ready&week=${week}`);
@@ -124,7 +143,7 @@ Complete: every game more than an hour from kickoff now uses the latest injury r
     ...odds.map((row) => `| ${row.market} | ${row.status} | ${row.rows} |`), "", `**Weekly Multi:** ${multi.status} ${(multi.blocking || []).join(", ")}`,
     ...(multi.legs?.length ? ["", "| Game | Pick | Odds | Realistic chance |", "|---|---|---|---|",
       ...multi.legs.map((leg) => `| ${leg.game} | ${leg.pick} | ${leg.odds} | ${leg.chance === null ? "" : Math.round(leg.chance * 100) + "%"} |`),
-      "", "Not locked. Locking needs approval of these exact legs."] : [])].join("\n");
+      "", "Not locked. Locking needs approval of these exact legs."] : []), "", thinSampleSection(refreshed.thinSampleFlags)].join("\n");
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
 }

@@ -146,6 +146,7 @@ test("one validated network is reused across 14 games; dry run writes nothing an
   assert.equal(res.calls, 1); assert.equal(loads, 1); assert.equal(generators, 1); assert.equal(generated, 14);
   assert.equal(res.body.predictions.length, 14);
   assert.ok(res.body.predictions.every((p) => p.network && p.phase1 && p.phase2a && p.thirdDown && p.redZone && p.complete));
+  assert.ok(Array.isArray(res.body.thinSampleFlags), "thin-sample check runs on every weekly refresh");
   assert.deepEqual(db.writes, []);
   assert.ok(db.locked.includes("bb998fce"));
   assert.equal(db.locked, lockedBefore);
@@ -992,6 +993,7 @@ test("a tentative pick is replaced with fresh team news; a final pick is never r
   });
   assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
   assert.equal(res.body.status, "tentative picks updated");
+  assert.ok(Array.isArray(res.body.thinSampleFlags), "thin-sample check runs on every tentative update");
   assert.equal(res.body.processed, 1, "only the tentative pick is re-run");
   assert.equal(res.body.reused, 1);
   assert.deepEqual(db.writes, ["prediction_snapshots"]);
