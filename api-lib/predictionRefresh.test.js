@@ -1,7 +1,7 @@
 import process from "node:process";
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createCachedSchedule, createPredictionRefreshHandler, INJURY_REFRESH_START_BUDGET_MS, predictionRefreshContext, validatePredictionRefreshBatch } from "./predictionRefresh.js";
+import { createCachedSchedule, sharedScheduleLoader, SCHEDULE_SHARED_TTL_MS, SCHEDULE_SHARED_STALE_MS, createPredictionRefreshHandler, INJURY_REFRESH_START_BUDGET_MS, predictionRefreshContext, validatePredictionRefreshBatch } from "./predictionRefresh.js";
 import { finalReportAt, pickIsFinal } from "../src/services/pickStatus.js";
 import { validateWeeklyOpponentNetwork, loadWeeklyOpponentNetwork, NFL_TEAMS, createOpponentNetworkHandler } from "../api/nfl/opponent-network.js";
 import { completePrediction, personnelSignature, retainPrediction } from "./predictionEligibility.js";
@@ -1052,4 +1052,25 @@ test("lock morning re-runs every game that needs it in one call and saves the Mu
   const all = await runReprice({ batchLimit: null });
   assert.equal(all.res.statusCode, 200, all.res.body.reason);
   assert.equal(all.generated, 3); assert.equal(all.res.body.complete, true); assert.equal(all.plans, 1);
+});
+
+test("the refresh schedule comes from the shared cache, kept up to three days and rebuilt after an hour (9 Dec 2026 BALLDONTLIE 429s)", async () => {
+  const { createServerCache } = await import("./serverCache.js");
+  let clock = 0, downloads = 0;
+  const stored = new Map();
+  const shared = { get: async (key) => stored.get(key) ?? null, set: async (key, value, at) => { stored.set(key, { value, at }); } };
+  const pending = [];
+  const cache = createServerCache({ now: () => clock, shared, background: (work) => pending.push(work), quickReadMs: 5 });
+  const load = async () => { downloads++; return [{ id: downloads }]; };
+  const first = sharedScheduleLoader({ cache, load });
+  assert.deepEqual(await first(2026, {}), [{ id: 1 }]);
+  // Another server instance, with nothing in memory, uses the kept copy without downloading.
+  const other = createServerCache({ now: () => clock, shared, background: (work) => pending.push(work), quickReadMs: 5 });
+  clock = SCHEDULE_SHARED_TTL_MS + 1;
+  assert.deepEqual(await sharedScheduleLoader({ cache: other, load })(2026, {}), [{ id: 1 }], "an hour-old copy is used at once");
+  await Promise.all(pending);
+  assert.equal(downloads, 2, "and a fresh copy is fetched in the background");
+  clock = SCHEDULE_SHARED_STALE_MS + SCHEDULE_SHARED_TTL_MS + 2;
+  const third = createServerCache({ now: () => clock, shared, background: (work) => pending.push(work), quickReadMs: 5 });
+  assert.deepEqual(await sharedScheduleLoader({ cache: third, load })(2026, {}), [{ id: 3 }], "past three days it waits for a fresh download");
 });

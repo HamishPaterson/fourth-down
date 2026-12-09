@@ -14,6 +14,7 @@ import { playerTeam } from "./playerMetrics.js";
 import { findOddsForGame } from "../src/services/oddsApi.js";
 import { pickIsFinal } from "../src/services/pickStatus.js";
 import { thinSampleFlags } from "./thinSampleFlags.js";
+import { providerCache, HOUR, DAY } from "./serverCache.js";
 import dataset from "../api/nfl/nflverse-team-metrics.js";
 import externalFactors from "../src/services/externalFactors2026Data.js";
 
@@ -124,8 +125,21 @@ export function createCachedSchedule({ load = fetchSchedule, now = Date.now, max
   };
 }
 
+// Every scheduled run used to download the season schedule itself (3+ pages, 12.5 seconds apart),
+// and BALLDONTLIE answered "too many requests" with 30-48 second waits, so on 9 Dec 2026 every
+// late team-news run ran out of time before re-running a single game. The schedule is now kept in
+// the shared server cache: a run uses the kept copy at once (up to three days old) and a fresh one
+// is fetched in the background once the copy is an hour old. Only the first run with no copy at
+// all waits for BALLDONTLIE.
+export const SCHEDULE_SHARED_TTL_MS = HOUR;
+export const SCHEDULE_SHARED_STALE_MS = 3 * DAY;
+export function sharedScheduleLoader({ cache = providerCache, load = fetchSchedule } = {}) {
+  return (season, options) => cache(`balldontlie-schedule:${season}`, SCHEDULE_SHARED_TTL_MS,
+    () => load(season, options), { staleMs: SCHEDULE_SHARED_STALE_MS });
+}
+
 // One per server instance: a new handler is built for every request.
-const sharedSchedule = createCachedSchedule();
+const sharedSchedule = createCachedSchedule({ load: sharedScheduleLoader() });
 
 export function createPredictionRefreshHandler(overrides = {}) {
   const getNow = overrides.getNow || (() => new Date());
