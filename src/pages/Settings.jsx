@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, ChevronRight, HeartHandshake, Layers, ScrollText, Settings as SettingsIcon } from "lucide-react";
+import { Activity, ChevronRight, HeartHandshake, Layers, ScrollText, ShieldCheck, Settings as SettingsIcon } from "lucide-react";
 import { TEAM_NAMES } from "../data.js";
 import TeamLogo from "../components/TeamLogo.jsx";
 import TeamPicker from "../components/TeamPicker.jsx";
@@ -7,6 +7,7 @@ import { PatchNotesList } from "../components/PatchNotes.jsx";
 import { PATCH_NOTES } from "../patchNotes.js";
 import { ResponsibleGamblingSettings } from "../components/ResponsibleGambling.jsx";
 import PushAlertsSetting from "../components/PushAlertsSetting.jsx";
+import TwoStepSetting from "../components/TwoStepSetting.jsx";
 import { GAMBLING_REGIONS, isRegion } from "../services/gamblingRegions.js";
 
 export default function Settings({ favoriteTeam, onSave, onNavigate, gamblingRegion = "OTHER", onChangeGamblingRegion, savingRegion = false }) {
@@ -60,6 +61,14 @@ export default function Settings({ favoriteTeam, onSave, onNavigate, gamblingReg
           <PushAlertsSetting />
           {saved && <p className="success">Favourite team saved</p>}
           {saveError && <p role="alert">{saveError}</p>}
+        </section>
+
+        <section className="card settings-card" id="security">
+          <div className="settings-card-heading">
+            <span className="settings-icon"><ShieldCheck size={20} /></span>
+            <div><small>SECURITY</small><h2>Your account</h2></div>
+          </div>
+          <TwoStepSetting />
         </section>
 
         <section className="card settings-card settings-tools-card">

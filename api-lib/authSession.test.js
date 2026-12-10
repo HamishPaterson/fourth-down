@@ -46,9 +46,9 @@ test("no session resolves to sign in; signup calls Supabase and never grants app
   const stop = controller.start();
   await flush();
   assert.equal(f.states.at(-1).status, "signedOut");
-  await controller.signUp("new@example.test", "password");
+  await controller.signUp("new@example.test", "purple tractor lemon");
   await flush();
-  assert.deepEqual(f.authCalls, [["signUp", { email: "new@example.test", password: "password" }]]);
+  assert.deepEqual(f.authCalls, [["signUp", { email: "new@example.test", password: "purple tractor lemon" }]]);
   assert.equal(f.states.at(-1).status, "pending");
   assert.equal(f.profiles.get("new"), false);
   assert.deepEqual(f.writes, []);
@@ -124,7 +124,7 @@ test("confirmation-required signup does not imply a session or approval", async 
   const controller = createAuthSession(f.client, (state) => f.states.push(state));
   const stop = controller.start();
   await flush();
-  await controller.signUp("confirm@example.test", "password");
+  await controller.signUp("confirm@example.test", "purple tractor lemon");
   assert.equal(f.states.at(-1).status, "signedOut");
   stop();
 });

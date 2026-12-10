@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { getAuthClient } from "../services/supabaseAuth.js";
 import { createAuthSession } from "../services/authSession.js";
+import { MIN_PASSWORD_LENGTH } from "../services/passwordRules.js";
 import { GamblingNoticeForm } from "./ResponsibleGambling.jsx";
 import { detectRegion, gamblingNoticeRecord, needsGamblingNotice, rememberRegion } from "../services/gamblingRegions.js";
 
@@ -93,8 +94,8 @@ export default function AuthGate() {
         <h2>Set a new password</h2>
         <p>For {state.session.user.email}</p>
         <form onSubmit={submitNewPassword}>
-          <label>New password<input name="password" type="password" minLength={6} autoComplete="new-password" required /></label>
-          <label>Type it again<input name="confirm" type="password" minLength={6} autoComplete="new-password" required /></label>
+          <label>New password (at least {MIN_PASSWORD_LENGTH} characters)<input name="password" type="password" minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" required /></label>
+          <label>Type it again<input name="confirm" type="password" minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" required /></label>
           <button className="primary" type="submit" disabled={busy}>Save password</button>
         </form>
         <button type="button" disabled={busy} onClick={() => act(() => controller.current.signOut())}>Cancel</button>
@@ -149,7 +150,7 @@ export default function AuthGate() {
         {resetPassword && <p>Enter your account's email and we'll send you a link to choose a new password.</p>}
         <form onSubmit={submit}>
           <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-          {!resetPassword && <label>Password<input name="password" type="password" minLength={6}
+          {!resetPassword && <label>{createAccount ? `Password (at least ${MIN_PASSWORD_LENGTH} characters)` : "Password"}<input name="password" type="password" minLength={createAccount ? MIN_PASSWORD_LENGTH : undefined}
             autoComplete={createAccount ? "new-password" : "current-password"} required /></label>}
           {createAccount && <GamblingNoticeForm embedded initialRegion={detectRegion()} />}
           <button className="primary" type="submit" disabled={busy}>

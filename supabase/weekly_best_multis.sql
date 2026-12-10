@@ -69,14 +69,12 @@ alter table public.weekly_best_multis enable row level security;
 
 revoke all on table public.weekly_best_multis from anon, authenticated, service_role;
 grant select, insert on table public.weekly_best_multis to service_role;
-grant select on table public.weekly_best_multis to anon, authenticated;
+-- No direct reads from the browser: the app's server checks sign-in first (see close_public_reads.sql).
 grant usage on schema public to anon, authenticated;
 
 drop policy if exists "weekly_best_multis_client_select" on public.weekly_best_multis;
 drop policy if exists "weekly_best_multis_service_role_select" on public.weekly_best_multis;
 drop policy if exists "weekly_best_multis_service_role_insert" on public.weekly_best_multis;
-create policy "weekly_best_multis_client_select"
-  on public.weekly_best_multis for select to anon, authenticated using (true);
 create policy "weekly_best_multis_service_role_insert"
   on public.weekly_best_multis for insert to service_role with check (true);
 

@@ -115,13 +115,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           WEEK: ${{ steps.week.outputs.week }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Once the repository is private, Vercel's free plan only deploys commits authored by the
+          # account owner. This is the owner's GitHub no-reply address, so no real email is shown.
+          git config user.name "$GITHUB_REPOSITORY_OWNER"
+          git config user.email "${GITHUB_REPOSITORY_OWNER_ID}+${GITHUB_REPOSITORY_OWNER}@users.noreply.github.com"
           git add api/nfl/nflverse-team-metrics.js data/nflverse-player-metrics.js data/player-ratings-2026.js data/nflverse-rosters-2026.js \
             data/external-factors-2026.json data/player-game-logs-2026.js \
             src/services/espnSnapshotData.js src/services/externalFactors2026Data.js
           if git diff --cached --quiet; then echo "No data changes."; exit 0; fi
-          git commit -m "Update Week $WEEK model inputs"
+          git commit -m "Update Week $WEEK model inputs" -m "Automated: made by the Weekly update workflow."
           # Code may have been pushed while this run was going; put the data commit on top of it.
           git pull --rebase origin main
           git push origin HEAD:main

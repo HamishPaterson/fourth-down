@@ -1,3 +1,5 @@
+import { passwordProblem } from "./passwordRules.js";
+
 // recovering: the page was opened from a password-reset email; the person must choose a new
 // password before the app opens, even though Supabase has already signed them in.
 export function createAuthSession(client, onChange, { recovering: openedFromResetLink = false } = {}) {
@@ -65,6 +67,8 @@ export function createAuthSession(client, onChange, { recovering: openedFromRese
     },
     // metadata: preferences saved on the new account (the accepted gambling notice).
     async signUp(email, password, metadata = null) {
+      const problem = passwordProblem(password, email);
+      if (problem) throw new Error(problem);
       const { error } = await client.auth.signUp({ email, password, ...(metadata ? { options: { data: metadata } } : {}) });
       if (error) throw error;
       // Approval is exclusively the server-managed app_users value.
@@ -77,6 +81,8 @@ export function createAuthSession(client, onChange, { recovering: openedFromRese
     },
     // Sets the new password chosen after opening a reset link, then opens the app as usual.
     async setNewPassword(password) {
+      const problem = passwordProblem(password, session?.user?.email);
+      if (problem) throw new Error(problem);
       const { error } = await client.auth.updateUser({ password });
       if (error) throw error;
       recovering = false;

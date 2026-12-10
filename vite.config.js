@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import process from 'node:process'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -8,7 +10,17 @@ import react from '@vitejs/plugin-react'
 //   with the signed-in user's own session. Anything that writes is refused locally.
 const LIVE_APP = 'https://fourth-down-coral.vercel.app'
 
+// The browser only talks to the addresses listed in vercel.json. If the sign-in address isn't one of
+// them, nobody could sign in, so the build stops instead of going live.
+export function checkSignInAddress(url, config = readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) {
+  if (!url) return
+  const policy = JSON.parse(config).headers?.flatMap((rule) => rule.headers).find(({ key }) => key === 'Content-Security-Policy')?.value || ''
+  const allowed = policy.split('; ').find((part) => part.startsWith('connect-src '))?.split(' ') || []
+  if (!allowed.includes(new URL(url).origin)) throw new Error('The Supabase address is missing from connect-src in vercel.json; sign-in would be blocked')
+}
+
 export default defineConfig(({ command, mode }) => {
+  if (command === 'build' && process.env.VERCEL) checkSignInAddress(process.env.VITE_SUPABASE_URL)
   const localDev = command === 'serve' && mode === 'development' && !process.env.NODE_TEST_CONTEXT
   if (localDev) {
     const env = loadEnv(mode, process.cwd(), '')

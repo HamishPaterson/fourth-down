@@ -958,6 +958,7 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 
 /* Push alerts switch in Settings. */
 .push-alerts-setting { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.04); }
+.push-alerts-setting .coming-soon { flex-shrink: 0; padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .push-alerts-setting div { display: grid; gap: 3px; }
 .push-alerts-setting span { color: var(--fd-muted); font-size: 13px; line-height: 1.45; }
 .push-alerts-toggle { min-width: 64px; min-height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
