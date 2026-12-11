@@ -85,17 +85,6 @@ body {
   text-transform: uppercase;
 }
 .premium-header .brand small { color: var(--fd-subtle); font-weight: 600; }
-.brand-mark,
-.premium-header .brand-mark {
-  border: 0;
-  border-radius: 14px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: none;
-  font-family: var(--fd-display);
-  font-weight: 800;
-  letter-spacing: 0;
-}
 .header-status {
   border: 0;
   border-radius: 999px;

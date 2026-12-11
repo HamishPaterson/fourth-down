@@ -14,7 +14,8 @@
 /* ---------- Header ---------- */
 .app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .app-header .brand { gap: 10px; padding: 0; background: none; border: 0; color: var(--fd-text); }
-.app-header .brand-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+.app-header .brand-logo { flex: none; width: 58px; height: auto; }
+.auth-card h1::before { content: ""; display: block; width: 112px; aspect-ratio: 137 / 104; margin-bottom: 14px; background: url("/logo.svg") center / contain no-repeat; }
 .app-header .brand strong {
   font-family: var(--fd-display);
   font-size: 22px;
