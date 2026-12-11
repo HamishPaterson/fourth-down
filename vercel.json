@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "regions": ["syd1"],
   "functions": {
     "api/nfl/opponent-network.js": {
       "maxDuration": 60

@@ -1,5 +1,5 @@
 import { createWeeklyMultiCurrentHandler } from "../../api-lib/weeklyMulti.js";
-import { MINUTE, providerCache } from "../../api-lib/serverCache.js";
+import { HOUR, MINUTE, providerCache } from "../../api-lib/serverCache.js";
 import { withApprovedUser } from "../../api-lib/authorization.js";
 import { isFinalGame } from "../../src/services/gameResults.js";
 
@@ -7,6 +7,7 @@ const API_URL =
   "https://api.balldontlie.io/nfl/v1/games";
 
 const REQUEST_TIMEOUT_MS = 10000;
+const SCHEDULE_STALE_MS = 6 * HOUR;
 const ESPN_SCOREBOARD_URL =
   "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
 
@@ -205,7 +206,15 @@ async function fetchScheduleGames(apiKey, season, week) {
     throw error;
   }
 
-  return mergeResultGames(primary, fallback);
+  return mergeResultGames(withoutOldLiveScores(primary, fallback), fallback);
+}
+
+// The kept schedule can be hours old (see fetchWeekGames); ESPN's is asked for every time. For a game
+// ESPN has under way, the kept score is dropped so the current one shows.
+export function withoutOldLiveScores(kept, current) {
+  const live = new Set(current.filter((game) => game.status_state === "in").map(getGameMergeKey));
+  return kept.map((game) => live.has(getGameMergeKey(game)) && !isCompletedGame(game)
+    ? { ...game, visitor_team_score: null, home_team_score: null } : game);
 }
 
 async function fetchResultsGames(apiKey, season, week) {
@@ -443,12 +452,13 @@ function scoreOrNull(value) {
 }
 
 
-// The schedule users browse: one provider call per week a minute, shared by every user.
+// The schedule users browse: one provider call per week a minute, shared by every user. The provider
+// can take several seconds, so an older copy is sent at once and refreshed in the background.
 // Failures are not kept. Fresh results (noStore) are only requested by the server's grader,
 // which must see final scores as soon as they land, so they always go to the provider.
 function fetchWeekGames(apiKey, season, week, noStore = false) {
   if (noStore) return fetchWeekGamesFromProvider(apiKey, season, week, true);
-  return providerCache(`week-games:${season}:${week}`, MINUTE, () => fetchWeekGamesFromProvider(apiKey, season, week, false));
+  return providerCache(`week-games:${season}:${week}`, MINUTE, () => fetchWeekGamesFromProvider(apiKey, season, week, false), { staleMs: SCHEDULE_STALE_MS });
 }
 
 async function fetchWeekGamesFromProvider(
