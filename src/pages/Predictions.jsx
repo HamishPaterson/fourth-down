@@ -36,6 +36,8 @@ const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
 const SCHEDULE_CACHE_TTL_MS = 15 * 60 * 1000;
 const pendingScheduleRequests = new Map();
 const WEEKLY_PARLAY_LEG_COUNT = 5;
+const NO_PICK_YET = "There is no saved prediction for this game yet.";
+const PICKS_FAILED = "Predictions couldn't be loaded just now. Reopen the page to try again.";
 
 export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
   const calendarWeek = getCalendarWeek();
@@ -88,6 +90,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         if (active && serverRows(saved).length && !showingLive) {
           setRows(serverRows(saved).map((row) => previewSavedPrediction(row, null)));
           setStatus(`Updating Week ${week} predictions...`);
+        } else if (active && !showingLive) {
+          setRows([]); // never another week's games while this week loads
         }
         return view;
       });
@@ -146,33 +150,29 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             ? getNflOddsWithProps(controller.signal) : Promise.resolve([]),
         ]);
 
-        // Show the games now: this week's saved predictions (from this visit or the last one),
-        // else the schedule, while the latest predictions, odds and weather arrive.
+        // The page appears once every game's pick is known, never with some still to come: at once
+        // if the last visit's copy has them all, otherwise when the server answers. Odds and weather
+        // fill in after; the pick shown here is the same saved one the finished page shows.
         // Only the settled copy from the last visit: the older on-device ledger has no record of
         // when it was saved, so it can't be trusted to match the server.
         const previewLedger = serverRows((await savedView)?.rows);
         let ledger = previewLedger;
-        if (active) {
-          const previewRows = scheduleGames.map((game) => {
-            const saved = findLedgerRow(previewLedger, game);
-            return saved
-              ? previewSavedPrediction(saved, game)
-              : buildMarketFallback(game, [], new Error("Loading our pick"));
-          });
+        const showPicks = (saved, missing) => {
           showingLive = true;
-          setRows(previewRows);
-          setStatus(`Calculating ${scheduleGames.length} Week ${week} predictions...`);
+          setRows(scheduleGames.map((game) => {
+            const row = findLedgerRow(saved, game);
+            return row ? previewSavedPrediction(row, game) : buildMarketFallback(game, [], new Error(missing));
+          }));
+          setStatus(`Updating Week ${week} odds and weather...`);
+        };
+        if (active && scheduleGames.every((game) => findLedgerRow(previewLedger, game))) {
+          showPicks(previewLedger, NO_PICK_YET);
         }
-        // Our picks show as soon as the server sends them; odds and weather fill in after. The pick
-        // shown here is the same saved one the finished page shows.
         let finished = false;
         ledgerRequest.then((result) => {
-          if (!active || finished || !result.ok) return;
-          const fresh = serverRows(result.rows);
-          setRows(scheduleGames.map((game) => {
-            const saved = findLedgerRow(fresh, game);
-            return saved ? previewSavedPrediction(saved, game) : buildMarketFallback(game, [], new Error("Loading our pick"));
-          }));
+          if (!active || finished || result.error?.name === "AbortError") return;
+          if (result.ok) showPicks(serverRows(result.rows), NO_PICK_YET);
+          else showPicks(previewLedger, PICKS_FAILED);
         });
 
         // Weather for upcoming outdoor games comes from the server in one request (it fetches and
@@ -221,9 +221,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
               kickoff: game.sourceDate || saved.kickoff,
             };
           }
-          return buildMarketFallback(game, oddsEvents, new Error(sharedLedger.ok
-            ? "There is no saved prediction for this game yet."
-            : "Predictions couldn't be loaded just now. Reopen the page to try again."));
+          return buildMarketFallback(game, oddsEvents, new Error(sharedLedger.ok ? NO_PICK_YET : PICKS_FAILED));
         });
 
         const ledgerRows = ledger
@@ -242,7 +240,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         ).length;
 
         setStatus(
-          failedCount > 0
+          failedCount > 0 && !sharedLedger.ok ? PICKS_FAILED : failedCount > 0
             ? `${generated.length} games loaded for Week ${week}. ${failedCount} without a saved pick yet.`
             : `${generated.length} games loaded for Week ${week}`
         );
@@ -321,6 +319,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
           </label>
         </div>
       </div>
+
+      {predictions.some((row) => row.modelError === PICKS_FAILED) && <p className="schedule-status" role="alert">{PICKS_FAILED}</p>}
 
       <LockTimeline predictions={predictions} />
 
@@ -711,7 +711,7 @@ function YourTeamStrip({ team, game, onOpenTeam }) {
   const opponent = game ? (normalizeTeamCode(game.awayCode) === code ? `at ${nickname(game.homeCode)}` : `vs ${nickname(game.awayCode)}`) : null;
   const detail = !game ? "No game this week"
     : hasFinalResult(game) ? `${opponent} · Final ${game.awayCode} ${displayScore(game.actualAwayScore)}–${displayScore(game.actualHomeScore)} ${game.homeCode}`
-      : `${opponent} · ${kickoffTime(game.kickoff)} · we pick ${pickLine(game)}`;
+      : `${opponent} · ${kickoffTime(game.kickoff)} · ${normalizeTeamCode(game.fourthDownPick) ? `we pick ${pickLine(game)}` : game.modelError === PICKS_FAILED ? "pick didn't load" : "no pick yet"}`;
   return (
     <button type="button" className="your-team-strip" onClick={() => onOpenTeam?.(code)}
       aria-label={`Your team: ${TEAM_NAMES[code] || code}. Open team page`}>
@@ -2284,8 +2284,10 @@ function LockTimeline({ predictions }) {
 
 // Picks are a lean until their game's final injury report, then locked in (pickStatus.js).
 function PickStatusTag({ prediction }) {
-  const locked = pickIsFinal(prediction);
-  const label = locked ? "Locked in after the final injury report" : "How we're leaning: locks after the final injury report";
+  const [now] = useState(() => Date.now());
+  const started = Date.parse(prediction?.kickoff) <= now;
+  const locked = started || pickIsFinal(prediction);
+  const label = started ? "Locked in: the game has started" : locked ? "Locked in after the final injury report" : "How we're leaning: locks after the final injury report";
   return (
     <span className={`pick-lock${locked ? " locked" : ""}`} title={label}>
       {locked ? <Lock size={18} aria-hidden="true" /> : <LockOpen size={18} aria-hidden="true" />}
