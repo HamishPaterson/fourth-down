@@ -168,15 +168,27 @@ async function getSleeperPlayers() {
 
 // Season passing stats change once a week, but this route is opened for every matchup, and the
 // provider pages through them several calls at a time. Shared by every user and server instance
-// for 6 hours. An empty answer (no access, nothing yet) isn't kept, so it's asked again next time.
-async function getAdvancedPassing(apiKey, season) {
+// for 6 hours. The current BALLDONTLIE plan refuses this endpoint (401, checked 3 Dec 2026); a
+// refusal is remembered for a day so a refresh of every game doesn't spend the few calls a minute
+// the scheduled jobs share. "Too many requests" counts as no stats this time, the same as the
+// refusal, so it can't fail a prediction. An empty answer with access (nothing yet) isn't kept.
+const PASSING_TTL_MS = 6 * HOUR;
+const PASSING_REFUSED_TTL_MS = DAY;
+
+export async function getAdvancedPassing(apiKey, season, { cache = providerCache, fetchRows = fetchAdvancedPassing } = {}) {
   if (!apiKey) return [];
-  return providerCache(`advanced-passing:${season}`, 6 * HOUR, async () => {
-    const rows = await fetchAdvancedPassing(apiKey, season);
+  return cache(`advanced-passing:v2:${season}`, (answer) => (answer.refused ? PASSING_REFUSED_TTL_MS : PASSING_TTL_MS), async () => {
+    const rows = await fetchRows(apiKey, season);
+    if (rows === null) return { rows: [], refused: true };
     if (!rows.length) throw Object.assign(new Error("No passing stats"), { emptyPassing: true });
-    return rows;
-  }).catch((error) => { if (error?.emptyPassing) return []; throw error; });
+    return { rows };
+  }).then((answer) => answer.rows).catch((error) => {
+    if (error?.emptyPassing || error?.status === 429) return [];
+    throw error;
+  });
 }
+
+// Rows, or null when the plan doesn't include this endpoint.
 
 async function fetchAdvancedPassing(apiKey, season) {
 
@@ -208,7 +220,7 @@ async function fetchAdvancedPassing(apiKey, season) {
 
     if (!response.ok) {
       if ([401, 403, 404].includes(response.status)) {
-        return [];
+        return null;
       }
 
       const error = new Error(

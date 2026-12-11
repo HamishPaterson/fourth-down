@@ -1074,3 +1074,44 @@ test("the refresh schedule comes from the shared cache, kept up to three days an
   const third = createServerCache({ now: () => clock, shared, background: (work) => pending.push(work), quickReadMs: 5 });
   assert.deepEqual(await sharedScheduleLoader({ cache: third, load })(2026, {}), [{ id: 3 }], "past three days it waits for a fresh download");
 });
+
+// 10 Dec 2026: no team-news run saved anything after lock morning, so the Thursday pick was never
+// re-run after its final injury report and never locked. One failing game lost the whole run.
+function waitingWeek() {
+  const slate = games.slice(0, 7).map((game) => ({ ...game, sourceDate: new Date(NOW.getTime() + 20 * 3600000).toISOString() }));
+  const old = new Date(NOW.getTime() - 30 * 3600000); // before the final injury report, so still waiting
+  return { slate, db: database(slate.map((game) => ({ ...fixture(game, old), authoritative: true }))) };
+}
+
+test("a game that fails in the team-news refresh doesn't stop the others from being saved", async () => {
+  const { slate, db } = waitingWeek();
+  const bad = slate.at(-1);
+  const { res } = await run({ db, dryRun: false, body: { injuryRefresh: true }, resolveContext: () => ({ ...context, games: slate }),
+    build: (game) => { if (game === bad) throw new Error("Prediction input request failed (429)"); return fixture(game, NOW); } });
+  assert.equal(res.statusCode, 200, res.body?.reason);
+  assert.equal(res.body.processed, 6);
+  assert.equal(db.writes.length, 6);
+  assert.equal(res.body.complete, false, "the failed game is still waiting");
+  assert.equal(res.body.remaining, 1);
+  assert.match(res.body.failures[0], new RegExp(`${bad.away} at ${bad.home}: .*429`));
+  const byHome = new Map(db.rows.map((row) => [row.home_code, databaseToSnapshot(row)]));
+  assert.equal(byHome.get(slate[0].home).generatedAt, NOW.toISOString());
+  assert.notEqual(byHome.get(bad.home).generatedAt, NOW.toISOString(), "its earlier prediction is untouched");
+});
+
+test("the team-news refresh saves each group before starting the next, so a cut-off run keeps its work", async () => {
+  const { slate, db } = waitingWeek();
+  const savedBefore = [];
+  await run({ db, dryRun: false, body: { injuryRefresh: true }, resolveContext: () => ({ ...context, games: slate }),
+    build: (game) => { savedBefore.push(db.writes.length); return fixture(game, NOW); } });
+  assert.deepEqual(savedBefore, [0, 0, 0, 3, 3, 3, 6]);
+});
+
+test("the team-news refresh reports a failure when no game could be re-run", async () => {
+  const { slate, db } = waitingWeek();
+  const { res } = await run({ db, dryRun: false, body: { injuryRefresh: true }, resolveContext: () => ({ ...context, games: slate }),
+    build: () => { throw new Error("Stored odds missing"); } });
+  assert.equal(res.statusCode, 502);
+  assert.match(res.body.reason, /Stored odds missing/);
+  assert.deepEqual(db.writes, []);
+});

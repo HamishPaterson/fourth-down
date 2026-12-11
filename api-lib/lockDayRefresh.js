@@ -53,7 +53,10 @@ export async function runRefreshBatches({ refresh, secret = process.env.CRON_SEC
     }
     processed += Number(last.body.processed) || 0;
     if (last.body.complete) return { status: last.body.status === "waiting" ? "waiting" : "complete", week: last.body.week, batches, processed };
+    // A game that just failed is left for the next cron rather than asked for again straight away.
+    if (last.body.failures?.length) break;
     if (clock() - started >= budgetMs) break;
   }
-  return { status: "partial", week: last?.body?.week, batches, processed, remaining: last?.body?.remaining };
+  return { status: "partial", week: last?.body?.week, batches, processed, remaining: last?.body?.remaining,
+    ...(last?.body?.failures?.length ? { failures: last.body.failures } : {}) };
 }

@@ -213,8 +213,9 @@ export function createPredictionRefreshHandler(overrides = {}) {
       let reused = 0;
       let selected = 0, remaining = 0;
       const processedGames = [];
+      const failures = [], saved = [];
       for (let index = 0; index < context.games.length; index += 3) {
-        generated.push(...await Promise.all(context.games.slice(index, index + 3).map(async (game) => {
+        const slice = await Promise.all(context.games.slice(index, index + 3).map(async (game) => {
           const existing = prior.get(identity(game));
           if (injuryRefresh) {
             const due = existing?.authoritative && !existing.frozenAt && !existing.actualWinner && !existing.gradedAt &&
@@ -225,14 +226,13 @@ export function createPredictionRefreshHandler(overrides = {}) {
             if (!due) { reused++; return null; }
             if (selected >= injuryBatchLimit || (selected > 0 && clock() - startedAt >= INJURY_REFRESH_START_BUDGET_MS)) { remaining++; return null; }
             selected++;
-            processedGames.push(game);
-            repriced.set(identity(game), existing.generatedAt);
             try {
               const snapshot = await generate(game);
               if (predictionMissingExternalFactors(snapshot)) throw new Error("Missing current active external-factor evidence");
-              return snapshot;
+              validatePredictionRefreshBatch([snapshot], { ...context, games: [game] }, getNow());
+              return { game, snapshot, repriceGeneratedAt: existing.generatedAt };
             } catch (error) {
-              throw new Error(`${game.away} at ${game.home}: ${error instanceof Error ? error.message : "Prediction generation failed"}`, { cause: error });
+              return { game, error };
             }
           }
           const currentEvent = findOddsForGame(odds?.events, game);
@@ -279,22 +279,31 @@ export function createPredictionRefreshHandler(overrides = {}) {
           } catch (error) {
             throw new Error(`${game.away} at ${game.home}: ${error instanceof Error ? error.message : "Prediction generation failed"}`, { cause: error });
           }
-        })));
-      }
-      const snapshots = generated.filter(Boolean);
-      const batchContext = { ...context, games: processedGames };
-      validatePredictionRefreshBatch(snapshots, batchContext, getNow());
-      if (injuryRefresh) {
-        const pickOf = (p) => p.fourthDownAwayWinProbability >= p.fourthDownHomeWinProbability ? p.awayCode : p.homeCode;
-        if (!dryRun) {
-          for (const snapshot of snapshots) {
-            const key = `${snapshot.awayCode}:${snapshot.homeCode}`;
-            await save(client, snapshot, getNow(), { repriceGeneratedAt: repriced.get(key) });
+        }));
+        if (!injuryRefresh) { generated.push(...slice); continue; }
+        // Each game is saved as soon as its group is ready, and a game that fails is left for the next
+        // run. Nothing used to be saved until every game had finished, so one refused provider call or a
+        // slow finish threw away every game; on 10 Dec 2026 the Thursday pick never locked.
+        for (const entry of slice.filter(Boolean)) {
+          try {
+            if (entry.error) throw entry.error;
+            if (!dryRun) await save(client, entry.snapshot, getNow(), { repriceGeneratedAt: entry.repriceGeneratedAt });
+            saved.push(entry.snapshot);
+          } catch (error) {
+            const reason = `${entry.game.away} at ${entry.game.home}: ${error instanceof Error ? error.message : "Prediction generation failed"}`;
+            console.error("Team-news refresh skipped a game:", reason);
+            failures.push(reason);
           }
         }
+      }
+      if (failures.length && !saved.length) throw new Error(failures.join("; "));
+      const snapshots = injuryRefresh ? saved : generated.filter(Boolean);
+      if (injuryRefresh) {
+        remaining += failures.length;
+        const pickOf = (p) => p.fourthDownAwayWinProbability >= p.fourthDownHomeWinProbability ? p.awayCode : p.homeCode;
         return res.status(200).json({
           status: dryRun ? "dry run" : "tentative picks updated", dryRun, injuryRefresh, season: context.season, week: context.week,
-          processed: snapshots.length, remaining, complete: remaining === 0, reused, writes: dryRun ? 0 : snapshots.length,
+          processed: snapshots.length, remaining, complete: remaining === 0, reused, writes: dryRun ? 0 : snapshots.length, failures,
           thinSampleFlags: snapshots.flatMap((snapshot) => thinSampleFlags(snapshot)),
           updates: snapshots.map((snapshot) => {
             const before = prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`);
@@ -303,6 +312,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
           }),
         });
       }
+      const batchContext = { ...context, games: processedGames };
+      validatePredictionRefreshBatch(snapshots, batchContext, getNow());
       if (!dryRun) {
         for (const snapshot of snapshots) {
           if (prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`) !== snapshot) {
