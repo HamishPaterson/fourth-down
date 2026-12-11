@@ -22,7 +22,7 @@ import { isQualifiedBestBet, selectTdModelPick } from "../services/bestBetsServi
 import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "../services/gameResults.js";
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
-import { finalReportAt, pickIsFinal } from "../services/pickStatus.js";
+import { picksLockAt, pickIsFinal } from "../services/pickStatus.js";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
@@ -322,7 +322,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
       {predictions.some((row) => row.modelError === PICKS_FAILED) && <p className="schedule-status" role="alert">{PICKS_FAILED}</p>}
 
-      <LockTimeline predictions={predictions} />
+      <PicksLockNote predictions={predictions} />
 
       {recap && <WeekRecap recap={recap} week={week} />}
 
@@ -2236,58 +2236,20 @@ function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
 }
 
-// Under the heading while any upcoming pick can still change (owner, 2026-12-09): picks aren't final,
-// but on current data this is how we'd swing. One dot per final injury report this week, filled once
-// every pick waiting on it has locked in.
-function tentativePicks(predictions, now) {
-  return predictions.filter((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
-    Date.parse(row.kickoff) > now && !pickIsFinal(row));
-}
-
-function lockReports(predictions, now) {
-  const reports = new Map();
-  for (const row of predictions) {
-    if (hasFinalResult(row) || !normalizeTeamCode(row.fourthDownPick) || !(Date.parse(row.kickoff) > now)) continue;
-    const at = finalReportAt(row.kickoff);
-    if (!at) continue;
-    const report = reports.get(at) || { at, locked: true };
-    report.locked = report.locked && pickIsFinal(row);
-    reports.set(at, report);
-  }
-  return [...reports.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-}
-
-function LockTimeline({ predictions }) {
+// Under the heading until the week's picks lock, all at once, before Thursday night's game
+// (pickStatus.js; owner, 2026-12-11). Nothing once they're locked: every pick shows its padlock.
+function PicksLockNote({ predictions }) {
   const [now] = useState(() => Date.now());
-  if (!tentativePicks(predictions, now).length) return null;
-  const reports = lockReports(predictions, now);
-  return (
-    <div className="lock-timeline" role="note">
-      <span className="lock-timeline-label">Picks lock as injury reports land</span>
-      <ol className="lock-timeline-steps">
-        {reports.map((report) => {
-          const when = formatKickoff(new Date(report.at));
-          return (
-            <li key={report.at} className={report.locked ? "locked" : ""}
-              title={report.locked ? `Locked in after the ${when} report` : `Locks after the ${when} report`}>
-              <span className="lock-timeline-dot" aria-hidden="true" />
-              <span className="visually-hidden">{report.locked ? "Locked in after the " : "Locks after the "}</span>
-              {new Date(report.at).toLocaleDateString(undefined, { weekday: "short" })}
-              <span className="visually-hidden"> report ({when})</span>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
+  const open = predictions.find((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
+    Date.parse(row.kickoff) > now && !pickIsFinal(row, now));
+  if (!open) return null;
+  return <p className="lock-timeline" role="note">All picks lock {formatKickoff(picksLockAt(open.kickoff))}, before Thursday night's game. Until then, they can change.</p>;
 }
 
-// Picks are a lean until their game's final injury report, then locked in (pickStatus.js).
 function PickStatusTag({ prediction }) {
   const [now] = useState(() => Date.now());
-  const started = Date.parse(prediction?.kickoff) <= now;
-  const locked = started || pickIsFinal(prediction);
-  const label = started ? "Locked in: the game has started" : locked ? "Locked in after the final injury report" : "How we're leaning: locks after the final injury report";
+  const locked = pickIsFinal(prediction, now);
+  const label = locked ? "Locked in: this pick won't change" : `Not locked yet: locks ${formatKickoff(picksLockAt(prediction.kickoff))}`;
   return (
     <span className={`pick-lock${locked ? " locked" : ""}`} title={label}>
       {locked ? <Lock size={18} aria-hidden="true" /> : <LockOpen size={18} aria-hidden="true" />}
@@ -2297,16 +2259,15 @@ function PickStatusTag({ prediction }) {
 }
 
 function TeamNewsNote({ prediction }) {
+  const [now] = useState(() => Date.now());
   if (hasFinalResult(prediction)) return null;
   const made = new Date(prediction.generatedAt);
   const when = Number.isNaN(made.getTime()) ? null : formatKickoff(made);
-  const report = finalReportAt(prediction.kickoff);
-  const reportWhen = report ? formatKickoff(new Date(report)) : null;
   return (
     <p className="team-news-note">
-      {pickIsFinal(prediction)
-        ? "Locked in after the NFL's final injury report for this game. This pick won't change."
-        : `Our current lean${when ? `, based on team news up to ${when}` : ""}. If injury news changes the picture, so will this pick. It locks in after the NFL's final injury report${reportWhen ? ` (${reportWhen})` : ""}.`}
+      {pickIsFinal(prediction, now)
+        ? `Locked in${when ? `, based on team news up to ${when}` : ""}. This pick won't change, even if a player is ruled out later.`
+        : `Our early pick${when ? `, based on team news up to ${when}` : ""}. It can change until all picks lock ${formatKickoff(picksLockAt(prediction.kickoff))}.`}
     </p>
   );
 }

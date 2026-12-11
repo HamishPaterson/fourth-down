@@ -2,7 +2,7 @@ import process from "node:process";
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { createCachedSchedule, sharedScheduleLoader, SCHEDULE_SHARED_TTL_MS, SCHEDULE_SHARED_STALE_MS, createPredictionRefreshHandler, INJURY_REFRESH_START_BUDGET_MS, predictionRefreshContext, validatePredictionRefreshBatch } from "./predictionRefresh.js";
-import { finalReportAt, pickIsFinal } from "../src/services/pickStatus.js";
+import { pickIsFinal } from "../src/services/pickStatus.js";
 import { validateWeeklyOpponentNetwork, loadWeeklyOpponentNetwork, NFL_TEAMS, createOpponentNetworkHandler } from "../api/nfl/opponent-network.js";
 import { completePrediction, personnelSignature, retainPrediction } from "./predictionEligibility.js";
 import { predictionFeatureStatus, PREDICTION_FEATURE_VERSION, MATCHUP_INTELLIGENCE_SCHEMA_VERSION } from "../src/services/predictionFeatures.js";
@@ -943,10 +943,10 @@ test("late injury refresh re-runs only games more than an hour away, with each g
   const weekend = [
     { ...games[0], sourceDate: at(-40) },   // Thursday night: already played
     { ...games[1], sourceDate: at(0.5) },   // kicks off in 30 minutes
-    { ...games[2], sourceDate: at(20) },    // Sunday
-    { ...games[3], sourceDate: at(44) },    // Monday
+    { ...games[2], sourceDate: at(200) },   // next week, not locked yet
+    { ...games[3], sourceDate: at(224) },
   ];
-  const old = new Date(NOW.getTime() - 30 * 3600000); // before the final injury reports, so still tentative
+  const old = new Date(NOW.getTime() - 30 * 3600000); 
   const saved = weekend.map((game) => ({ ...fixture(game, old), authoritative: true }));
   saved[0].actualWinner = saved[0].homeCode;
   let cutoffs = null;
@@ -957,7 +957,7 @@ test("late injury refresh re-runs only games more than an hour away, with each g
   });
   assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
   assert.equal(res.body.injuryRefresh, true);
-  assert.equal(res.body.processed, 2, "only the Sunday and Monday games");
+  assert.equal(res.body.processed, 2, "only the games whose week is still open");
   assert.equal(res.body.reused, 2);
   assert.equal(cutoffs.get(`${weekend[2].away}:${weekend[2].home}`), weekend[2].sourceDate);
   assert.deepEqual(db.writes, []);
@@ -965,7 +965,7 @@ test("late injury refresh re-runs only games more than an hour away, with each g
 
 test("late injury refresh leaves a game alone when it was refreshed in the last two hours, and can't prepare the Multi", async () => {
   const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
-  const weekend = [{ ...games[2], sourceDate: at(20) }];
+  const weekend = [{ ...games[2], sourceDate: at(200) }];
   const recent = new Date(NOW.getTime() - 3600000);
   const { res } = await run({ db: database([{ ...fixture(weekend[0], recent), authoritative: true }]), body: { injuryRefresh: true },
     resolveContext: () => ({ ...context, games: weekend }) });
@@ -975,40 +975,34 @@ test("late injury refresh leaves a game alone when it was refreshed in the last 
   assert.equal(refused.res.statusCode, 400);
 });
 
-test("a tentative pick is replaced with fresh team news; a final pick is never re-run (owner, 2026-12-09)", async () => {
-  const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
-  const weekend = [{ ...games[2], sourceDate: at(20) }, { ...games[3], sourceDate: at(44) }];
-  const report = (game) => Date.parse(finalReportAt(game.sourceDate));
-  // The first was made before its final injury report (tentative); the second just after it (final).
-  const saved = [
-    { ...fixture(weekend[0], new Date(report(weekend[0]) - 3600000)), authoritative: true },
-    { ...fixture(weekend[1], new Date(report(weekend[1]) + 60000)), authoritative: true },
-  ];
-  assert.equal(pickIsFinal(saved[0]), false);
-  assert.equal(pickIsFinal(saved[1]), true);
-  const { res, db } = await run({
-    db: database(saved), dryRun: false, body: { injuryRefresh: true },
-    resolveContext: () => ({ ...context, cutoff: at(-40), games: weekend }),
-    createGenerator: () => async (game) => fixture(game, NOW),
-  });
-  assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
-  assert.equal(res.body.status, "tentative picks updated");
-  assert.ok(Array.isArray(res.body.thinSampleFlags), "thin-sample check runs on every tentative update");
-  assert.equal(res.body.processed, 1, "only the tentative pick is re-run");
-  assert.equal(res.body.reused, 1);
-  assert.deepEqual(db.writes, ["prediction_snapshots"]);
-  const stored = db.rows.map(databaseToSnapshot);
-  const updated = stored.find((s) => s.awayCode === weekend[0].away);
-  assert.equal(updated.generatedAt, NOW.toISOString());
-  assert.equal(pickIsFinal(updated), true, "made after its final report, so it is now final");
-  assert.equal(stored.find((s) => s.awayCode === weekend[1].away).generatedAt, saved[1].generatedAt);
+test("picks are replaced with fresh team news until the week locks, and never after (owner, 2026-12-11)", async () => {
+  const lock = new Date("2026-10-15T00:00:00Z"); // Thursday 10 am Brisbane
+  const week = [{ ...games[2], sourceDate: "2026-10-16T00:15:00Z" }, { ...games[3], sourceDate: "2026-10-18T17:00:00Z" }];
+  const refreshAt = async (now) => {
+    const saved = week.map((game) => ({ ...fixture(game, new Date(lock.getTime() - 30 * 3600000)), authoritative: true }));
+    const { res, db } = await run({ db: database(saved), dryRun: false, body: { injuryRefresh: true }, getNow: () => now,
+      resolveContext: () => ({ ...context, cutoff: week[0].sourceDate, games: week }),
+      createGenerator: () => async (game) => fixture(game, now) });
+    assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
+    return { body: res.body, writes: db.writes.length };
+  };
+  const before = await refreshAt(new Date(lock.getTime() - 3600000));
+  assert.equal(before.body.processed, 2);
+  assert.ok(Array.isArray(before.body.thinSampleFlags), "thin-sample check runs on every tentative update");
+  assert.equal(before.writes, 2);
+  for (const later of [0, 2, 15, 50]) {
+    const after = await refreshAt(new Date(lock.getTime() + later * 3600000));
+    assert.equal(after.writes, 0, `${later} hours after the lock`);
+    assert.equal(after.body.processed, 0);
+    assert.equal(after.body.complete, true);
+  }
 });
 
 test("tentative picks are updated before the Multi lock too", async () => {
   const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
-  const weekend = [{ ...games[2], sourceDate: at(60) }];
+  const weekend = [{ ...games[2], sourceDate: at(200) }];
   const saved = [{ ...fixture(weekend[0], new Date(NOW.getTime() - 3 * 3600000)), authoritative: true }];
-  assert.equal(pickIsFinal(saved[0]), false);
+  assert.equal(pickIsFinal(saved[0], NOW.getTime()), false);
   const { res, generated } = await run({ db: database(saved), body: { injuryRefresh: true },
     resolveContext: () => ({ ...context, cutoff: at(50), games: weekend }) });
   assert.equal(res.statusCode, 200, res.body?.reason);
@@ -1018,7 +1012,7 @@ test("tentative picks are updated before the Multi lock too", async () => {
 
 test("late injury refresh re-runs every due game in one call, not two at a time (owner, 2026-12-09)", async () => {
   const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
-  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(20 + index) }));
+  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(200 + index) }));
   const old = new Date(NOW.getTime() - 30 * 3600000);
   const { res, loads } = await run({
     db: database(weekend.map((game) => ({ ...fixture(game, old), authoritative: true }))), body: { injuryRefresh: true },
@@ -1034,7 +1028,7 @@ test("late injury refresh re-runs every due game in one call, not two at a time 
 
 test("late injury refresh stops starting games once its time budget is spent, leaving the rest for the next call", async () => {
   const at = (hours) => new Date(NOW.getTime() + hours * 3600000).toISOString();
-  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(20 + index) }));
+  const weekend = games.slice(0, 4).map((game, index) => ({ ...game, sourceDate: at(200 + index) }));
   const old = new Date(NOW.getTime() - 30 * 3600000);
   let elapsed = 0;
   const { res } = await run({
@@ -1078,8 +1072,8 @@ test("the refresh schedule comes from the shared cache, kept up to three days an
 // 10 Dec 2026: no team-news run saved anything after lock morning, so the Thursday pick was never
 // re-run after its final injury report and never locked. One failing game lost the whole run.
 function waitingWeek() {
-  const slate = games.slice(0, 7).map((game) => ({ ...game, sourceDate: new Date(NOW.getTime() + 20 * 3600000).toISOString() }));
-  const old = new Date(NOW.getTime() - 30 * 3600000); // before the final injury report, so still waiting
+  const slate = games.slice(0, 7).map((game) => ({ ...game, sourceDate: new Date(NOW.getTime() + 200 * 3600000).toISOString() }));
+  const old = new Date(NOW.getTime() - 30 * 3600000); 
   return { slate, db: database(slate.map((game) => ({ ...fixture(game, old), authoritative: true }))) };
 }
 

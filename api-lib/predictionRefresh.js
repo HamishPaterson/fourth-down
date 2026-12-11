@@ -166,10 +166,9 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const now = getNow();
       const dryRun = req.method !== "POST" || req.body?.dryRun !== false;
       const sourceGames = await readSchedule(dataset.season, { deadline: Date.now() + 55000 });
-      // Injury refresh: picks are tentative until their game's final injury report (pickStatus.js).
-      // A tentative pick more than an hour from kickoff is re-run with current team news, at most
-      // every two hours, and the new prediction replaces it. The first re-run after the final report
-      // is the final pick and is never re-run. Started, graded and frozen games are never touched.
+      // Injury refresh: picks are tentative until the whole week locks, before Thursday night's game
+      // (pickStatus.js). Until then each pick is re-run with current team news, at most every two
+      // hours, and the new prediction replaces it. A locked pick is never re-run. Started, graded and frozen games are never touched.
       const injuryRefresh = req.body?.injuryRefresh === true;
       if (injuryRefresh && req.body?.prepareWeeklyLock === true) return res.status(400).json({ error: "Injury refresh can't prepare the Multi" });
       const context = await resolveContext(sourceGames, now, undefined, { afterFirstKickoff: injuryRefresh });
@@ -219,7 +218,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
           const existing = prior.get(identity(game));
           if (injuryRefresh) {
             const due = existing?.authoritative && !existing.frozenAt && !existing.actualWinner && !existing.gradedAt &&
-              !pickIsFinal(existing) &&
+              !pickIsFinal(existing, now.getTime()) &&
               Date.parse(existing.kickoff) === Date.parse(game.sourceDate) &&
               Date.parse(game.sourceDate) > now.getTime() + INJURY_REFRESH_MIN_LEAD_MS &&
               !(Date.parse(existing.generatedAt) >= now.getTime() - INJURY_REFRESH_MIN_AGE_MS);
@@ -308,7 +307,7 @@ export function createPredictionRefreshHandler(overrides = {}) {
           updates: snapshots.map((snapshot) => {
             const before = prior.get(`${snapshot.awayCode}:${snapshot.homeCode}`);
             return { game: `${snapshot.awayCode} at ${snapshot.homeCode}`, pick: pickOf(snapshot), previousPick: pickOf(before),
-              final: pickIsFinal(snapshot), probabilities: [snapshot.fourthDownAwayWinProbability, snapshot.fourthDownHomeWinProbability] };
+              final: pickIsFinal(snapshot, now.getTime()), probabilities: [snapshot.fourthDownAwayWinProbability, snapshot.fourthDownHomeWinProbability] };
           }),
         });
       }

@@ -688,13 +688,7 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 /* Team-news disclaimer under a prediction */
 .pick-lock { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(232, 64, 46, .18); color: #FF6B5B; }
 .pick-lock.locked { background: rgba(34, 160, 97, .2); color: #6EE7A0; }
-.lock-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 16px; color: var(--fd-muted); font-size: 13px; }
-.lock-timeline-steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
-.lock-timeline-steps li { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-.lock-timeline-steps li + li::before { content: ""; width: 18px; height: 1px; margin: 0 8px; background: currentColor; opacity: .35; }
-.lock-timeline-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
-.lock-timeline-steps li.locked { color: #6EE7A0; }
-.lock-timeline-steps li.locked .lock-timeline-dot { background: currentColor; }
+.lock-timeline { margin: -4px 0 16px; color: var(--fd-muted); font-size: 13px; }
 .team-news-note { position: relative; z-index: 2; margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(0,0,0,.28); color: var(--fd-text, #F3F0E8); font-size: 14px; line-height: 1.5; }
 .predictions-game-card .team-news-note { margin: 12px 0; }
 .late-news-update { position: relative; z-index: 2; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,196,0,.35); background: rgba(255,196,0,.08); font-size: 13px; line-height: 1.45; }

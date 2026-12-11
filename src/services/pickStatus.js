@@ -1,44 +1,21 @@
-// Picks are tentative until the NFL's final injury report for their game is out (owner, 2026-12-09).
-// The week's picks are first made on Tuesday or Wednesday (Brisbane), before any injury report.
-// They're re-run with fresh team news and replaced while tentative. The first re-run made after the
-// game's final injury report is the final pick: it isn't re-run again, and it's the one graded.
-//
-// The final report, with game statuses (Out, Doubtful, Questionable), comes out in the afternoon
-// US Eastern time: the day before a Thursday game, and two days before a Saturday, Sunday or
-// Monday game. 5pm Eastern leaves time for it to reach the injury feeds.
-const EASTERN = "America/New_York";
-const REPORT_HOUR_ET = 17;
+// Every pick in a week locks at once, before Thursday night's game (owner, 2026-12-11): different
+// lock times for different games were too confusing. The lock is 10 am Thursday Brisbane (00:00 UTC),
+// the same cutoff as the Weekly Multi. Until then picks are re-run with fresh odds and team news;
+// from then on no pick changes, and the saved pick is the one graded. It goes by the clock, not by a
+// job having run, so a missed refresh can never leave a pick unlocked.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const THURSDAY = 4;
 
-function easternParts(ms) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-    timeZone: EASTERN, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short",
-    hour: "2-digit", minute: "2-digit", hour12: false,
-  }).formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
-  return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), weekday: parts.weekday,
-    hour: Number(parts.hour) % 24, minute: Number(parts.minute) };
-}
-
-// Eastern wall-clock time on a given Eastern date, as a UTC timestamp.
-function easternTime(year, month, day, hour) {
-  const guess = Date.UTC(year, month - 1, day, hour);
-  const seen = easternParts(guess);
-  const offset = Date.UTC(seen.year, seen.month - 1, seen.day, seen.hour, seen.minute) - guess;
-  return guess - offset;
-}
-
-export function finalReportAt(kickoff) {
+// The lock for the week a game belongs to: the last Thursday 00:00 UTC at or before kickoff.
+export function picksLockAt(kickoff) {
   const ms = Date.parse(kickoff);
   if (!Number.isFinite(ms)) return null;
-  const { year, month, day, weekday } = easternParts(ms);
-  const daysBefore = weekday === "Thu" ? 1 : 2;
-  const reportDay = new Date(Date.UTC(year, month - 1, day - daysBefore));
-  const at = easternTime(reportDay.getUTCFullYear(), reportDay.getUTCMonth() + 1, reportDay.getUTCDate(), REPORT_HOUR_ET);
-  return new Date(Math.min(at, ms)).toISOString();
+  const midnight = Math.floor(ms / DAY_MS) * DAY_MS;
+  const daysSinceThursday = (new Date(midnight).getUTCDay() - THURSDAY + 7) % 7;
+  return new Date(midnight - daysSinceThursday * DAY_MS).toISOString();
 }
 
-// A pick is final once it was made at or after its game's final injury report.
-export function pickIsFinal(prediction) {
-  const report = finalReportAt(prediction?.kickoff);
-  const made = Date.parse(prediction?.generatedAt);
-  return Boolean(report) && Number.isFinite(made) && made >= Date.parse(report);
+export function pickIsFinal(prediction, now = Date.now()) {
+  const lock = picksLockAt(prediction?.kickoff);
+  return Boolean(lock) && Number(now) >= Date.parse(lock);
 }

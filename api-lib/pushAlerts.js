@@ -13,7 +13,7 @@ export function pushAlertsConfig(env = process.env) {
 
 export const ALERTS = {
   "picks-ready": ({ season, week }) => ({ key: `picks:${season}:${week}`,
-    payload: { title: `Week ${week}: here's how we're leaning`, body: "Our early picks are in. Each one locks in after that game's final injury report.", url: "/", tag: `picks-${week}` } }),
+    payload: { title: `Week ${week}: early picks are in`, body: "They can change with team news until they all lock, before Thursday night's game.", url: "/", tag: `picks-${week}` } }),
   "lock-picks": ({ season, week }) => ({ key: `lock-picks:${season}:${week}`,
     payload: { title: `Lock in your Week ${week} picks`, body: "Pick a winner for every game, then lock them in on My Picks. Picks also lock at kickoff.", url: "/?page=my-picks", tag: `lock-picks-${week}` } }),
   "multi-locked": ({ season, week }) => ({ key: `multi:${season}:${week}`,

@@ -1,8 +1,8 @@
 // Tentative-pick updates, run by Vercel's own crons (vercel.json, action=late-news-refresh).
 //
-// Picks are tentative until their game's final injury report (src/services/pickStatus.js). Each
-// tentative pick still more than an hour from kickoff is re-run with current team news and the new
-// prediction replaces it; the first re-run after the final report is the final pick. Crons fire in
+// All of a week's picks lock together, 10 am Thursday Brisbane (src/services/pickStatus.js). Until
+// then each pick is re-run with current team news and the new prediction replaces it; after the lock
+// these runs change nothing until the next week's picks are out. Crons fire in
 // two hours of each day (Brisbane noon and 1 am, Hobby fires anywhere in the hour). Lock morning
 // (Thursday 6–11am Brisbane) is left to the lock-day refresh. Each call re-runs every due game, three at
 // a time, until its time budget is spent (predictionRefresh.js); a game is re-run at most every two hours.
