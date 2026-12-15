@@ -148,6 +148,25 @@ test("conflicting ownership/slots and a player duplicated across base roles are 
   assert.equal(multiple.available, false);
 });
 
+test("one man listed first at two spots plays one, and the next man starts at the other (Detroit, 15 Dec 2026)", () => {
+  // Larry Borom was first at left and right tackle, which blocked the whole league's weekly update.
+  const line = (extra) => extract([...fullRoster().filter((entry) => entry.pos_abb !== "RT"),
+    row("LT", "RT", 7, 1, { gsis_id: "gsis-LT" }), ...extra]).KC;
+  const lineup = line([row("miller", "RT", 7, 2), row("cochran", "RT", 7, 3)]);
+  assert.deepEqual(lineup.issues, []);
+  assert.equal(lineup.available, true);
+  assert.equal(validDepthLineup(lineup, 6, 2026), true);
+  assert.equal(lineup.offensiveLineStarters, 5);
+  assert.deepEqual(lineup.players.filter((player) => ["LT", "RT"].includes(player.sourcePosition))
+    .map((player) => [player.playerId, player.sourcePosition]), [["LT", "LT"], ["miller", "RT"]]);
+  // The next man must not already be starting elsewhere on the line.
+  const guardNext = line([row("LG", "RT", 7, 2, { gsis_id: "gsis-LG" }), row("cochran", "RT", 7, 3)]);
+  assert.ok(guardNext.players.some((player) => player.playerId === "cochran" && player.sourcePosition === "RT"));
+  // Nobody behind him, or two men tied: still refused.
+  assert.equal(line([]).available, false);
+  assert.equal(line([row("a", "RT", 7, 2), row("b", "RT", 7, 2)]).available, false);
+});
+
 test("cutoffs require timezone-aware dated regular-season games and use the first kickoff", () => {
   const games = [
     { season: 2026, week: 2, date: cutoffs[2], postseason: false },

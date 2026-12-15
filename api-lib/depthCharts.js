@@ -73,6 +73,7 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
     const snapshot = eligible.filter((row) => team(row.team || row.club_code) === code && timestamp(row.dt) === snapshotTime);
     const issues = new Set();
     const slots = new Map();
+    const bySlot = new Map(); // everyone listed at each slot, for a starter listed at two
     const roster = new Map();
     const ambiguousRoles = new Set();
     const supplementalIds = new Set();
@@ -116,6 +117,7 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
         issues.add("Conflicting player role or status");
       }
       if (kickerRole) continue;
+      bySlot.set(key, [...(bySlot.get(key) || []), player]);
       const previous = slots.get(key);
       if (!previous || rank < previous.rank) slots.set(key, player);
       else if (rank === previous.rank && JSON.stringify(player) !== JSON.stringify(previous)) issues.add("Conflicting depth slot");
@@ -134,9 +136,20 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
       player.position === "FB");
     const base = declared.filter((player) => !supplemental.includes(player));
     const unique = new Map();
+    const startingIds = new Set(base.map((player) => player.playerId));
     for (const player of base) {
-      if (unique.has(player.playerId)) issues.add("Player occupies multiple base slots");
-      unique.set(player.playerId, player);
+      const first = unique.get(player.playerId);
+      if (!first) { unique.set(player.playerId, player); continue; }
+      // A short-handed team sometimes lists one man first at two spots (Detroit's Larry Borom at left
+      // and right tackle, 15 Dec 2026). He can only play one: he keeps the first listed, and the next
+      // man at the other spot starts there. Without a clear next man the chart is still refused.
+      const next = first.group === player.group && first.formation === player.formation
+        ? bySlot.get(`${player.formation}:${player.slot}`).filter((candidate) => candidate.group === player.group &&
+          candidate.rank > player.rank && !startingIds.has(candidate.playerId)).sort((a, b) => a.rank - b.rank)
+        : [];
+      if (!next.length || next[1]?.rank === next[0].rank) { issues.add("Player occupies multiple base slots"); continue; }
+      startingIds.add(next[0].playerId);
+      unique.set(next[0].playerId, next[0]);
     }
     const players = [...unique.values()];
     const counts = Object.fromEntries(Object.keys(GROUPS).map((key) => [
