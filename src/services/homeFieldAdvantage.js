@@ -54,7 +54,7 @@ const HFA_BASE = {
   LAC: 0.35,
 };
 
-const DEFAULT_HFA = 1.5;
+export const DEFAULT_HFA = 1.5;
 
 // Time zone offset relative to Eastern (ET = 0, CT = -1, MT = -2, PT = -3).
 const TEAM_TZ = {

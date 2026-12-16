@@ -80,7 +80,8 @@ export function thinSampleFlags(snapshot, { ratings = PLAYER_RATINGS } = {}) {
 
   const external = payload.externalFactors2026;
   const venue = external?.venue;
-  if (external?.active && venue && Math.min(finite(venue.homeN) ?? 0, finite(venue.awayN) ?? 0) < VENUE_MIN_GAMES) {
+  // Only predictions saved before the team venue effect was dropped (2026-12-16) can lean on it.
+  if (external?.active && venue && venue.source !== "fixed-venue-edge" && Math.min(finite(venue.homeN) ?? 0, finite(venue.awayN) ?? 0) < VENUE_MIN_GAMES) {
     const adjustment = finite(external.totalExternalAdjustment) ?? 0;
     const base = finite(external.baseModelMargin);
     const flipped = external.winnerFlippedByExternal === true ||

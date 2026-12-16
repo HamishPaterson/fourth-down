@@ -8,16 +8,17 @@
 // in-memory per week using only games completed before the target week.
 //
 // Double-counting rules enforced here:
-// - Team venue effects are measured relative to the pre-game expectation
-//   (market margin preferred), which already prices travel/rest/weather, so the
-//   venue term is net of separately modelled factors.
+// - Home field is the fixed venue edge (homeFieldAdvantage.js). Each team's own
+//   2026 home and visitor results are tracked in the dataset but not applied:
+//   over 2,036 games from 2010-2025 each such point was worth 0.00 (+/- 0.16), and
+//   on 1,710 games from 2016-2025 the fixed edges picked 1,136 winners against 1,120.
 // - Rest uses the relative rest differential only; absolute post-bye/extended
 //   rest effects are tracked in the dataset but not added on top (same games).
 // - Weather applies only the delta between the blended static+dynamic total
 //   effect and the static effect already applied by the scoring simulation.
 
 import { getStadium, resolveStadium } from "./stadiums.js";
-import { travelPenalty } from "./homeFieldAdvantage.js";
+import HFA_BASE, { DEFAULT_HFA, travelPenalty } from "./homeFieldAdvantage.js";
 import { isCurrentModelIdentity } from "./modelIdentity.js";
 
 // Enabled with the reviewed final combined margin cap; individual factors are unchanged.
@@ -443,17 +444,12 @@ export function computeExternalAdjustments2026(dataset, { away, home, kickoff, w
       variance: { ...variance, note: varianceNote } };
   }
 
-  const league = dataset.league;
   const factors = dataset.factors;
   const homeTeam = dataset.teams?.[homeCode];
   const awayTeam = dataset.teams?.[awayCode];
 
-  // Venue: shrunk league home margin + each team's shrunk deviation from the
-  // league vs-expectation baseline. Negative venue effects are allowed.
   const leagueHfa = factors.homeFieldAdvantage.derived;
-  const homeDev = (homeTeam?.shrunkHomeEffect ?? league.homeBaselineVsExpectation) - league.homeBaselineVsExpectation;
-  const awayDev = (awayTeam?.shrunkAwayEffect ?? league.awayBaselineVsExpectation) - league.awayBaselineVsExpectation;
-  const venueHomeEdge = leagueHfa + homeDev - awayDev;
+  const venueHomeEdge = HFA_BASE[homeCode] ?? DEFAULT_HFA;
 
   // Timezone travel (away team crossing 2+ zones). Distance itself is not
   // applied: 2026 evidence is non-monotonic. Falls back to the static travel
@@ -508,6 +504,7 @@ export function computeExternalAdjustments2026(dataset, { away, home, kickoff, w
     trace: {
       venue: {
         homePoints: round2(venueHomeEdge),
+        source: "fixed-venue-edge",
         leagueHfa,
         leagueN: factors.homeFieldAdvantage.n,
         homeTeamEffect: homeTeam?.shrunkHomeEffect ?? null,

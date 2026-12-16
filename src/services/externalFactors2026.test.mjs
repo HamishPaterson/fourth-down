@@ -66,3 +66,15 @@ test("unavailable datasets and unsupported weather/travel keep explicit existing
   assert.equal(result.weatherTotalEffect, null);
   assert.equal(result.trace.weather.source, "static-only");
 });
+
+test("home field is the fixed venue edge, whatever a team's own home and visitor results say", () => {
+  const input = structuredClone(dataset);
+  const game = { away: "TB", home: "BAL", week: WEEK, kickoff: "2026-12-31T18:00:00Z", weather: null };
+  const before = computeExternalAdjustments2026(input, game);
+  assert.equal(before.trace.venue.homePoints, 1.9);
+  assert.equal(before.trace.venue.source, "fixed-venue-edge");
+  input.teams.BAL.shrunkHomeEffect = -9;
+  input.teams.TB.shrunkAwayEffect = 9;
+  input.factors.homeFieldAdvantage.derived = -2;
+  assert.equal(computeExternalAdjustments2026(input, game).homeEdge, before.homeEdge);
+});
