@@ -57,6 +57,9 @@ test("tentative picks update every day except lock morning (owner, 2026-12-09)",
   assert.equal(at("2026-12-08T15:20:00Z"), true, "Tuesday night US, before any injury report");
   assert.equal(at("2026-12-10T02:20:00Z"), true, "Thursday noon Brisbane, after the Wednesday report");
   assert.equal(at("2026-12-12T02:20:00Z"), true, "Saturday, after the Friday report");
+  assert.equal(at("2026-12-12T23:20:00Z"), true, "Sunday 9:20 am Brisbane, before the Sunday games lock");
+  assert.equal(at("2026-12-13T23:20:00Z"), true, "Monday 9:20 am Brisbane, before Monday night's game locks");
+  assert.equal(at("2026-12-09T23:20:00Z"), false, "Thursday 9:20 am Brisbane is lock morning");
   assert.equal(at("2026-12-09T19:59:00Z"), true);
   assert.equal(at("2026-12-09T22:00:00Z"), false, "lock morning is left alone");
   assert.equal(at("2026-12-10T00:59:00Z"), false);
@@ -74,8 +77,8 @@ test("the run asks the refresh for late team news only, and does nothing outside
   assert.equal(skipped.status, "skipped");
 });
 
-test("Vercel runs the late team news in two hours a day, away from lock morning", () => {
+test("Vercel runs the late team news in three hours a day, the last just before 10 am Brisbane, away from lock morning", () => {
   const runs = vercel.crons.filter((cron) => cron.path === "/api/nfl/game-stats?action=late-news-refresh");
-  assert.equal(runs.length, 6);
-  assert.deepEqual([...new Set(runs.map((cron) => Number(cron.schedule.split(" ")[1])))], [2, 15]);
+  assert.equal(runs.length, 9);
+  assert.deepEqual([...new Set(runs.map((cron) => Number(cron.schedule.split(" ")[1])))], [2, 15, 23]);
 });

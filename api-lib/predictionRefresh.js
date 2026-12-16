@@ -166,8 +166,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const now = getNow();
       const dryRun = req.method !== "POST" || req.body?.dryRun !== false;
       const sourceGames = await readSchedule(dataset.season, { deadline: Date.now() + 55000 });
-      // Injury refresh: picks are tentative until the whole week locks, before Thursday night's game
-      // (pickStatus.js). Until then each pick is re-run with current team news, at most every two
+      // Injury refresh: each pick is tentative until it locks, 10 am Brisbane the day before its game
+      // (pickStatus.js). Until then it is re-run with current team news, at most every two
       // hours, and the new prediction replaces it. A locked pick is never re-run. Started, graded and frozen games are never touched.
       const injuryRefresh = req.body?.injuryRefresh === true;
       if (injuryRefresh && req.body?.prepareWeeklyLock === true) return res.status(400).json({ error: "Injury refresh can't prepare the Multi" });
@@ -286,6 +286,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
         for (const entry of slice.filter(Boolean)) {
           try {
             if (entry.error) throw entry.error;
+            // The lock can pass while a run is going; a locked pick is never replaced.
+            if (pickIsFinal(entry.snapshot, getNow().getTime())) { reused++; continue; }
             if (!dryRun) await save(client, entry.snapshot, getNow(), { repriceGeneratedAt: entry.repriceGeneratedAt });
             saved.push(entry.snapshot);
           } catch (error) {

@@ -23,6 +23,7 @@ import { isFinalGame, resultGameKey, withGameResult, completedPickLabel } from "
 import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { picksLockAt, pickIsFinal } from "../services/pickStatus.js";
+import { multiLegChanged } from "../services/multiLegChange.js";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
@@ -372,7 +373,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         ))
       )}
 
-      {weeklyParlay?.status !== "none" && <WeeklyParlay parlay={weeklyParlay} week={weeklyParlay?.week} />}
+      {weeklyParlay?.status !== "none" && <WeeklyParlay parlay={weeklyParlay} week={weeklyParlay?.week} predictions={predictions} />}
 
       {!recap && (
       <section className="picks-glance" aria-label="This week at a glance">
@@ -1564,7 +1565,7 @@ function getDecimalOddsValue(bet) {
   return usableDecimalOdds(bet?.decimalOdds, bet?.price);
 }
 
-export function WeeklyParlay({ parlay, week }) {
+export function WeeklyParlay({ parlay, week, predictions = [] }) {
   const legs = parlay?.legs || [];
   const statusLabels = [
     parlay?.generated_late ? "Generated late" : null,
@@ -1657,6 +1658,9 @@ export function WeeklyParlay({ parlay, week }) {
             const result = bet.result || "pending";
             const codes = multiLegTeams(bet);
             const team = resolveBetTeamCode(bet, codes.away, codes.home);
+            const changed = result === "pending" && multiLegChanged({ leg: bet, team, lockedAt: parlay.locked_at || parlay.lock_at,
+              prediction: predictions.find((row) => Number(row.week) === Number(week) &&
+                normalizeTeamCode(row.awayCode) === codes.away && normalizeTeamCode(row.homeCode) === codes.home) });
             return (
             <article
               key={`${bet.market}:${bet.selection}:${bet.sportsbook}`}
@@ -1687,6 +1691,7 @@ export function WeeklyParlay({ parlay, week }) {
                 {result !== "pending" && (
                   <em>{result === "won" ? "Successful" : result === "lost" ? "Failed" : "Push"}</em>
                 )}
+                {changed && <small className="multi-leg-changed">Our prediction for this game has changed since the Multi locked. The leg stays the same.</small>}
               </span>
               <strong className="multi-leg-price">{formatAustralianOdds(bet.decimalOdds, bet.price)}</strong>
               <span className={`pick-row-slant multi-leg-slant${result === "won" ? " pick-row-winner correct" : result === "lost" ? " pick-row-winner missed" : ""}`} aria-hidden="true">
@@ -2236,14 +2241,14 @@ function teamName(code) {
   return TEAM_NAMES[normalizeTeamCode(code)] || code || "Not available";
 }
 
-// Under the heading until the week's picks lock, all at once, before Thursday night's game
-// (pickStatus.js; owner, 2026-12-11). Nothing once they're locked: every pick shows its padlock.
+// Under the heading until the week's last pick locks (pickStatus.js; owner, 2026-12-16), in the
+// reader's own time. Nothing once they're all locked: every pick shows its padlock.
 function PicksLockNote({ predictions }) {
   const [now] = useState(() => Date.now());
-  const open = predictions.find((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
-    Date.parse(row.kickoff) > now && !pickIsFinal(row, now));
-  if (!open) return null;
-  return <p className="lock-timeline" role="note">All picks lock {formatKickoff(picksLockAt(open.kickoff))}, before Thursday night's game. Until then, they can change.</p>;
+  const next = predictions.filter((row) => !hasFinalResult(row) && normalizeTeamCode(row.fourthDownPick) &&
+    Date.parse(row.kickoff) > now && !pickIsFinal(row, now)).map((row) => picksLockAt(row.kickoff)).sort()[0];
+  if (!next) return null;
+  return <p className="lock-timeline" role="note">Each pick locks the day before its game, at {formatLockTime(next)}. Until then, it can change with team news.</p>;
 }
 
 function PickStatusTag({ prediction }) {
@@ -2267,9 +2272,13 @@ function TeamNewsNote({ prediction }) {
     <p className="team-news-note">
       {pickIsFinal(prediction, now)
         ? `Locked in${when ? `, based on team news up to ${when}` : ""}. This pick won't change, even if a player is ruled out later.`
-        : `Our early pick${when ? `, based on team news up to ${when}` : ""}. It can change until all picks lock ${formatKickoff(picksLockAt(prediction.kickoff))}.`}
+        : `Our early pick${when ? `, based on team news up to ${when}` : ""}. It can change until it locks ${formatKickoff(picksLockAt(prediction.kickoff))}.`}
     </p>
   );
+}
+
+function formatLockTime(value) {
+  return new Date(value).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
 function formatKickoff(value) {

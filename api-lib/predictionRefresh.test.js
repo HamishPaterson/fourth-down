@@ -975,27 +975,34 @@ test("late injury refresh leaves a game alone when it was refreshed in the last 
   assert.equal(refused.res.statusCode, 400);
 });
 
-test("picks are replaced with fresh team news until the week locks, and never after (owner, 2026-12-11)", async () => {
-  const lock = new Date("2026-10-15T00:00:00Z"); // Thursday 10 am Brisbane
+test("each pick is replaced with fresh team news until 10 am Brisbane the day before its game, and never after (owner, 2026-12-16)", async () => {
   const week = [{ ...games[2], sourceDate: "2026-10-16T00:15:00Z" }, { ...games[3], sourceDate: "2026-10-18T17:00:00Z" }];
-  const refreshAt = async (now) => {
-    const saved = week.map((game) => ({ ...fixture(game, new Date(lock.getTime() - 30 * 3600000)), authoritative: true }));
-    const { res, db } = await run({ db: database(saved), dryRun: false, body: { injuryRefresh: true }, getNow: () => now,
+  const refreshAt = async (iso, savedAt = iso) => {
+    const times = [iso, savedAt]; // the run starts at the first time and saves at the last
+    const now = new Date(iso);
+    const saved = week.map((game) => ({ ...fixture(game, new Date("2026-10-13T18:00:00Z")), authoritative: true }));
+    const { res, db } = await run({ db: database(saved), dryRun: false, body: { injuryRefresh: true },
+      getNow: () => new Date(times.length > 1 ? times.shift() : times[0]),
       resolveContext: () => ({ ...context, cutoff: week[0].sourceDate, games: week }),
       createGenerator: () => async (game) => fixture(game, now) });
     assert.equal(res.statusCode, 200, res.body?.reason || res.body?.error);
-    return { body: res.body, writes: db.writes.length };
+    return { games: res.body.updates.map((update) => update.game), writes: db.writes.length, body: res.body };
   };
-  const before = await refreshAt(new Date(lock.getTime() - 3600000));
-  assert.equal(before.body.processed, 2);
+  const name = (game) => `${game.away} at ${game.home}`;
+  const before = await refreshAt("2026-10-14T23:00:00Z");
+  assert.deepEqual(before.games, week.map(name), "before Thursday's lock both are re-run");
   assert.ok(Array.isArray(before.body.thinSampleFlags), "thin-sample check runs on every tentative update");
-  assert.equal(before.writes, 2);
-  for (const later of [0, 2, 15, 50]) {
-    const after = await refreshAt(new Date(lock.getTime() + later * 3600000));
-    assert.equal(after.writes, 0, `${later} hours after the lock`);
-    assert.equal(after.body.processed, 0);
+  const afterThursday = await refreshAt("2026-10-15T02:00:00Z");
+  assert.deepEqual(afterThursday.games, [name(week[1])], "Thursday's pick is locked, Sunday's is not");
+  assert.equal(afterThursday.writes, 1);
+  assert.deepEqual((await refreshAt("2026-10-17T23:20:00Z")).games, [name(week[1])], "the hour before Sunday's games lock");
+  for (const iso of ["2026-10-18T00:00:00Z", "2026-10-18T15:00:00Z"]) {
+    const after = await refreshAt(iso);
+    assert.equal(after.writes, 0, iso);
     assert.equal(after.body.complete, true);
   }
+  const late = await refreshAt("2026-10-17T23:59:30Z", "2026-10-18T00:00:10Z");
+  assert.equal(late.writes, 0, "a run that crosses the lock saves nothing");
 });
 
 test("tentative picks are updated before the Multi lock too", async () => {

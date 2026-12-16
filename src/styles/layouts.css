@@ -659,6 +659,7 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .multi-leg-copy { grid-area: copy; display: grid; gap: 3px; min-width: 0; }
 .multi-leg-copy strong { color: var(--fd-text); font-family: var(--fd-display); font-size: 22px; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
 .multi-leg-copy small { color: var(--fd-muted); font-size: 12px; line-height: 1.35; }
+.multi-leg-copy .multi-leg-changed { color: #ffd166; }
 .multi-leg-copy em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .multi-leg.won .multi-leg-copy em { color: #6EE7A0; }
 .multi-leg.lost .multi-leg-copy em { color: #FF8A8A; }

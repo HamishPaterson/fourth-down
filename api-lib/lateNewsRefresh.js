@@ -1,9 +1,9 @@
 // Tentative-pick updates, run by Vercel's own crons (vercel.json, action=late-news-refresh).
 //
-// All of a week's picks lock together, 10 am Thursday Brisbane (src/services/pickStatus.js). Until
-// then each pick is re-run with current team news and the new prediction replaces it; after the lock
-// these runs change nothing until the next week's picks are out. Crons fire in
-// two hours of each day (Brisbane noon and 1 am, Hobby fires anywhere in the hour). Lock morning
+// Each pick locks at 10 am Brisbane the day before its game (src/services/pickStatus.js). Until then
+// it's re-run with current team news and the new prediction replaces it; a locked pick is never
+// touched. Crons fire in three hours of each day (Brisbane noon, 1 am, and 9 am, the last hour before
+// a lock; Hobby fires anywhere in the hour). Lock morning
 // (Thursday 6–11am Brisbane) is left to the lock-day refresh. Each call re-runs every due game, three at
 // a time, until its time budget is spent (predictionRefresh.js); a game is re-run at most every two hours.
 import process from "node:process";
