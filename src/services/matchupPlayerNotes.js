@@ -85,7 +85,11 @@ function rusherMatchup(player, opp, ranks) {
 
 function quarterbackNote(player) {
   const p = player.passing;
-  const parts = [`${player.playerName} has thrown for ${whole(p.yardsPerGame)} yards a game, completing ${share(p.completionRate)} of passes with ${plural(p.touchdowns, "touchdown")} and ${plural(p.interceptions, "interception")}.`];
+  // Only an expected starter can have this few games; a per-game average would mislead.
+  const opening = player.games < MIN_GAMES
+    ? `is expected to start, with only ${plural(player.games, "game")} played this season: ${whole(p.yards)} yards`
+    : `has thrown for ${whole(p.yardsPerGame)} yards a game`;
+  const parts = [`${player.playerName} ${opening}, completing ${share(p.completionRate)} of passes with ${plural(p.touchdowns, "touchdown")} and ${plural(p.interceptions, "interception")}.`];
   if (finite(p.sackRate)) parts.push(`${lastName(player.playerName)} has been sacked on ${(p.sackRate * 100).toFixed(1)}% of dropbacks.`);
   return parts.join(" ");
 }
@@ -123,8 +127,8 @@ function teamNotes(metrics, view, code, opponentCode, opponentRanks) {
   const opp = teamNickname(opponentCode) || opponentCode;
   // Only roster-matched records: older snapshots infer positions from plays (a receiver who
   // threw once became a "QB") and carry short play-by-play names.
-  const players = Object.values(metrics?.players || {}).filter((player) => player && player.positionSource &&
-    finite(player.games) && player.games >= MIN_GAMES);
+  const matched = Object.values(metrics?.players || {}).filter((player) => player && player.positionSource && finite(player.games));
+  const players = matched.filter((player) => player.games >= MIN_GAMES);
   const unavailable = [];
   const pick = (candidates) => {
     for (const player of candidates) {
@@ -137,7 +141,26 @@ function teamNotes(metrics, view, code, opponentCode, opponentRanks) {
   const by = (key, field) => (a, b) => (b[key]?.[field] || 0) - (a[key]?.[field] || 0);
 
   const notes = [];
-  const qb = pick(players.filter((p) => p.position === "QB" && p.passing?.attempts > 0).sort(by("passing", "yardsPerGame")));
+  const passers = players.filter((p) => p.position === "QB" && p.passing?.attempts > 0).sort(by("passing", "yardsPerGame"));
+  // The quarterback is the one the prediction has starting, however few games he has played.
+  // Without saved team news, it's the available one with the most passing yards a game.
+  const starter = view?.quarterback?.resolved ? view.quarterback.player : null;
+  const starterMetrics = starter && matched.find((p) => personnelFor({ players: [starter] }, p) && p.passing?.attempts > 0);
+  let qb = null;
+  if (!starter) qb = pick(passers);
+  else {
+    if (starterMetrics) qb = { player: starterMetrics, status: availability(view, starterMetrics).status };
+    // The man he replaces is named with the others not expected to play.
+    const busiest = passers.filter((p) => p !== starterMetrics).sort(by("passing", "attempts"))[0];
+    if (busiest && busiest.passing.attempts > (starterMetrics?.passing.attempts || 0)) {
+      const state = availability(view, busiest);
+      if (!state.available) unavailable.push({ name: busiest.playerName, status: state.status });
+    }
+  }
+  if (starter?.name && !qb) {
+    notes.push({ role: "QB", player: { playerName: starter.name }, status: null,
+      text: `${starter.name} is expected to start, with no passing numbers yet this season.`, matchup: null });
+  }
   if (qb && finite(qb.player.passing.yardsPerGame)) {
     notes.push({ role: "QB", ...qb, text: quarterbackNote(qb.player), matchup: quarterbackMatchup(qb.player, opp, opponentRanks) });
   }

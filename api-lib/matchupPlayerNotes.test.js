@@ -86,3 +86,27 @@ test("each player note ties the numbers to the defence they face this week", asy
   const plain = buildMatchupPlayerNotes({ prediction: prediction("JAX", "TEN"), playerMetrics: metrics("JAX", "TEN") });
   assert.ok(plain[0].notes.every((n) => n.matchup === null));
 });
+
+test("the quarterback shown is the one the prediction has starting, however few games he has played", () => {
+  const playerMetrics = metrics("NYJ", "ARI", 15);
+  const cardinals = (quarterback, players = []) => buildMatchupPlayerNotes({ prediction: prediction("NYJ", "ARI"), playerMetrics,
+    personnelViews: { home: { players, quarterback } } }).find((team) => team.code === "ARI");
+  const shown = (team) => team.notes.filter((note) => note.role === "QB");
+  const slovis = { gsisId: idFor(playerMetrics, "home", "Kedon Slovis"), name: "Kedon Slovis" };
+  const johnson = idFor(playerMetrics, "home", "Josh Johnson");
+
+  const team = cardinals({ resolved: true, player: slovis });
+  assert.deepEqual(shown(team).map((note) => note.name), ["Kedon Slovis"]);
+  assert.match(shown(team)[0].text, /^Kedon Slovis is expected to start, with only \d games? played this season: \d+ yards, completing \d+%/);
+  // Passed over, not ruled out: he isn't listed as unavailable. Ruled out, he is.
+  assert.deepEqual(team.unavailable, []);
+  const out = cardinals({ resolved: true, player: slovis }, [{ gsisId: johnson, status: "Out", projectedAvailable: false }]);
+  assert.deepEqual(out.unavailable, [{ name: "Josh Johnson", status: "Out" }]);
+
+  // A starter with no passes yet is still named; nobody else takes his place.
+  const [rookie] = shown(cardinals({ resolved: true, player: { gsisId: "00-0000000", name: "New Man" } }));
+  assert.equal(rookie.name, "New Man");
+  assert.match(rookie.text, /no passing numbers yet this season/);
+  // No settled starter: the busiest available passer, as before.
+  assert.deepEqual(shown(cardinals({ resolved: false, player: slovis })).map((note) => note.name), ["Josh Johnson"]);
+});
