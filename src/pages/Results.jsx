@@ -8,6 +8,7 @@ import {
 } from "../services/predictionLedger.js";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { PickRow, groupByDay } from "./Predictions.jsx";
+import { PICK_STRENGTHS, pickStrength } from "../services/pickStrength.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 
 const CURRENT_SCORING_MODEL_START_WEEK = 2;
@@ -115,6 +116,8 @@ export default function Results() {
   const scoring = calculateScoringAccuracy(currentModelScoreRows);
   const marketScoring = calculateMarketScoringAccuracy(currentModelScoreRows);
   const weeklyBreakdown = calculateWeeklyBreakdown(completed);
+  const strengths = PICK_STRENGTHS.map((strength) => ({ strength,
+    record: calculateRecord(filtered.filter((row) => pickStrength(row) === strength), "fourthDownCorrect", "fourthDownPick") }));
 
   if (shouldShowBlockingLoader({
     loading: initialLoading,
@@ -154,6 +157,20 @@ export default function Results() {
           <span>{filtered.length} graded game{filtered.length === 1 ? "" : "s"}</span>
         </div>
       </div>
+
+      {strengths.some(({ record }) => record.total) && (
+        <section aria-label="Record by pick strength">
+          <div className="results-summary-grid results-strength-grid">
+            {strengths.map(({ strength, record }) => (
+              <SummaryCard key={strength} title={`${strength} picks`} record={record} tone={`strength ${strength.toLowerCase()}`} />
+            ))}
+          </div>
+          <p className="prediction-note">
+            Strong: a 70% or better chance, and our second rating agrees. Toss-up: under 55%, or the two ratings disagree. Lean: everything else.
+            Labels for Weeks 3–14 were added afterwards, using only games played before each week.
+          </p>
+        </section>
+      )}
 
       <div className="results-summary-grid">
         <CalibrationCard

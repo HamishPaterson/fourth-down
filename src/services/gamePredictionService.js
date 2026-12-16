@@ -11,6 +11,7 @@ import { PLAYER_PROPS_HELD } from "./playerPropPolicy.js";
 import { AVAILABILITY_ABSENCE_PROBABILITY, buildPersonnelView, normalizeAvailability, PERSONNEL_VIEW_VERSION } from "../../api-lib/personnelView.js";
 import { buildSpecialTeamsModel } from "./specialTeams.js";
 import PLAYER_RATINGS from "../../data/player-ratings-2026.js";
+import { teamStrengthMargin } from "./teamStrength.js";
 import { ABSENCE_COSTS, STARTER_SHARE, absenceCost, nameKey, teamUnitRatings } from "./fourthDownRatings.js";
 import { reportedDeparture } from "./rosterChanges.js";
 import { CURRENT_MODEL_VERSION as FULL_MODEL_VERSION, CURRENT_MODEL_KEY as FULL_MODEL_KEY } from "./modelIdentity.js";
@@ -225,6 +226,8 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
       : undefined,
     scheduleContext: gameWithWeather.scheduleContext,
     modelLayers,
+    teamStrength: teamStrengthMargin({ away, home, season, week, starters: {
+      away: selectedStartingQuarterback(personnelViews.away), home: selectedStartingQuarterback(personnelViews.home) } }),
     specialTeams,
     rivalry: gameWithWeather.scheduleContext
       ? {

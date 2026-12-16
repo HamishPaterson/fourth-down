@@ -18,6 +18,8 @@ import {
   KICKER_EXPLANATION_CONFIDENCE,
 } from "./specialTeams.js";
 
+import { pickConfidence } from "./pickStrength.js";
+
 const RATING_BASELINE = 75;
 // Existing ingestion scale, now applied only inside the model, never stored as ESPN data.
 const FPI_MODEL_SCALE = 3;
@@ -383,7 +385,9 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
     marginScale: MARGIN_SCALE,
     margin: Math.abs(projectedMargin),
     total: home.score + away.score,
-    confidence: probability.confidenceLabel,
+    // The second opinion only decides how far to trust the pick; it never moves it.
+    confidence: pickConfidence(probability.home, options.teamStrength?.margin),
+    teamStrength: options.teamStrength ?? null,
     awayWinProbability: probability.away,
     homeWinProbability: probability.home,
     winnerWinProbability: winner === homeTeam ? probability.home : winner === awayTeam ? probability.away : 0.5,
@@ -1578,12 +1582,10 @@ function calculateWinProbability(projectedMargin, modelLayers, market) {
   ];
   if (marketReliability > 0) reasons.push(`${Math.round(marketReliability * 100)}% market reliability`);
   if (Math.abs(projectedMargin) <= 3) reasons.push("Projected margin is three points or fewer");
-  const favourite = Math.max(home, 1 - home);
   return {
     home: round3(home),
     away: round3(1 - home),
     dataQuality: round3(dataQuality),
-    confidenceLabel: favourite >= 0.72 ? "High" : favourite >= 0.6 ? "Medium" : "Low",
     reasons,
   };
 }

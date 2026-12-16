@@ -27,6 +27,7 @@ import { multiLegChanged } from "../services/multiLegChange.js";
 import WeekRecap from "../components/WeekRecap.jsx";
 import { weekRecap } from "../services/weekRecap.js";
 import { sameGameIdea } from "../services/sameGameIdeas.js";
+import { pickStrength } from "../services/pickStrength.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 import { readWeekView, saveWeekView } from "../services/weekViewStore.js";
 import { glanceGames } from "../services/glanceGames.js";
@@ -580,6 +581,7 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle, live =
   const subtitle = isFinal
     ? ""
     : `${kickoffTime(prediction.kickoff)}${prediction.game?.venue ? ` · ${prediction.game.venue}` : ""}`;
+  const strength = pickStrength(prediction);
   const canOpen = typeof onOpen === "function" && prediction.game;
   const openMatchup = () => canOpen && onOpen({ ...prediction.game, savedPrediction: prediction });
   const bestBetsAvailable = isFinal ? Boolean(prediction.bestBets) : Number(prediction.week) === Number(getCalendarWeek());
@@ -618,7 +620,8 @@ export function PickRow({ prediction, onOpen, expanded = false, onToggle, live =
             </small>
           ) : (
             <small>
-              {subtitle}
+              {strength && <PickStrengthTag strength={strength} />}
+              <span className="pick-row-when">{subtitle}</span>
             </small>
           )}
         </span>
@@ -699,7 +702,8 @@ function PickScorePanel({ prediction }) {
         {team(prediction.homeCode, home, prediction.actualHomeScore, prediction.fourthDownHomeWinProbability)}
       </div>
       <div className="pick-score-facts">
-        <span><small>Our pick</small><strong>{pickLine(prediction)}</strong>{pickChance(prediction) && <em>{pickChance(prediction)}</em>}</span>
+        <span><small>Our pick</small><strong>{pickLine(prediction)}</strong>{pickChance(prediction) && <em>{pickChance(prediction)}</em>}
+          {pickStrength(prediction) && <PickStrengthTag strength={pickStrength(prediction)} />}</span>
         <span><small>Projected total</small><strong>{hasScores ? Number(away) + Number(home) : "—"}</strong></span>
         <span><small>Bookies' pick</small><strong>{prediction.oddsPick ? normalizeTeamCode(prediction.oddsPick) : "—"}</strong></span>
       </div>
@@ -2249,6 +2253,10 @@ function PicksLockNote({ predictions }) {
     Date.parse(row.kickoff) > now && !pickIsFinal(row, now)).map((row) => picksLockAt(row.kickoff)).sort()[0];
   if (!next) return null;
   return <p className="lock-timeline" role="note">Each pick locks the day before its game, at {formatLockTime(next)}. Until then, it can change with team news.</p>;
+}
+
+function PickStrengthTag({ strength }) {
+  return <span className={`pick-strength ${strength.toLowerCase()}`}>{strength}</span>;
 }
 
 function PickStatusTag({ prediction }) {

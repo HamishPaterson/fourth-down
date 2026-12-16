@@ -18,6 +18,7 @@ import { teamNickname } from "../services/teamAccent.js";
 import { teamNewsChanges, teamNewsSentence } from "../services/teamNewsChanges.js";
 import LateNewsUpdate from "./LateNewsUpdate.jsx";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
+import { strengthLabel } from "../services/pickStrength.js";
 
 async function readRosterResponse(response) {
   const body = await response.json();
@@ -449,7 +450,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
       {!pickPending && <>
       <div className="team-statistics-heading matchup-model-heading" id="matchup-model">
         <div><span className="eyebrow">MODEL DETAIL</span><h3>How the model got there</h3></div>
-        <span className="prediction-confidence">{explanation.confidence.label} confidence</span>
+        <span className="prediction-confidence">{strengthLabel(prediction.confidence) || explanation.confidence.label} pick</span>
       </div>
 
       {personnelNotices.map((notice) => <p key={notice} role="status" className="prediction-note">{notice}</p>)}
@@ -1065,7 +1066,7 @@ function MatchupHero({ prediction, winnerLabel, comparison, liveScore, pickPendi
           </div>
         </div>
         <p className="matchup-hero-score-line">
-          Projected {away.code} {away.score} – {home.score} {home.code} · Projected total {total} · {prediction.confidence} confidence
+          Projected {away.code} {away.score} – {home.score} {home.code} · Projected total {total} · {strengthLabel(prediction.confidence) || prediction.confidence} pick
         </p>
         </>}
       </section>

@@ -1855,7 +1855,7 @@ const RESULTS_VIEW_COLUMNS = [
   "id", "game_key", "season", "week", "kickoff", "away_code", "home_code", "fourth_down_pick",
   "predicted_away_score", "predicted_home_score", "away_win_probability", "home_win_probability",
   "market_pick", "market_away_score", "market_home_score", "market_total", "market_spread",
-  "model_version", "frozen_at", "actual_away_score", "actual_home_score", "actual_winner",
+  "confidence_label", "model_version", "frozen_at", "actual_away_score", "actual_home_score", "actual_winner",
   "fourth_down_correct", "market_correct", "graded_at", "created_at", "updated_at",
 ].join(",");
 
@@ -2121,6 +2121,7 @@ async function loadSnapshotList(supabase, request, season, week) {
       fourthDownAwayWinProbability: snapshot.fourthDownAwayWinProbability,
       fourthDownHomeWinProbability: snapshot.fourthDownHomeWinProbability,
       fourthDownWinnerProbability: snapshot.fourthDownWinnerProbability,
+      confidenceLabel: snapshot.confidenceLabel,
       oddsPick: snapshot.oddsPick,
       marketAwayScore: snapshot.marketAwayScore,
       marketHomeScore: snapshot.marketHomeScore,
