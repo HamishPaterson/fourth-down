@@ -77,6 +77,11 @@ test("every input must be for the week being published", () => {
     espn: { predictionWeek: 13, fpiRows: Array(32), efficiencyRows: Array(32) } };
   assert.deepEqual(verifyWeeklyData(good), []);
   assert.deepEqual(verifyWeeklyData({ ...good, week: 14 }), ["NFLverse team metrics", "NFLverse player metrics", "player ratings", "external factors", "ESPN"]);
+  const oldEspn = { ...good, espn: { ...good.espn, predictionWeek: 12 } };
+  assert.deepEqual(verifyWeeklyData(oldEspn), ["ESPN"]);
+  assert.deepEqual(verifyWeeklyData({ ...oldEspn, standIn: true }), []);
+  assert.deepEqual(verifyWeeklyData({ ...good, standIn: true, espn: { ...good.espn, predictionWeek: 11 } }), ["ESPN"]);
+  assert.deepEqual(verifyWeeklyData({ ...good, standIn: true, external: { maxCompletedWeek: 11 } }), ["external factors"]);
   assert.deepEqual(verifyWeeklyData({ ...good, external: { maxCompletedWeek: 11 } }), ["external factors"]);
   assert.deepEqual(verifyWeeklyData({ ...good, ratings: { predictionWeek: 12, latestCompletedWeek: 11 } }), ["player ratings"]);
   assert.deepEqual(verifyWeeklyData({ ...good, logs: { latestWeek: good.week - 1 } }), []);

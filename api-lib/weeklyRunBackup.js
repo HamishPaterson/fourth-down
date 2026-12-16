@@ -1,5 +1,5 @@
 // Backup for the weekly GitHub job. GitHub delays scheduled runs at busy times and can drop them
-// altogether, so a daily Vercel cron calls this. From Tuesday 5:00 pm Brisbane (07:00 UTC) until
+// altogether, so Vercel crons call this every two hours. From Tuesday 5:00 pm Brisbane (07:00 UTC) until
 // Thursday 10:00 am Brisbane, if no "Weekly update" run has succeeded since Tuesday and none is
 // running, it starts one, the same as pressing "Run workflow" with Publish ticked. That run stops
 // early if the week is already published (only_if_unpublished), so it never redoes a good week.
@@ -18,6 +18,19 @@ export function weekRunStart(now = new Date()) {
   start.setUTCDate(start.getUTCDate() - ((now.getUTCDay() - 2 + 7) % 7));
   if (start > now) start.setUTCDate(start.getUTCDate() - 7);
   return start;
+}
+
+// ESPN's ratings and NFLverse's rosters can lag Monday night's game. Until Wednesday 10 am Brisbane
+// (00:00 UTC) a run waits for them by failing and being retried; after that last week's stand in,
+// because picks on slightly older ratings beat no picks before Thursday's lock.
+export function standInAllowed(now = new Date()) {
+  return now.getTime() - weekRunStart(now).getTime() >= 17 * 60 * 60 * 1000;
+}
+
+// The data is already published. Is there anything left to do? Only a run that finished made the picks.
+export function publishedState(runs, now = new Date()) {
+  const start = weekRunStart(now).getTime();
+  return { data: true, done: (runs || []).some((run) => Date.parse(run.created_at) >= start && run.conclusion === "success") };
 }
 
 // runs: GitHub workflow runs created since weekRunStart(now).

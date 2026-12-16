@@ -223,6 +223,54 @@
       "schedule": "0 9 * * *"
     },
     {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 0 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 2 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 4 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 6 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 8 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 10 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 12 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 14 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 16 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 18 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 20 * * *"
+    },
+    {
+      "path": "/api/nfl/game-stats?action=weekly-backup",
+      "schedule": "25 22 * * *"
+    },
+    {
       "path": "/api/nfl/odds?refreshMarket=player_anytime_td",
       "schedule": "30 19 * * *"
     },

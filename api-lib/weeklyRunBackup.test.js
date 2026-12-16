@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { backupDecision, runWeeklyBackup, weekRunStart } from "./weeklyRunBackup.js";
+import { readFileSync } from "node:fs";
+import { backupDecision, publishedState, runWeeklyBackup, standInAllowed, weekRunStart } from "./weeklyRunBackup.js";
 import { handleWeeklyBackup } from "../api/nfl/game-stats.js";
 
 const TUE_7PM = new Date("2026-12-01T09:15:00Z"); // Tuesday 7:15 pm Brisbane
@@ -59,4 +60,25 @@ test("the endpoint is for scheduled jobs only", async () => {
   } finally {
     if (saved === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = saved;
   }
+});
+
+test("last week's ESPN ratings and rosters may stand in only from Wednesday 10 am Brisbane", () => {
+  assert.equal(standInAllowed(new Date("2026-12-15T09:01:00Z")), false);
+  assert.equal(standInAllowed(new Date("2026-12-15T23:59:00Z")), false);
+  assert.equal(standInAllowed(new Date("2026-12-16T00:00:00Z")), true);
+  assert.equal(standInAllowed(new Date("2026-12-22T08:00:00Z")), false); // a new week waits again
+});
+
+test("published data without a finished run still needs its picks", () => {
+  const now = new Date("2026-12-16T02:25:00Z");
+  assert.deepEqual(publishedState([run("2026-12-15T23:41:00Z", "completed", "failure")], now), { data: true, done: false });
+  assert.deepEqual(publishedState([run("2026-12-09T17:50:00Z", "completed", "success")], now), { data: true, done: false });
+  assert.deepEqual(publishedState([run("2026-12-15T23:41:00Z", "completed", "success")], now), { data: true, done: true });
+});
+
+test("the backup checks at least every two hours through the weekly window", () => {
+  const { crons } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const hours = new Set(crons.filter((cron) => cron.path.endsWith("action=weekly-backup")).map((cron) => Number(cron.schedule.split(" ")[1])));
+  for (let hour = 0; hour < 24; hour += 2) assert.ok(hours.has(hour), `no check at ${hour}:00 UTC`);
+  assert.ok(crons.length <= 100);
 });

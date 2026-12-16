@@ -8,6 +8,7 @@ const GROUPS = {
   DB: ["CB", "DB", "SS", "FS", "S"],
 };
 export const DEPTH_SCHEMA_VERSION = 2;
+const FALLBACK_MS = 3 * 24 * 60 * 60 * 1000;
 const team = (value) => ALIASES[String(value || "").trim().toUpperCase()] || String(value || "").trim().toUpperCase();
 const timestamp = (value) => typeof value === "string" && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(value)
   && Number.isFinite(Date.parse(value)) ? Date.parse(value) : null;
@@ -69,7 +70,7 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
     else if (time === previous.time) previous.teams.add(code);
   }
   const result = {};
-  for (const [code, snapshotTime] of latestTeam) {
+  const entryAt = (code, snapshotTime) => {
     const snapshot = eligible.filter((row) => team(row.team || row.club_code) === code && timestamp(row.dt) === snapshotTime);
     const issues = new Set();
     const slots = new Map();
@@ -162,7 +163,7 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
         players.filter((player) => player.group === "QB").length > 1 ||
         players.filter((player) => player.group === "OL").length > 5) issues.add("Impossible base-unit counts");
     const quarterbacks = players.filter((player) => player.group === "QB");
-    const entry = {
+    return {
       schemaVersion: DEPTH_SCHEMA_VERSION, season, predictionWeek, cutoff,
       snapshotAt: new Date(snapshotTime).toISOString(),
       available: players.length > 0 && issues.size === 0, schemaValidated: issues.size === 0,
@@ -174,6 +175,19 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
       startingQuarterback: quarterbacks.length === 1 ? quarterbacks[0] : null,
       issues: [...issues],
     };
+  };
+  for (const [code, latest] of latestTeam) {
+    let entry = entryAt(code, latest);
+    if (entry.issues.length) {
+      // One team's chart that doesn't make sense must not stop the week for every team: use that
+      // team's newest chart that does, up to three days older. snapshotAt shows which one was used.
+      const earlier = [...new Set(eligible.filter((row) => team(row.team || row.club_code) === code)
+        .map((row) => timestamp(row.dt)))].filter((time) => time < latest && latest - time <= FALLBACK_MS).sort((a, b) => b - a);
+      for (const time of earlier) {
+        const candidate = entryAt(code, time);
+        if (candidate.available) { entry = candidate; break; }
+      }
+    }
     result[code] = entry;
   }
   return result;

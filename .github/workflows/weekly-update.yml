@@ -7,7 +7,9 @@ name: Weekly update
 #   Wednesday 11:07 am and 2:07 pm  late retries, only if the week still isn't published
 #                     (ESPN's ratings can lag Monday Night Football by a day)
 # Times sit off the hour and half hour: GitHub delays, and at busy times drops, scheduled runs
-# started on the hour. A daily Vercel cron (action=weekly-backup) starts a run if Tuesday's is missing.
+# started on the hour. Vercel crons (action=weekly-backup) check every two hours from Tuesday evening to
+# Thursday morning and start a run whenever none has succeeded this week.
+# From Wednesday 10 am, late ESPN ratings or rosters no longer stop the week: last week's stand in.
 # The Weekly Multi is never locked here; the lock crons lock it Thursday from 8 am (9 am retry).
 # The Thursday-morning refresh before the lock is NOT here any more: GitHub dropped it on 3 Dec 2026
 # and the Multi missed its lock. Vercel crons do it (action=lock-day-refresh, 7–9 am). A late
@@ -33,6 +35,7 @@ on:
 permissions:
   contents: write
   statuses: read
+  actions: read
 
 concurrency:
   group: weekly-update
@@ -58,45 +61,71 @@ jobs:
           node --input-type=module -e "
             import { getCalendarWeek } from './src/services/weekLifecycle.js';
             import { inSeason } from './scripts/weekly-production.mjs';
-            console.log('week=' + getCalendarWeek()); console.log('active=' + inSeason(new Date()));" >> "$GITHUB_OUTPUT"
+            import { standInAllowed } from './api-lib/weeklyRunBackup.js';
+            console.log('week=' + getCalendarWeek()); console.log('standin=' + standInAllowed(new Date())); console.log('active=' + inSeason(new Date()));" >> "$GITHUB_OUTPUT"
 
       # The late Wednesday retries stop here when an earlier run already published this week,
-      # so they never redo predictions after the Wednesday 8am run.
+      # so they never redo predictions after the Wednesday 8am run. If the data went out but that run
+      # then failed on the odds or picks, only the odds and picks are done again.
       - name: Skip a late retry if the week is already published
         id: published
         if: steps.week.outputs.active == 'true' && (github.event.schedule == '7 1 * * 3' || github.event.schedule == '7 4 * * 3' || inputs.only_if_unpublished)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if node scripts/verify-weekly-data.mjs; then echo "done=true" >> "$GITHUB_OUTPUT"; echo "Already published; nothing to retry."; fi
+          if node scripts/verify-weekly-data.mjs --stand-in; then node scripts/weekly-run-state.mjs "$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"; fi
 
       - name: Update NFLverse, ESPN and external factors
-        if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true'
+        if: steps.week.outputs.active == 'true' && steps.published.outputs.data != 'true'
         env:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           GITHUB_TOKEN: ${{ github.token }}
           WEEK: ${{ steps.week.outputs.week }}
+          STAND_IN: ${{ steps.week.outputs.standin }}
         run: |
           # Each command's last error line becomes a run annotation, which GitHub shows without
           # signing in (logs need a sign-in). Error messages never contain the keys.
-          step() {
-            name="$1"; shift
+          # Each command gets a second go, so one dropped download doesn't end the run.
+          attempt() {
+            if "$@" > /tmp/step.log 2>&1; then tail -3 /tmp/step.log | cut -c1-300; return 0; fi
+            sleep 45
             if "$@" > /tmp/step.log 2>&1; then tail -3 /tmp/step.log | cut -c1-300; return 0; fi
             tail -25 /tmp/step.log
-            message=$(grep -E "Error|refused|failed|missing|Missing" /tmp/step.log | tail -1 | cut -c1-400)
-            echo "::error title=$name failed::${message:-$(tail -1 /tmp/step.log | cut -c1-400)}"
+            message=$(grep -E "Error|refused|failed|missing|Missing|not ready" /tmp/step.log | tail -1 | cut -c1-400)
+            message="${message:-$(tail -1 /tmp/step.log | cut -c1-400)}"
+            return 1
+          }
+          step() {
+            name="$1"; shift
+            if attempt "$@"; then return 0; fi
+            echo "::error title=$name failed::$message"
+            exit 1
+          }
+          # For inputs the picks can do without: last week's file stays in place once it's Wednesday 10 am.
+          step_or_stand_in() {
+            name="$1"; file="$2"; shift 2
+            if attempt "$@"; then return 0; fi
+            if [ "$STAND_IN" = "true" ]; then
+              git checkout -- "$file"
+              echo "::warning title=$name late, using last week's::$message"
+              return 0
+            fi
+            echo "::error title=$name failed::$message"
             exit 1
           }
           step "NFLverse team data" node scripts/update-nflverse.mjs 2026
           step "NFLverse player data" node scripts/update-nflverse-players.mjs 2026 "$WEEK"
           step "Player game logs" node scripts/update-player-game-logs.mjs 2026 "$WEEK"
-          step "Rosters" node scripts/update-rosters.mjs 2026
+          step_or_stand_in "Rosters" data/nflverse-rosters-2026.js node scripts/update-rosters.mjs 2026
           step "Player ratings" node scripts/player-ratings.mjs 2026 "$WEEK"
-          step "ESPN ratings" node scripts/update-espn.mjs "$WEEK"
+          step_or_stand_in "ESPN ratings" src/services/espnSnapshotData.js node scripts/update-espn.mjs "$WEEK"
           step "External factors" npm run -s audit:external-factors
-          step "Week check" node scripts/verify-weekly-data.mjs
+          if [ "$STAND_IN" = "true" ]; then step "Week check" node scripts/verify-weekly-data.mjs --stand-in
+          else step "Week check" node scripts/verify-weekly-data.mjs; fi
 
       - name: Test and build
-        if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true'
+        if: steps.week.outputs.active == 'true' && steps.published.outputs.data != 'true'
         run: |
           git diff --check
           node --test --test-reporter=tap src/services/espnModelInputs.test.mjs src/services/weekLifecycle.test.js scripts/weekly-job.test.mjs \
@@ -110,7 +139,7 @@ jobs:
           npm run build > /tmp/build.log 2>&1 || { tail -25 /tmp/build.log; echo "::error title=Build failed::$(grep -iE "error" /tmp/build.log | head -1 | cut -c1-400)"; exit 1; }
 
       - name: Publish the week's data
-        if: steps.week.outputs.active == 'true' && steps.published.outputs.done != 'true' && env.PUBLISH == 'true'
+        if: steps.week.outputs.active == 'true' && steps.published.outputs.data != 'true' && env.PUBLISH == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           WEEK: ${{ steps.week.outputs.week }}
