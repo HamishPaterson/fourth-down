@@ -151,13 +151,14 @@ test("ratings use only games before the prediction week and move from the prior 
   assert.ok(Math.abs(many.rating - many.performance) < Math.abs(few.rating - few.performance));
 });
 
-import { predictMatchup } from "./predictionEngine.js";
+import { MARGIN_SCALE, predictMatchup } from "./predictionEngine.js";
 
 test("an elite quarterback ruled out moves the margin by his measured cost, not a capped 5 points", () => {
   const base = { season: 2026, week: 13, kickoff: "2026-12-06T18:00:00Z", weather: { dome: true } };
   const healthy = predictMatchup("NYJ", "MIA", { ...base, modelLayers: {} });
   const missing = predictMatchup("NYJ", "MIA", { ...base,
     modelLayers: { quarterback: { active: true, available: true, awayPoints: -absenceCost("qb", 1.5), homePoints: 0, confidence: 0.8 } } });
-  assert.ok(missing.continuousMargin - healthy.continuousMargin > 7.5,
-    `margin moved ${missing.continuousMargin - healthy.continuousMargin}`);
+  // In points before the whole margin is scaled.
+  const moved = (missing.continuousMargin - healthy.continuousMargin) / MARGIN_SCALE;
+  assert.ok(moved > 7.5, `margin moved ${moved}`);
 });

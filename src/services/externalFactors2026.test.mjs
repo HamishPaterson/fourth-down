@@ -7,7 +7,7 @@ import {
 import dataset from "./externalFactors2026Data.js";
 // External factors apply only to the week after the newest completed week in the live data.
 const WEEK = dataset.maxCompletedWeek + 1;
-import { predictMatchup } from "./predictionEngine.js";
+import { MARGIN_SCALE, predictMatchup } from "./predictionEngine.js";
 
 test("production enablement and final combined cap are exactly true and two points", () => {
   assert.equal(EXTERNAL_FACTORS_2026_ENABLED, true);
@@ -36,9 +36,10 @@ test("enabled projections cap actual final margin flow-through and preserve fact
       assert.ok(Math.abs(prediction.continuousMargin - trace.baseModelMargin) <= 2 + 1e-9);
       assert.ok(Math.abs(prediction.home.expectedPoints - prediction.away.expectedPoints -
         prediction.continuousMargin) < 1e-9);
-      assert.equal(trace.totalExternalAdjustment,
-        capExternalMarginAdjustment(trace.uncappedExternalAdjustment));
-      if (Math.abs(trace.uncappedExternalAdjustment) > 2) capped++;
+      // The cap is in points before the margin scale.
+      assert.ok(Math.abs(trace.totalExternalAdjustment -
+        MARGIN_SCALE * capExternalMarginAdjustment(trace.uncappedExternalAdjustment / MARGIN_SCALE)) < 2e-3);
+      if (Math.abs(trace.uncappedExternalAdjustment) > 2 * MARGIN_SCALE) capped++;
       const raw = computeExternalAdjustments2026(dataset, { away, home, week: WEEK,
         kickoff: "2026-12-31T18:00:00Z", weather });
       assert.deepEqual(trace.venue, raw.trace.venue);

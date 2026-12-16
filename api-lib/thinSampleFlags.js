@@ -61,7 +61,7 @@ export function thinSampleFlags(snapshot, { ratings = PLAYER_RATINGS } = {}) {
     const points = signedPoints(reason) ?? 0;
     return sides[index] === "home" ? sum + points : sides[index] === "away" ? sum - points : sum;
   }, 0);
-  const layerNet = (finite(layer?.homePoints) ?? 0) - (finite(layer?.awayPoints) ?? 0);
+  const layerNet = (finite(payload.marginScale) || 1) * ((finite(layer?.homePoints) ?? 0) - (finite(layer?.awayPoints) ?? 0));
   const scale = reasonNet && layerNet && Math.sign(reasonNet) === Math.sign(layerNet) ? layerNet / reasonNet : 1;
   for (const [index, reason] of qbReasons.entries()) {
     const side = sides[index];

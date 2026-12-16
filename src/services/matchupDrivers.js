@@ -21,6 +21,8 @@ function finite(value) {
 export function buildMatchupDrivers(prediction, { limit = 5 } = {}) {
   if (!prediction || !Number.isFinite(Number(prediction.continuousMargin))) return [];
   const total = Number(prediction.continuousMargin);
+  // Layer points are before the engine's margin scale; predictions saved without one used 1.
+  const scale = Number(prediction.marginScale) > 0 ? Number(prediction.marginScale) : 1;
   const groups = new Map();
   const add = (label, points) => {
     if (Math.abs(points) < 1e-9) return;
@@ -29,12 +31,12 @@ export function buildMatchupDrivers(prediction, { limit = 5 } = {}) {
 
   for (const [name, layer] of Object.entries(prediction.modelLayers || {})) {
     if (!layer || typeof layer !== "object" || layer.active === false) continue;
-    add(LAYER_GROUPS[name] || MATCHUP_STATS, finite(layer.homePoints) - finite(layer.awayPoints));
+    add(LAYER_GROUPS[name] || MATCHUP_STATS, scale * (finite(layer.homePoints) - finite(layer.awayPoints)));
   }
   const external = prediction.externalFactors2026;
   if (!external?.active) {
-    add("Home field", finite(prediction.homeField?.total));
-    add("Rest and schedule", finite(prediction.schedule?.differential));
+    add("Home field", scale * finite(prediction.homeField?.total));
+    add("Rest and schedule", scale * finite(prediction.schedule?.differential));
   }
 
   const named = [...groups.entries()].map(([label, points]) => ({ label, points }));

@@ -557,7 +557,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
       {rivalryImpact?.active && (
         <p className="prediction-conditions">
           Rivalry impact: {rivalryImpact.description} · meeting {rivalryImpact.meetingNumber}
-          {` · margin compressed ${rivalryImpact.marginCompressionPoints.toFixed(1)} points`}
+          {` · margin compressed ${(rivalryImpact.marginCompressionPoints * (Number(prediction.marginScale) || 1)).toFixed(1)} points`}
         </p>
       )}
 
@@ -686,8 +686,10 @@ function buildPredictionExplanation(prediction, week, playByPlayData) {
   const edges = [];
   const modelDetails = [];
 
+  // Layer points are before the engine's margin scale; predictions saved without one used 1.
+  const marginScale = Number(prediction.marginScale) || 1;
   const addEdge = (label, detail, awayPoints, homePoints, icon = "✓") => {
-    const difference = finiteNumber(homePoints) - finiteNumber(awayPoints);
+    const difference = marginScale * (finiteNumber(homePoints) - finiteNumber(awayPoints));
     if (Math.abs(difference) < 0.05) return;
     edges.push({ label, detail, code: difference > 0 ? home.code : away.code, strength: Math.abs(difference), icon });
   };
@@ -706,13 +708,13 @@ function buildPredictionExplanation(prediction, week, playByPlayData) {
   addEdge("Opponent comparison", "Results against shared and connected opponents favour this side.", modelLayers?.opponentNetwork?.awayPoints, modelLayers?.opponentNetwork?.homePoints);
 
   if (homeField && Math.abs(finiteNumber(homeField.total)) >= 0.1) {
-    edges.push({ label: "Home-field advantage", detail: "Playing at home provides a meaningful edge in this matchup.", code: home.code, strength: Math.abs(finiteNumber(homeField.total)), icon: "✓" });
+    edges.push({ label: "Home-field advantage", detail: "Playing at home provides a meaningful edge in this matchup.", code: home.code, strength: marginScale * Math.abs(finiteNumber(homeField.total)), icon: "✓" });
     modelDetails.push(`${home.code} receives ${formatSignedLocal(homeField.total)} points from home field.`);
   }
   if (formBlend?.active) modelDetails.push(`Current-season performance carries ${Math.round(finiteNumber(formBlend.weight) * 100)}% of the team-form blend.`);
   if (market?.active) modelDetails.push(`The betting market carries ${Math.round(finiteNumber(market.effectiveWeight) * 100)}% of the calibrated scoring expectation.`);
   if (schedule?.active) modelDetails.push(`Schedule context: ${schedule.summary}.`);
-  if (rivalry?.active) modelDetails.push(`${rivalry.description} reduces the projected margin by ${finiteNumber(rivalry.marginCompressionPoints).toFixed(1)} points.`);
+  if (rivalry?.active) modelDetails.push(`${rivalry.description} reduces the projected margin by ${(finiteNumber(rivalry.marginCompressionPoints) * (Number(prediction.marginScale) || 1)).toFixed(1)} points.`);
   if (weather?.active) modelDetails.push(`Weather is rated ${String(weather.severity || "active").toLowerCase()} and affects passing, rushing and kicking.`);
   if (prediction.specialTeams?.explanation?.length) {
     modelDetails.push(prediction.specialTeams.explanation[0]);

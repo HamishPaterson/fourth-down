@@ -49,6 +49,13 @@ const TEAM_DIVISION = Object.fromEntries(
 // not the total, and can later be replaced by a fitted historical coefficient.
 const DIVISIONAL_MARGIN_COMPRESSION_POINTS = 1.2;
 
+// Season scoring and team ratings alone give a margin of about the right size (each predicted
+// point worth 1.10 over 1,714 games, 2016-2025). The opponent and matchup layers repeat much of
+// the same information, so with everything added each predicted point was worth 0.78, and 0.60 to
+// 0.72 on the picks saved in 2026. The whole margin is scaled, never one part of it, so the pick
+// stays with the same team and the projected total does not move.
+export const MARGIN_SCALE = 0.7;
+
 export function predictMatchup(awayCode, homeCode, options = {}) {
   const away = normalizeTeamCode(awayCode), home = normalizeTeamCode(homeCode);
   const specialTeams = options.specialTeams || createDefaultSpecialTeamsModel(away, home);
@@ -294,7 +301,7 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
     clamp(fourthDownHome, 6, 45),
     rivalry
   );
-  const adjustedExpected = rivalryAdjusted;
+  const adjustedExpected = scaleMargin(rivalryAdjusted);
 
   const playerLayer = modelLayers.playerRatings;
   const expectedPossessions = possessionsFromPaceLayer(modelLayers.pace);
@@ -318,7 +325,7 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
   const uncappedMargin = Number(home.expectedPoints) - Number(away.expectedPoints);
   const staticBaseline = external?.active ? predictCore(awayCode, homeCode, options, false) : null;
   const externalMarginDelta = staticBaseline
-    ? capExternalMarginAdjustment(uncappedMargin - staticBaseline.continuousMargin) : 0;
+    ? MARGIN_SCALE * capExternalMarginAdjustment((uncappedMargin - staticBaseline.continuousMargin) / MARGIN_SCALE) : 0;
   const continuousMargin = staticBaseline
     ? round3(staticBaseline.continuousMargin + externalMarginDelta)
     : uncappedMargin;
@@ -373,6 +380,7 @@ function predictCore(awayCode, homeCode, options = {}, applyExternal = true) {
     winner,
     projectedTie,
     continuousMargin: round3(continuousMargin),
+    marginScale: MARGIN_SCALE,
     margin: Math.abs(projectedMargin),
     total: home.score + away.score,
     confidence: probability.confidenceLabel,
@@ -809,7 +817,8 @@ const PERSONNEL_EDGE_LIMIT = 6;
 const LAYER_TOTAL_LIMIT = 7.5;
 // The scoring simulation delivers on average 87% of a layer's points to the final margin
 // (measured over eight matchups and costs of 2 to 9 points). Missing-player costs are measured
-// in real points of margin, so they are scaled up to arrive at full size.
+// in real points of margin, so they are scaled up to keep their size against the other layers;
+// the whole margin, missing players included, is then scaled by MARGIN_SCALE.
 export const PERSONNEL_PASS_THROUGH = 0.87;
 
 function scalePersonnelLayer(layer) {
@@ -1068,6 +1077,14 @@ function assertFiniteSimulation(value, path) {
     }
     if (item && typeof item === "object") assertFiniteSimulation(item, `${path}.${field}`);
   }
+}
+
+function scaleMargin(expected) {
+  const midpoint = (expected.away + expected.home) / 2;
+  return {
+    away: midpoint + (expected.away - midpoint) * MARGIN_SCALE,
+    home: midpoint + (expected.home - midpoint) * MARGIN_SCALE,
+  };
 }
 
 function modelRating(rawFpi) {
