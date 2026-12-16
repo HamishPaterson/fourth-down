@@ -2,7 +2,7 @@
 const ESPN_SNAPSHOT_DATA = {
   season: 2026,
   predictionWeek: 15,
-  generatedAt: "2026-12-16T04:37:36.201Z",
+  generatedAt: "2026-12-16T05:12:17.453Z",
   sourceUpdatedAt: "2026-12-15T15:44Z",
   // team, record, FPI, rank, trend, OFF, DEF, ST, SOS, remaining SOS, AVGWP.
   fpiRows: [
