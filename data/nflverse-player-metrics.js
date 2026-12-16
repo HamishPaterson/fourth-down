@@ -1,6 +1,6 @@
 const NFLVERSE_PLAYER_METRICS = {
   "schemaVersion": 2,
-  "sourceAsOf": "2026-12-16T03:10:18.426Z",
+  "sourceAsOf": "2026-12-16T04:37:26.512Z",
   "cutoffs": {
     "1": "2026-09-10T00:20:00.000Z",
     "2": "2026-09-18T00:15:00.000Z",
@@ -22,7 +22,7 @@ const NFLVERSE_PLAYER_METRICS = {
     "18": "2027-01-10T05:00:00.000Z"
   },
   "season": 2026,
-  "generatedAt": "2026-12-16T03:10:18.426Z",
+  "generatedAt": "2026-12-16T04:37:26.512Z",
   "source": "nflverse/nflfastR play-by-play",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
   "garbageTimeFilter": "Win probability between 5% and 95%",
@@ -1044805,7 +1044805,7 @@ const NFLVERSE_PLAYER_METRICS = {
       "predictionWeek": 15,
       "cutoff": "2026-12-18T01:15:00.000Z",
       "referenceWeek": 14,
-      "sourceAsOf": "2026-12-16T03:10:18.426Z",
+      "sourceAsOf": "2026-12-16T04:37:26.512Z",
       "sourceColumns": [
         "season",
         "season_type",
