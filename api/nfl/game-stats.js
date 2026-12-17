@@ -5,6 +5,7 @@ import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
 import { createHash } from "node:crypto";
 import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
+import { readWeekRows, readWithRetry } from "../../api-lib/weekPredictionRows.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
 
 const STATS_URL =
@@ -2044,17 +2045,19 @@ export function displayViewCacheKey(query, season, week) {
 // (graded_at, which a grade writes without touching updated_at), plus the row count, so a new or
 // removed game counts too. One small read of two plain columns.
 export async function weekVersion(supabase, season, week) {
-  let query = supabase.from("prediction_snapshots").select("updated_at,graded_at");
-  if (season !== null) query = query.eq("season", season);
-  if (week !== null) query = query.eq("week", week);
+  const versionRead = () => {
+    let query = supabase.from("prediction_snapshots").select("updated_at,graded_at");
+    if (season !== null) query = query.eq("season", season);
+    if (week !== null) query = query.eq("week", week);
+    return query;
+  };
   // Late team news is part of what the page shows, so a new update is a new version too. Read at
   // the same time; a failed or missing news read leaves the version as the predictions alone.
   const newsRead = season !== null && week !== null
     ? Promise.resolve().then(() => supabase.from("prediction_news_updates").select("generated_at")
       .eq("season", season).eq("week", week)).then((answer) => answer, () => null)
     : null;
-  const [{ data, error }, updates] = await Promise.all([query, newsRead]);
-  if (error) throw Object.assign(new Error(error.message), { ledgerReadFailed: true });
+  const [data, updates] = await Promise.all([readWithRetry(versionRead), newsRead]);
   const newest = (data || []).reduce((latest, row) => Math.max(latest,
     Date.parse(row.updated_at) || 0, Date.parse(row.graded_at) || 0), 0);
   const news = updates?.error ? 0 : (updates?.data || []).reduce((latest, row) => Math.max(latest, Date.parse(row.generated_at) || 0), 0);
@@ -2084,8 +2087,7 @@ export function slimDisplaySnapshots(result) {
   };
 }
 
-async function loadSnapshotList(supabase, request, season, week) {
-  const resultsView = String(request.query?.view || "").toLowerCase() === "results";
+async function readSnapshotRows(supabase, request, season, week, resultsView) {
   let query = supabase
     .from("prediction_snapshots")
     // Each row's stored detail (data_quality) is over half a megabyte, so the Results page
@@ -2103,7 +2105,14 @@ async function loadSnapshotList(supabase, request, season, week) {
   const { data, error } = await query;
 
   if (error) throw Object.assign(new Error(error.message), { ledgerReadFailed: true });
+  return data;
+}
 
+async function loadSnapshotList(supabase, request, season, week) {
+  const resultsView = String(request.query?.view || "").toLowerCase() === "results";
+  // The Predictions page's whole week is read a game at a time (see weekPredictionRows.js).
+  const weekPage = request.query?.bets === "display" && !resultsView && season !== null && week !== null && !ledgerGameFilter(request.query);
+  const data = weekPage ? await readWeekRows(supabase, season, week) : await readSnapshotRows(supabase, request, season, week, resultsView);
   let snapshots = (data || []).map(databaseToSnapshot);
 
   if (resultsView) {

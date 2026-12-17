@@ -4,9 +4,9 @@ import { createPredictionLedgerHandler, displayViewCacheKey, displayHash, ledger
   refreshWeekDisplayView, slimDisplaySnapshots } from "../api/nfl/game-stats.js";
 import { providerCache } from "./serverCache.js";
 
-// reads counts the full row reads; versionReads the small read of when the week last changed.
+// reads counts the full row reads, listReads the small list of the week's games; versionReads the small read of when the week last changed.
 function fakeClient(result, version = () => ({ data: [{ updated_at: "2025-10-01T00:00:00Z", graded_at: null }], error: null })) {
-  const calls = { reads: 0, versionReads: 0, newsReads: 0 };
+  const calls = { reads: 0, listReads: 0, versionReads: 0, newsReads: 0 };
   const from = (table) => {
     let columns = "*";
     if (table === "prediction_news_updates") {
@@ -16,8 +16,10 @@ function fakeClient(result, version = () => ({ data: [{ updated_at: "2025-10-01T
     }
     const query = {
       select(cols) { columns = cols; return query; }, order() { return query; }, eq() { return query; },
+      async maybeSingle() { if (columns !== "*") calls.reads += 1; const { data, error } = result(); if (columns === "*") return { data: data?.[0], error }; return { data: withStoredSnapshot(data?.[0]), error }; },
       then(resolve) {
         if (columns === "updated_at,graded_at") { calls.versionReads += 1; return Promise.resolve(version()).then(resolve); }
+        if (columns === "id,updated_at,graded_at") { calls.listReads += 1; return Promise.resolve(result()).then(resolve); }
         calls.reads += 1; return Promise.resolve(result()).then(resolve);
       },
     };
@@ -25,6 +27,9 @@ function fakeClient(result, version = () => ({ data: [{ updated_at: "2025-10-01T
   };
   return { calls, client: { from } };
 }
+
+// The page asks for the stored snapshot alone, not the whole data_quality column.
+const withStoredSnapshot = (row) => row && ({ ...row, data_quality: undefined, stored_snapshot: row.data_quality.snapshot ?? null });
 
 function response() {
   return {
@@ -73,7 +78,7 @@ test("a failed read is reported and never kept, so the next visitor tries again"
   const ok = response();
   await handler(displayRequest, ok);
   assert.equal(ok.statusCode, 200);
-  assert.equal(calls.reads, 2);
+  assert.ok(calls.listReads >= 2, "the failed read was not kept");
 });
 
 test("a changed pick is served at once: the shared copy is never older than the saved predictions", async (t) => {

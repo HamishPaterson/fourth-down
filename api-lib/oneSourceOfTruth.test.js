@@ -63,6 +63,31 @@ test("the page sends the fingerprint of its copy and keeps that copy when the se
   assert.match(predictions, /const rows = result\.unchanged \? view\?\.all \|\| \[\] : result\.rows;/);
 });
 
+test("a busy server is tried again by itself; being signed out or leaving the page is not", async (t) => {
+  const { fetchWeekDisplayView } = await import("../src/services/sharedPredictionLedger.js");
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  let requests = 0, statuses = [500, 504, 200];
+  globalThis.fetch = async () => {
+    const status = statuses[Math.min(requests++, statuses.length - 1)];
+    return { ok: status === 200, status, text: async () => (status === 504 ? "Gateway timeout" : JSON.stringify(status === 200 ? { hash: "h", snapshots: [{ id: 1 }] } : { error: "busy" })) };
+  };
+  const ask = (more) => fetchWeekDisplayView({ season: 2026, week: 15, retryAfterMs: [1, 1], ...more });
+  assert.equal((await ask()).rows.length, 1);
+  assert.equal(requests, 3);
+  for (const [list, expected] of [[[500], 3], [[401], 1], [[403], 1]]) {
+    requests = 0; statuses = list;
+    await assert.rejects(ask());
+    assert.equal(requests, expected, `status ${list[0]}`);
+  }
+  requests = 0; statuses = [500];
+  const leaving = new AbortController();
+  const left = ask({ signal: leaving.signal, retryAfterMs: [20, 20] });
+  setTimeout(() => leaving.abort(), 5);
+  await assert.rejects(left, { name: "AbortError" });
+  assert.equal(requests, 1);
+});
+
 test("Matchup never starts from the page's small list row; it waits for its own full copy of the game", () => {
   assert.match(matchup, /const suppliedSnapshot = savedPrediction\?\.listView \? null :/);
 });

@@ -34,14 +34,32 @@ export async function fetchSharedPredictionLedger(options = {}) {
 // The Predictions page's copy of a week: small list rows, worked out by the server. have: the
 // fingerprint of the copy this device already holds; if it is still current the server answers
 // { unchanged: true } and nothing is downloaded.
-export async function fetchWeekDisplayView({ season, week, have = null, signal } = {}) {
+//
+// A read that fails because the server was busy is tried again by itself, so nobody has to reopen
+// the page. Being signed out or refused is reported at once, as is leaving the page.
+const RETRY_AFTER_MS = [2000, 6000];
+export async function fetchWeekDisplayView(options = {}) {
+  const { signal, retryAfterMs = RETRY_AFTER_MS } = options;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await requestWeekDisplayView(options);
+    } catch (error) {
+      if (!error?.serverBusy || attempt >= retryAfterMs.length || signal?.aborted) throw error;
+      await new Promise((resolve) => { setTimeout(resolve, retryAfterMs[attempt]); });
+      if (signal?.aborted) throw new DOMException("The page was left", "AbortError");
+    }
+  }
+}
+
+async function requestWeekDisplayView({ season, week, have = null, signal } = {}) {
   const params = new URLSearchParams({ season: String(season), week: String(week), bets: "display" });
   if (have) params.set("have", have);
   const response = await fetch(`${ENDPOINT}&${params.toString()}`, {
     signal, cache: "no-store", headers: { Accept: "application/json" },
   });
-  const body = await readJson(response);
-  if (!response.ok) throw new Error(body?.error || `Predictions request failed (${response.status})`);
+  // A server that ran out of time may answer with a plain page rather than JSON.
+  const body = response.ok ? await readJson(response) : await readJson(response).catch(() => null);
+  if (!response.ok) throw Object.assign(new Error(body?.error || `Predictions request failed (${response.status})`), { serverBusy: response.status >= 500 });
   if (body?.unchanged === true) return { unchanged: true, hash: body.hash || have, rows: null };
   const rows = Array.isArray(body?.snapshots) ? body.snapshots.map((row) => ({ ...row, shared: true })) : [];
   return { unchanged: false, hash: typeof body?.hash === "string" ? body.hash : null, rows };
