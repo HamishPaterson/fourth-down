@@ -22,6 +22,7 @@ import {
   saveFavoriteTeamToAccount,
 } from "./services/favoriteTeamPreference.js";
 import { getAccentTheme } from "./services/teamAccent.js";
+import { showHelmetInTab } from "./services/teamHelmets.js";
 import { getAuthClient } from "./services/supabaseAuth.js";
 import TeamPicker from "./components/TeamPicker.jsx";
 import PullToRefresh from "./components/PullToRefresh.jsx";
@@ -50,6 +51,7 @@ export default function App() {
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [teamChoice, setTeamChoice] = useState(readFavoriteTeamChoice);
   const favoriteTeam = teamChoice.team;
+  useEffect(() => showHelmetInTab(favoriteTeam), [favoriteTeam]);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [showWhatsNew, setShowWhatsNew] = useState(() => shouldShowPatchNotes());
   const [gamblingRegion, setGamblingRegion] = useState(() => currentRegion());

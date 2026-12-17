@@ -81,7 +81,7 @@ button { cursor: pointer; }
   font-size: 9px;
   letter-spacing: .14em;
 }
-.fourth-down-loader-mark { width: 58px; height: auto; }
+.fourth-down-loader-mark { width: 64px; height: auto; }
 .fourth-down-loader-animation {
   display: block;
   grid-row: 2;
