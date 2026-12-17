@@ -158,13 +158,13 @@ export function buildBestBets({ game, prediction, playerProjections, personnelVi
 }
 
 function verifiedBetLineups(game, teamMetrics, dataQuality, asOf) {
-  const cutoff = dataQuality?.personnelTiming?.cutoff;
+  const { cutoff, statsCutoff = cutoff } = dataQuality?.personnelTiming || {};
   const observed = Date.parse(asOf);
   return Number.isFinite(observed) && ["away", "home"].every((side) => {
     const source = teamMetrics?.[side];
     const lineup = source?.expectedLineup;
     return source?.team === game?.[side] && validDepthLineup(lineup, game?.week, game?.season) &&
-      lineup.cutoff === cutoff && Date.parse(lineup.snapshotAt) <= observed &&
+      lineup.cutoff === statsCutoff && Date.parse(lineup.snapshotAt) <= observed &&
       observed <= Date.parse(cutoff);
   });
 }

@@ -120,6 +120,8 @@ function createModel({
   players = [personnelPlayer("kicker-1")],
   profilesByTeam = { HOU: [profile("kicker-1")] },
   personnelViewCutoff = cutoff,
+  homeViewCutoff = cutoff,
+  personnelCutoff,
 } = {}) {
   return buildSpecialTeamsModel({
     away: "HOU",
@@ -130,7 +132,7 @@ function createModel({
         cutoff: personnelViewCutoff, players,
       },
       home: {
-        version: PERSONNEL_VIEW_VERSION, team: "JAX", season, week, cutoff,
+        version: PERSONNEL_VIEW_VERSION, team: "JAX", season, week, cutoff: homeViewCutoff,
         players: [personnelPlayer("jax-k", { team: "JAX" })],
       },
     },
@@ -138,8 +140,20 @@ function createModel({
     season,
     week,
     cutoff,
+    personnelCutoff,
   });
 }
+
+test("a team-news refresh reading injuries up to a later kickoff keeps the kicker's own stats", () => {
+  const later = "2026-10-18T17:00:00.000Z";
+  const profilesByTeam = { HOU: [profile("kicker-1", "HOU", { under30Makes: 9, under30Attempts: 10 })] };
+  const normal = createModel({ profilesByTeam });
+  const late = createModel({ profilesByTeam, personnelViewCutoff: later, homeViewCutoff: later, personnelCutoff: later });
+  assert.equal(normal.away.profileAvailable, true);
+  assert.deepEqual(late.away, normal.away);
+  // Team news from some other cutoff is still refused.
+  assert.equal(createModel({ profilesByTeam, personnelViewCutoff: later }).away.profileAvailable, false);
+});
 
 test("kicker posterior rates regress small samples and retain larger player samples", () => {
   const model = createModel({

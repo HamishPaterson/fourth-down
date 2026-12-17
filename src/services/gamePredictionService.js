@@ -139,6 +139,12 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
   const depthLineup = values.playByPlay?.away?.expectedLineup;
   const personnelCutoff = values.personnel?.cutoff ||
     (validDepthRoster(depthLineup, week, season) ? depthLineup.cutoff : null);
+  const playerDepth = [values.playByPlay?.away?.expectedLineup, values.playByPlay?.home?.expectedLineup]
+    .find((lineup) => validDepthRoster(lineup, week, season));
+  // Weekly stats (player logs, depth charts, kickers) are stamped with the week's first kickoff. A
+  // team-news refresh reads injuries up to this game's own, later kickoff, so the stats keep their
+  // own earlier cutoff. Comparing the two refused every game but the week's first (17 Dec 2026).
+  const statsCutoff = Date.parse(playerDepth?.cutoff) < Date.parse(personnelCutoff) ? playerDepth.cutoff : personnelCutoff;
   const personnel = personnelAvailableAt(values.personnel, personnelCutoff) ? values.personnel : null;
   const awayRoster = personnelAvailableAt(values.awayRoster, personnelCutoff) ? values.awayRoster : null;
   const homeRoster = personnelAvailableAt(values.homeRoster, personnelCutoff) ? values.homeRoster : null;
@@ -168,7 +174,8 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
     kickerProfiles: values.playByPlay?.kickerProfiles,
     season,
     week,
-    cutoff: personnelCutoff,
+    cutoff: statsCutoff,
+    personnelCutoff,
     weather,
     venue: gameWithWeather.venue,
   });
@@ -179,6 +186,7 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
   dataQuality.homeRoster = Boolean(homeRoster);
   dataQuality.personnelTiming = {
     cutoff: personnelCutoff,
+    statsCutoff,
     personnel: Boolean(personnel), awayRoster: Boolean(awayRoster), homeRoster: Boolean(homeRoster),
     qbr: qbrAvailable,
     rule: "Exclude personnel sources without proven availability at or before the weekly cutoff",
@@ -237,8 +245,6 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
       : undefined,
   });
 
-  const playerDepth = [values.playByPlay?.away?.expectedLineup, values.playByPlay?.home?.expectedLineup]
-    .find((lineup) => validDepthRoster(lineup, week, season));
   const playerProjections = buildPlayerProjections({
     away,
     home,
@@ -246,7 +252,7 @@ async function createPrediction({ game, oddsEvent, season, week, away, home, sig
     playerMetrics: values.playerMetrics,
     personnelViews,
     teamMetrics: values.playByPlay,
-    season, week, cutoff: personnelCutoff || playerDepth?.cutoff,
+    season, week, cutoff: statsCutoff || playerDepth?.cutoff,
   });
   dataQuality.playerProjections = playerProjections.available === true;
   const bestBets = buildBestBets({

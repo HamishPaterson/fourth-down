@@ -36,6 +36,8 @@ export function buildSpecialTeamsModel({
   season,
   week,
   cutoff,
+  // The team news may run later than the kicker stats, up to this game's own kickoff.
+  personnelCutoff = cutoff,
   weather,
   venue,
 } = {}) {
@@ -59,7 +61,7 @@ export function buildSpecialTeamsModel({
     away: buildTeamKickerModel({
       team: away,
       personnelView: personnelViews?.away,
-      season, week, cutoff,
+      season, week, personnelCutoff,
       profiles: artifactValid ? kickerProfiles.profilesByTeam?.[canonicalTeam(away)] : [],
       leaguePriors: normalizedLeaguePriors(leaguePriors),
       artifactValid,
@@ -67,7 +69,7 @@ export function buildSpecialTeamsModel({
     home: buildTeamKickerModel({
       team: home,
       personnelView: personnelViews?.home,
-      season, week, cutoff,
+      season, week, personnelCutoff,
       profiles: artifactValid ? kickerProfiles.profilesByTeam?.[canonicalTeam(home)] : [],
       leaguePriors: normalizedLeaguePriors(leaguePriors),
       artifactValid,
@@ -164,8 +166,8 @@ function normalizedLeaguePriors(source) {
   };
 }
 
-function buildTeamKickerModel({ team, personnelView, profiles, leaguePriors, artifactValid, season, week, cutoff }) {
-  const selected = eligiblePersonnelView(personnelView, team, season, week, cutoff)
+function buildTeamKickerModel({ team, personnelView, profiles, leaguePriors, artifactValid, season, week, personnelCutoff }) {
+  const selected = eligiblePersonnelView(personnelView, team, season, week, personnelCutoff)
     ? selectExpectedKicker(team, personnelView)
     : { kicker: null, reason: "No eligible shared point-in-time personnel view for kicker identity" };
   if (!selected.kicker) return buildFallbackTeam(team, null, selected.reason, leaguePriors, selected);
