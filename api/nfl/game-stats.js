@@ -5,7 +5,7 @@ import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
 import { createHash } from "node:crypto";
 import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
-import { readWeekRows, readWithRetry } from "../../api-lib/weekPredictionRows.js";
+import { readStoredRows, readWeekRows, readWithRetry } from "../../api-lib/weekPredictionRows.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
 
 const STATS_URL =
@@ -2330,11 +2330,11 @@ async function gradeCurrentSnapshots(supabase, response, { loadResults, now }) {
   const context = { season, week: window.week, examined: 0, eligible: 0, deferred: [] };
   let eligible = [];
   if (now.getTime() >= window.start && now.getTime() < window.end) {
-    const { data, error } = await supabase.from("prediction_snapshots").select("*")
-      .eq("season", season).eq("week", window.week).is("graded_at", null);
-    if (error) throw new Error("Current grading prediction read failed");
-    context.examined = data?.length || 0;
-    eligible = (data || []).filter((row) => {
+    const data = await readStoredRows(supabase, (query) =>
+      query.eq("season", season).eq("week", window.week).is("graded_at", null))
+      .catch(() => { throw new Error("Current grading prediction read failed"); });
+    context.examined = data.length;
+    eligible = data.filter((row) => {
       const snapshot = databaseToSnapshot(row);
       if (hasFinalResult(snapshot)) return false;
       const kickoff = Date.parse(snapshot.kickoff);

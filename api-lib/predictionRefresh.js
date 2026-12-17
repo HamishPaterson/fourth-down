@@ -1,3 +1,4 @@
+import { readStoredRows } from "./weekPredictionRows.js";
 import process from "node:process";
 import { fetchSchedule } from "../scripts/balldontlie-schedule.mjs";
 import { createSnapshotClient } from "./oddsSnapshots.js";
@@ -179,9 +180,9 @@ export function createPredictionRefreshHandler(overrides = {}) {
       const lockContext = { ...context, lockAt: new Date(getLockCycle(new Date(context.cutoff)).lockAt).toISOString() };
       if (prepareWeeklyLock) buildWeeklyLockPlan(lockContext, now);
       const client = createClient();
-      const { data: rows, error } = await client.from("prediction_snapshots").select("*")
-        .eq("season", context.season).eq("week", context.week);
-      if (error) throw new Error("Reading prediction refresh inputs failed");
+      const weekRows = (query) => query.eq("season", context.season).eq("week", context.week);
+      const rows = await readStoredRows(client, weekRows)
+        .catch(() => { throw new Error("Reading prediction refresh inputs failed"); });
       const prior = new Map();
       for (const row of rows || []) {
         const s = databaseToSnapshot(row), key = `${s.awayCode}:${s.homeCode}`;
@@ -324,9 +325,8 @@ export function createPredictionRefreshHandler(overrides = {}) {
             });
           }
         }
-        const { data: stored, error: readError } = await client.from("prediction_snapshots").select("*")
-          .eq("season", context.season).eq("week", context.week);
-        if (readError) throw new Error("Verifying refreshed predictions failed");
+        const stored = await readStoredRows(client, weekRows)
+          .catch(() => { throw new Error("Verifying refreshed predictions failed"); });
         const byGame = new Map((stored || []).map((row) => {
           const s = databaseToSnapshot(row);
           return [`${s.awayCode}:${s.homeCode}`, s];

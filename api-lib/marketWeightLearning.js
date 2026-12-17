@@ -5,6 +5,7 @@
 // weeks. A market with no demonstrated edge gets weight 0; one with too few graded bets keeps
 // its standing weight from weeklyMultiValuePolicy.js until the evidence builds up. Player
 // props are not graded from final scores, so they stay at 0 until a prop grader exists.
+import { readSeasonByWeek } from "./weekPredictionRows.js";
 import { MULTI_VALUE_POLICY } from "./weeklyMultiValuePolicy.js";
 import { weeklyMultiMarketFamily } from "./weeklyMulti.js";
 
@@ -86,11 +87,10 @@ export function learnValuePolicy(observations, base = MULTI_VALUE_POLICY) {
 }
 
 export async function loadGradedRows(client, season) {
-  const { data, error } = await client.from("prediction_snapshots")
-    .select("week,away_code,home_code,kickoff,actual_away_score,actual_home_score,graded_at,data_quality->snapshot->bestBets->candidates,data_quality->snapshot->generatedAt")
-    .eq("season", season);
-  if (error) throw new Error("GRADED_RESULTS_READ_FAILED");
-  return (data || []).map((row) => ({ week: row.week, awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
+  const data = await readSeasonByWeek(client, season,
+    "week,away_code,home_code,kickoff,actual_away_score,actual_home_score,graded_at,data_quality->snapshot->bestBets->candidates,data_quality->snapshot->generatedAt")
+    .catch(() => { throw new Error("GRADED_RESULTS_READ_FAILED"); });
+  return data.map((row) => ({ week: row.week, awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
     actualAwayScore: row.actual_away_score, actualHomeScore: row.actual_home_score, gradedAt: row.graded_at,
     candidates: Array.isArray(row.candidates) ? row.candidates : [], generatedAt: row.generatedAt }));
 }

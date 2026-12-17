@@ -1,3 +1,4 @@
+import { readStoredRows } from "./weekPredictionRows.js";
 import { randomUUID } from "node:crypto";
 import { createWeeklyMultiClient, getLockCycle, secureBearerMatches, makeWeeklyMultiRecord } from "./weeklyMulti.js";
 import { readPredictionOdds } from "./serverPredictions.js";
@@ -75,9 +76,8 @@ export function createWeeklyMultiPreparationHandler(overrides = {}) {
       if (plan && validLockPlan(plan, now)) {
         base.season = plan.season;
         base.week = plan.week;
-        const { data: rows, error: predictionError } = await client.from("prediction_snapshots").select("*")
-          .eq("season", plan.season).eq("week", plan.week);
-        if (predictionError) throw new Error("PREDICTION_READ_FAILED");
+        const rows = await readStoredRows(client, (query) => query.eq("season", plan.season).eq("week", plan.week))
+          .catch(() => { throw new Error("PREDICTION_READ_FAILED"); });
         predictions = savedPredictionRows(rows);
         odds = predictions.length && predictions.every((row) => row.batchProvenance?.source === "server-week-replacement")
           ? embeddedOddsPayload(predictions)
@@ -177,10 +177,10 @@ function embeddedOddsPayload(predictions) {
 // the full schedule under one operationId, may stand in for an explicit plan.
 async function deriveSavedPlan(client, lockAt, now) {
   const lock = Date.parse(lockAt);
-  const { data: rows, error } = await client.from("prediction_snapshots").select("*")
+  const rows = await readStoredRows(client, (query) => query
     .gte("kickoff", new Date(lock).toISOString())
-    .lt("kickoff", new Date(lock + 7 * 86400000).toISOString());
-  if (error) throw new Error("PREDICTION_READ_FAILED");
+    .lt("kickoff", new Date(lock + 7 * 86400000).toISOString()))
+    .catch(() => { throw new Error("PREDICTION_READ_FAILED"); });
   const snapshots = savedPredictionRows(rows);
   if (!snapshots.length) return null;
   const operationId = snapshots[0].batchProvenance?.operationId;

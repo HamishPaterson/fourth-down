@@ -1,3 +1,4 @@
+import { readStoredRows } from "./weekPredictionRows.js";
 import { createClient } from "@supabase/supabase-js";
 import { SNAPSHOT_MAX_AGE_MS } from "./oddsSnapshots.js";
 import { isPlayerLeg, settleLockedLegs } from "./weeklyMultiSettlement.js";
@@ -754,10 +755,8 @@ export function createWeeklyMultiCurrentHandler(overrides = {}) {
       const firstKickoff = new Date(context.firstKickoffAt || "").getTime();
       if (Number.isFinite(firstKickoff) && now.getTime() >= firstKickoff) {
         // Keep the existing saved-authority diagnostic without generating inputs.
-        const { data: rows, error: predictionError } = await createClient()
-          .from("prediction_snapshots").select("data_quality")
-          .eq("season", context.season).eq("week", context.week);
-        if (predictionError) throw predictionError;
+        const rows = await readStoredRows(createClient(), (query) =>
+          query.eq("season", context.season).eq("week", context.week), { columns: "data_quality" });
         const lockable = savedPredictionRows(rows).some((row) =>
           snapshotAuthority(row, { season: context.season, week: context.week, lockAt: context.lockAt }).authoritative);
         setWeeklyMultiReadCache(res, 30);

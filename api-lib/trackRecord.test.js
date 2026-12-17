@@ -62,14 +62,15 @@ test("a Multi wins only when every leg wins; a push drops out of the price", () 
 test("loading reads only the columns it needs and keeps the latest lock per week", async () => {
   const selects = [];
   const client = { from(table) { return { select(columns) { selects.push([table, columns]);
-    return { eq: async () => table === "prediction_snapshots"
+    const answer = table === "prediction_snapshots"
       ? { data: [{ week: 10, away_code: "SEA", home_code: "DEN", kickoff: "2026-11-20T01:00:00Z", actual_away_score: 20, actual_home_score: 24,
         generatedAt: "2026-11-19T00:00:00Z", recommendations: [ml("DEN", 1.8)] }], error: null }
       : { data: [{ week: 10, lock_at: "2026-11-18T00:00:00Z", legs: [{ ...ml("SEA", 2), awayCode: "SEA", homeCode: "DEN" }] },
-        { week: 10, lock_at: "2026-11-19T00:00:00Z", legs: [{ ...ml("DEN", 1.8), awayCode: "SEA", homeCode: "DEN" }] }], error: null } };
+        { week: 10, lock_at: "2026-11-19T00:00:00Z", legs: [{ ...ml("DEN", 1.8), awayCode: "SEA", homeCode: "DEN" }] }], error: null };
+    return { eq() { return this; }, then: (resolve, reject) => Promise.resolve(answer).then(resolve, reject) };
   } }; } };
   const record = await loadTrackRecord(client, 2026);
-  assert.ok(!selects[0][1].includes("*"), "never the half-megabyte full rows");
+  assert.ok(selects.filter(([table]) => table === "prediction_snapshots").every(([, columns]) => !/(^|,)(\*|data_quality)(,|$)/.test(columns)), "never the half-megabyte full rows");
   assert.equal(record.bestBets.overall.won, 1);
   assert.equal(record.multi.multis.length, 1);
   assert.equal(record.multi.multis[0].result, "won", "the later lock replaced the earlier one");

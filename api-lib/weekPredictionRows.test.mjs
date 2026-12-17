@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWeekRowReader, readWithRetry } from "./weekPredictionRows.js";
+import { createWeekRowReader, readSeasonByWeek, readStoredRows, readWithRetry } from "./weekPredictionRows.js";
 import { databaseToSnapshot, snapshotToDatabase } from "../api/nfl/game-stats.js";
 
 const TIMEOUT = { code: "57014", message: "canceling statement due to statement timeout" };
@@ -97,4 +97,65 @@ test("a row saved in an older shape is read whole, so no detail is lost", async 
   }; return query; } };
   const read = await createWeekRowReader({ pause })(db, 2026, 3);
   assert.deepEqual(databaseToSnapshot(read[0]).dataQuality, { weather: { tempF: 41 } });
+});
+
+// For the server's own jobs: whole rows, with a hook before each game's read.
+function jobDatabase(rows, { before = () => {}, fail = () => null } = {}) {
+  const log = { games: [], lists: 0 };
+  return { log, from: () => { const filters = []; let id; const query = {
+    select() { return query; }, eq(key, value) { if (key === "id") id = value; else filters.push([key, value]); return query; },
+    then(resolve, reject) { log.lists += 1; const error = fail("list");
+      return Promise.resolve({ data: error ? null : structuredClone(rows.filter((r) => filters.every(([k, v]) => r[k] === v))), error }).then(resolve, reject); },
+    async maybeSingle() { log.games.push(id); before(id, log); const error = fail(id);
+      return { data: error ? null : structuredClone(rows.find((r) => r.id === id) || null), error }; },
+  }; return query; } };
+}
+const week15 = (query) => query.eq("season", 2026).eq("week", 15);
+
+test("a job gets exactly the saved rows of its own games, always from the database", async () => {
+  const rows = [...games(16), { ...games(1)[0], id: 99, week: 14 }], db = jobDatabase(rows);
+  assert.deepEqual(await readStoredRows(db, week15, { pause }), rows.slice(0, 16));
+  await readStoredRows(db, week15, { pause });
+  assert.equal(db.log.games.length, 32, "nothing is kept between jobs");
+});
+
+test("a pick saved while a job is reading is read again, so old and new are never mixed", async () => {
+  const rows = games(16);
+  let saved = false;
+  const db = jobDatabase(rows, { before: (id, log) => {
+    if (saved || log.games.length < 12) return;
+    saved = true; // a whole-week replacement lands after most games were read
+    rows.forEach((row) => { row.model_version = "new"; row.updated_at = "2026-12-17T00:00:00+00:00"; });
+  } });
+  const read = await readStoredRows(db, week15, { pause });
+  assert.deepEqual([...new Set(read.map((row) => row.model_version))], ["new"]);
+  assert.deepEqual(read, rows);
+});
+
+test("a game added or removed while a job is reading is never missed or left half read", async () => {
+  const rows = games(16), extra = { ...games(1)[0], id: 50, home_code: "NEW" };
+  let changed = false;
+  const db = jobDatabase(rows, { before: () => { if (!changed) { changed = true; rows.pop(); rows.push(extra); } } });
+  assert.deepEqual(await readStoredRows(db, week15, { pause }), rows);
+});
+
+test("a job rides out a timeout, and stops rather than work from part of a week", async () => {
+  let failures = 2;
+  const busy = jobDatabase(games(16), { fail: (id) => (id === 7 && failures-- > 0 ? TIMEOUT : null) });
+  assert.equal((await readStoredRows(busy, week15, { pause })).length, 16);
+  await assert.rejects(readStoredRows(jobDatabase(games(16), { fail: (id) => (id === 7 ? TIMEOUT : null) }), week15, { pause }));
+  let version = 0;
+  const restless = games(2);
+  await assert.rejects(readStoredRows(jobDatabase(restless, { before: () => { restless[0].updated_at = `v${version++}`; } }), week15, { pause }), /kept changing/);
+  assert.deepEqual(await readStoredRows(jobDatabase([]), week15, { pause }), []);
+});
+
+test("the season is read a week at a time, with every game of every week", async () => {
+  const rows = [3, 1, 2].flatMap((week) => games(16).map((row) => ({ ...row, id: week * 100 + row.id, week })));
+  let failed = false;
+  const db = jobDatabase(rows, { fail: () => { if (failed) return null; failed = true; return TIMEOUT; } });
+  const read = await readSeasonByWeek(db, 2026, "week,kickoff", { pause });
+  assert.equal(read.length, 48);
+  assert.deepEqual(new Set(read.map((row) => row.id)), new Set(rows.map((row) => row.id)));
+  assert.equal(db.log.lists, 5, "one small list (asked twice after a timeout), then one read per week");
 });

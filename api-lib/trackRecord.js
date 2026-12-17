@@ -1,3 +1,4 @@
+import { readSeasonByWeek } from "./weekPredictionRows.js";
 import { gradeTeamBet } from "./marketWeightLearning.js";
 import { canonicalMarketKey, weeklyMultiMarketFamily } from "./weeklyMulti.js";
 import { createPropUsageModel, propResult } from "./propUsageModel.js";
@@ -136,14 +137,14 @@ export function buildMultiRecord(multis, rows, gameLogs = null) {
 }
 
 export async function loadTrackRecord(client, season, { env = process.env, gameLogs } = {}) {
-  const [{ data: predictions, error: predictionError }, { data: multis, error: multiError }] = await Promise.all([
-    client.from("prediction_snapshots")
-      .select("week,away_code,home_code,kickoff,actual_away_score,actual_home_score,data_quality->snapshot->bestBets->recommendations,data_quality->snapshot->generatedAt")
-      .eq("season", season),
+  const [predictions, { data: multis, error: multiError }] = await Promise.all([
+    readSeasonByWeek(client, season,
+      "week,away_code,home_code,kickoff,actual_away_score,actual_home_score,data_quality->snapshot->bestBets->recommendations,data_quality->snapshot->generatedAt")
+      .catch(() => { throw new Error("TRACK_RECORD_READ_FAILED"); }),
     client.from("weekly_best_multis").select("season,week,lock_at,locked_at,legs,status").eq("season", season),
   ]);
-  if (predictionError || multiError) throw new Error("TRACK_RECORD_READ_FAILED");
-  const rows = (predictions || []).map((row) => ({ week: row.week, awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
+  if (multiError) throw new Error("TRACK_RECORD_READ_FAILED");
+  const rows = predictions.map((row) => ({ week: row.week, awayCode: row.away_code, homeCode: row.home_code, kickoff: row.kickoff,
     actualAwayScore: row.actual_away_score, actualHomeScore: row.actual_home_score, generatedAt: row.generatedAt,
     recommendations: Array.isArray(row.recommendations) ? row.recommendations : [] }));
   // One Multi per week: the latest lock that has legs.

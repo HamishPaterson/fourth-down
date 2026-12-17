@@ -145,7 +145,12 @@ function lockClient({ existing = null, predictions = GAMES.map(predictionRow), i
             },
           };
         }
-        return { select() { return this; }, eq() { return this; }, then(resolve, reject) { return Promise.resolve({ data: predictions, error: null }).then(resolve, reject); } };
+        // Saved predictions: the week's list, or one whole game by id.
+        const rows = predictions.map((row, index) => ({ id: `game-${index}`, ...row }));
+        let id;
+        return { select() { return this; }, eq(key, value) { if (key === "id") id = value; return this; },
+          async maybeSingle() { return { data: rows.find((row) => row.id === id) || null, error: null }; },
+          then(resolve, reject) { return Promise.resolve({ data: rows, error: null }).then(resolve, reject); } };
       },
     },
   };
