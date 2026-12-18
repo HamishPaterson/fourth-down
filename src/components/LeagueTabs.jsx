@@ -2,11 +2,11 @@ import TeamLogo from "./TeamLogo.jsx";
 import { TEAM_THEMES } from "../services/teamThemes.js";
 
 const CONFERENCE_STYLE = {
-  AFC: { logo: "/conferences/afc.png", color: "#D50A0A", full: "American Football Conference" },
-  NFC: { logo: "/conferences/nfc.png", color: "#013369", full: "National Football Conference" },
+  AFC: { color: "#D50A0A", full: "American Football Conference" },
+  NFC: { color: "#013369", full: "National Football Conference" },
 };
 
-// A large conference tab: the conference logo on its own colour.
+// A large conference tab: the conference's letters on its own colour (no league logos).
 export function ConferenceTab({ name, active, onSelect }) {
   const style = CONFERENCE_STYLE[name];
   return (
@@ -18,7 +18,7 @@ export function ConferenceTab({ name, active, onSelect }) {
       style={{ "--league-color": style.color }}
       onClick={onSelect}
     >
-      <span className="conference-tile-logo"><img src={style.logo} alt="" /></span>
+      <span className="conference-tile-logo" aria-hidden="true">{name}</span>
       <span className="league-tile-label">
         <strong>{name}</strong>
         <small>{style.full}</small>
@@ -27,7 +27,7 @@ export function ConferenceTab({ name, active, onSelect }) {
   );
 }
 
-// A division tab: one stripe per team in its colours, with its logo, like a division banner.
+// A division tab: one stripe per team in its colours, with its jersey, like a division banner.
 export function DivisionTab({ conference, name, teams, active, onSelect }) {
   const label = `${conference} ${name}`;
   return (

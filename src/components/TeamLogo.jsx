@@ -1,49 +1,18 @@
 import React from "react";
+import { jerseyFor, uniformFor, UNIFORM_MIN_SIZE } from "../services/teamHelmets.js";
+import { isTeamCode } from "../services/favoriteTeamPreference.js";
 
-const TEAM_LOGO_FILES = {
-  ARI: "cardinals.png",
-  ATL: "falcons.png",
-  BAL: "ravens.png",
-  BUF: "bills.png",
-  CAR: "panthers.png",
-  CHI: "bears.png",
-  CIN: "bengals.png",
-  CLE: "browns.png",
-  DAL: "cowboys.png",
-  DEN: "broncos.png",
-  DET: "lions.png",
-  GB: "packers.png",
-  HOU: "texans.png",
-  IND: "colts.png",
-  JAX: "jaguars.png",
-  KC: "chiefs.png",
-  LV: "raiders.png",
-  LAC: "chargers.png",
-  LAR: "rams.png",
-  MIA: "dolphins.png",
-  MIN: "vikings.png",
-  NE: "patriots.png",
-  NO: "saints.png",
-  NYG: "giants.png",
-  NYJ: "jets.png",
-  PHI: "eagles.png",
-  PIT: "steelers.png",
-  SF: "49ers.png",
-  SEA: "seahawks.png",
-  TB: "buccaneers.png",
-  TEN: "titans.png",
-  WSH: "commanders.png",
-};
-
+// A team's mark in the app: its home jersey, or its full uniform from UNIFORM_MIN_SIZE up
+// (scripts/makeJerseys.mjs). The official NFL
+// team logos were removed on 18 Dec 2026; don't bring league or team logos back.
 export default function TeamLogo({
   team,
   size = 70,
   className = "",
 }) {
   const code = String(team || "").toUpperCase();
-  const filename = TEAM_LOGO_FILES[code];
 
-  if (!filename) {
+  if (!isTeamCode(code)) {
     return (
       <div
         className={className}
@@ -65,8 +34,8 @@ export default function TeamLogo({
   }
 
   return React.createElement("img", {
-    src: `/logos/${filename}`,
-    alt: `${code} team logo`,
+    src: size >= UNIFORM_MIN_SIZE ? uniformFor(code) : jerseyFor(code),
+    alt: `${code} ${size >= UNIFORM_MIN_SIZE ? "uniform" : "jersey"}`,
     width: size,
     height: size,
     className,
