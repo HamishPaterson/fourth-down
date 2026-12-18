@@ -1,8 +1,7 @@
 // Draws each NFL team's home jersey from the front: colours and numbers only, no team, league or maker logos and no
 // wordmarks. Each wears the number of the team's best-rated active player (data/player-ratings-2026.js), saved in
-// data/jersey-numbers-2026.js. Used for small team marks across the app (src/components/TeamLogo.jsx); large spots
-// show the full uniform, public/uniforms/<team>.png, cut from the owner's uniform pictures with the same numbers put
-// on the chest by hand (they don't come from this script). The header keeps the helmet.
+// data/jersey-numbers-2026.js. Used as the faded team backgrounds (getTeamTheme in src/services/teamThemes.js);
+// team marks are the owner's badges and the header keeps the helmet.
 // Run after a change: node scripts/makeJerseys.mjs [roster_weekly_2026.csv]
 //   writes public/jerseys/<team>.svg and data/jersey-numbers-2026.js. Without a roster file it downloads NFLverse's
 //   weekly rosters for the jersey numbers.

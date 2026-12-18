@@ -1,15 +1,13 @@
 import React from "react";
-import { badgeFor, uniformFor } from "../services/teamHelmets.js";
+import { badgeFor } from "../services/teamHelmets.js";
 import { isTeamCode } from "../services/favoriteTeamPreference.js";
 
-// A team's mark in the app: the owner's round letter badge. Pass `uniform` for the full player figure, only where
-// the spot is tall enough to show all of it (the team page); in square or short spots it shrinks or gets cut off. The official NFL
-// team logos were removed on 18 Dec 2026; don't bring league or team logos back.
+// A team's mark in the app: the owner's round letter badge. The official NFL team logos were removed on
+// 18 Dec 2026, and the owner rejected player uniforms ("yuck"); don't bring either back.
 export default function TeamLogo({
   team,
   size = 70,
   className = "",
-  uniform = false,
 }) {
   const code = String(team || "").toUpperCase();
 
@@ -35,8 +33,8 @@ export default function TeamLogo({
   }
 
   return React.createElement("img", {
-    src: uniform ? uniformFor(code) : badgeFor(code),
-    alt: `${code} ${uniform ? "uniform" : "badge"}`,
+    src: badgeFor(code),
+    alt: `${code} badge`,
     width: size,
     height: size,
     className,

@@ -196,7 +196,7 @@ const offense = deduplicatePlayers([
       </div>
 
       <div className="card franchise-hero">
-        <TeamLogo team={teamCode} size={170} uniform />
+        <TeamLogo team={teamCode} size={150} />
 
         <div className="franchise-hero-copy">
           <span className="eyebrow">TEAM PROFILE</span>

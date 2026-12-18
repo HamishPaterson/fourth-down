@@ -16,14 +16,11 @@ export function showHelmetInTab(team, page = document) {
 }
 
 // Team marks across the app: the owner's round letter badges (public/badges, supplied by the owner on 18 Dec 2026).
-// The home jersey (drawn by scripts/makeJerseys.mjs) is the faded team background, and the full uniform, cut from
-// the owner's uniform pictures, is on the team page. Jersey and uniform wear the best-rated player's number.
+// The home jersey (drawn by scripts/makeJerseys.mjs), wearing the best-rated player's number, is the faded team
+// background.
 export function badgeFor(team) {
   return isTeamCode(team) ? `/badges/${team}.svg` : null;
 }
 export function jerseyFor(team) {
   return isTeamCode(team) ? `/jerseys/${team}.svg` : null;
-}
-export function uniformFor(team) {
-  return isTeamCode(team) ? `/uniforms/${team}.png` : null;
 }
