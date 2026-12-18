@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import NUMBERS from "../../data/jersey-numbers-2026.js";
 import { TEAM_THEMES, getTeamTheme } from "./teamThemes.js";
-import { jerseyFor, uniformFor } from "./teamHelmets.js";
+import { badgeFor, jerseyFor, uniformFor } from "./teamHelmets.js";
 
 const codes = Object.keys(TEAM_THEMES);
 const publicFile = (path) => new URL(`../../public${path}`, import.meta.url);
@@ -14,6 +14,7 @@ test("every team has a uniform and a jersey, the jersey with its best-rated play
     const entry = NUMBERS.numbers[code];
     assert.match(entry?.number || "", /^\d{1,2}$/, code);
     const uniform = uniformFor(code);
+    assert.ok(existsSync(publicFile(badgeFor(code))), badgeFor(code));
     assert.ok(existsSync(publicFile(uniform)), uniform);
     for (const path of [jerseyFor(code)]) {
       const svg = readFileSync(publicFile(path), "utf8");

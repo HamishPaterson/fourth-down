@@ -2,7 +2,7 @@
 <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".22"/><stop offset=".55" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
 <g clip-path="url(#j)"><path d="M78 16Q100 42 122 16L152 24 188 60 164 88 148 74 148 186Q100 192 52 186L52 74 36 88 12 60 48 24Z" fill="#004C54"/><path d="M146 14L204 60 166 104 146 76ZM54 14L-4 60 34 104 54 76Z" fill="#004C54"/><path d="M183.8 55.8L159.8 83.8L156.2 80.2L180.2 52.2ZM16.2 55.8L40.2 83.8L43.8 80.2L19.8 52.2Z" fill="#A5ACAF"/>
 <path d="M52 74L52 186M148 74L148 186" stroke="#003137" stroke-width="3" opacity=".5"/>
-<text x="100" y="146" text-anchor="middle" font-family="'Arial Black','Arial',sans-serif" font-weight="900" font-size="66" letter-spacing="-2" fill="#FFFFFF" stroke="#17181C" stroke-width="5" paint-order="stroke" stroke-linejoin="round">26</text>
+<text x="100" y="118" text-anchor="middle" font-family="'Arial Black','Arial',sans-serif" font-weight="900" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#17181C" stroke-width="5" paint-order="stroke" stroke-linejoin="round">26</text>
 <path d="M78 16Q100 42 122 16L152 24 188 60 164 88 148 74 148 186Q100 192 52 186L52 74 36 88 12 60 48 24Z" fill="url(#l)"/></g>
 <path d="M78 16Q100 42 122 16" fill="none" stroke="#17181C" stroke-width="7" stroke-linecap="round"/>
 <path d="M78 16Q100 42 122 16L152 24 188 60 164 88 148 74 148 186Q100 192 52 186L52 74 36 88 12 60 48 24Z" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3" stroke-linejoin="round"/></svg>

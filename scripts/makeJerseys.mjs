@@ -27,7 +27,7 @@ function jersey({ body, sleeve = body, number, outline, stripes = [], collar = o
 <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".22"/><stop offset=".55" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
 <g clip-path="url(#j)"><path d="${BODY}" fill="${body}"/><path d="${SLEEVES}" fill="${sleeve}"/>${bands}${tigers}
 <path d="M52 74L52 186M148 74L148 186" stroke="${shade(body, -.35)}" stroke-width="3" opacity=".5"/>
-${digits(shirt, 100, 146, 66, number, outline, 5)}
+${digits(shirt, 100, 118, 64, number, outline, 5)}
 <path d="${BODY}" fill="url(#l)"/></g>
 <path d="M78 16Q100 42 122 16" fill="none" stroke="${collar}" stroke-width="7" stroke-linecap="round"/>
 <path d="${BODY}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3" stroke-linejoin="round"/></svg>\n`;
