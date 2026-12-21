@@ -184,7 +184,8 @@ const STUB_CHANCES = { "00-0040784:player_rush_reception_yds": .2253, "00-003936
 const stubPropModel = { markets: ["player_receptions", "player_reception_yds", "player_rush_attempts", "player_rush_yds",
   "player_pass_yds", "player_rush_reception_yds"], probability: ({ playerId, marketKey }) => {
   const over = STUB_CHANCES[`${playerId}:${marketKey}`];
-  return over === undefined ? null : { probabilityOver: over, mean: 50, games: 10, version: "stub" };
+  // The mean sits on the side the chance favours, as the real model's would.
+  return over === undefined ? null : { probabilityOver: over, mean: over < .5 ? 1 : 500, games: 10, version: "stub" };
 } };
 function displayed(awayCode, quotes = odds, activePlayers = []) {
   const saved = structuredClone(rows.find((row) => row.awayCode === awayCode));
@@ -211,6 +212,21 @@ test("I/J/K: existing positive-edge props can win Most Likely/Best Value while s
     assert.match(markup, /Under/);
     assert.match(markup, /New player-prop model, used from Week 13. Unproven/);
   }
+});
+test("a prop is never backed on the side its own projection disagrees with", () => {
+  // Chances favour the Under, but the projection sits above every line: the Under must be refused.
+  const contrary = { ...stubPropModel, probability: (ask) => {
+    const view = stubPropModel.probability(ask);
+    return view && { ...view, mean: 500 };
+  } };
+  const saved = structuredClone(rows.find((row) => row.awayCode === "TB"));
+  for (const side of ["away", "home"]) for (const player of saved.personnelViews[side].players) {
+    if (player.canonicalId === "00-0039361") player.status = "Active";
+  }
+  const fair = refreshSavedBestBets(structuredClone(saved), odds, NOW, { displayOnly: true, holdPlayerProps: false, propModel: stubPropModel });
+  assert.ok(fair.bestBets.candidates.some((bet) => bet.selection === "Bucky Irving Under 2.5 receptions"));
+  const result = refreshSavedBestBets(saved, odds, NOW, { displayOnly: true, holdPlayerProps: false, propModel: contrary });
+  assert.ok(result.bestBets.candidates.every((bet) => !/^Bucky Irving Under/.test(bet.selection)));
 });
 test("L: stale player-prop markets cannot suppress independently fresh core bets", () => {
   const stale = structuredClone(odds);

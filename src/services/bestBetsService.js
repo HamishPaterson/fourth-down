@@ -672,6 +672,12 @@ function buildPlayerBets(playerProjections, markets, personnelViews, game, propM
     if (propModelView) {
       const over = normaliseSide(market.name) !== "under";
       if (!Number.isFinite(line)) continue;
+      // Only back the side the projection points to. The usage model's chances come from a skewed spread
+      // of past results, so at low lines it could favour an Under while projecting the player above the
+      // line (Weeks 13-14 of 2026: 17 such bets, 3 won, 14 lost).
+      if (over ? !(propModelView.mean > line) : !(propModelView.mean < line)) {
+        rejection(["against_projection"], { modelProjection: propModelView.mean }); continue;
+      }
       modelProbability = over ? propModelView.probabilityOver : 1 - propModelView.probabilityOver;
       selection = `${displayName} ${over ? "Over" : "Under"} ${line} ${unitLabel}`;
     } else if (market.marketKey === "player_anytime_td") {
