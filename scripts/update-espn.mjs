@@ -6,6 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createEspnSnapshot } from "../src/services/espnFpiRatings.js";
 import { getCalendarWeek } from "../src/services/weekLifecycle.js";
+import { roundGames, sourceWeekOf } from "../src/services/seasonWeeks.js";
 
 const BASE = "https://site.web.api.espn.com/apis/fitt/v3/sports/football/nfl";
 const OUTPUT = path.resolve("src/services/espnSnapshotData.js");
@@ -74,7 +75,8 @@ export function buildQbrRows(seasonPayload, weekPayload, { referenceWeek, resolv
   const qualified = new Set(season.map((entry) => entry.id));
   // Players outside the season leaders carry only their genuine latest-week rating.
   const weekly = (weekPayload.athletes || []).map((athlete) => row(athlete, weekOf));
-  if (weekly.length < 15) fail(`only ${weekly.length} Week ${referenceWeek} QBR rows`);
+  // A playoff round has as few as two games, so it needs at least one starter per game.
+  if (weekly.length < (roundGames(referenceWeek) ?? 15)) fail(`only ${weekly.length} Week ${referenceWeek} QBR rows`);
   const unresolvedWeekly = weekly.filter((entry) => !entry.id).map((entry) => entry.name);
   const values = ({ v }) => [v.qbpaa, v.actionPlays, v.cwepaTotal, v.cwepaPassesCondensed, v.cwepaRuns,
     v.cwepaSackedCondensed, v.cwepaPenalties, v.qbr].map((value) => (value === 0 ? 0 : value));
@@ -141,10 +143,13 @@ export async function updateEspn({ season, predictionWeek, teamArtifact, fetchIm
     if (!response.ok) fail(`HTTP ${response.status}`);
     return response.json();
   };
-  const qbr = (type, extra = "") => get(`${BASE}/qbr?region=us&lang=en&qbrType=${type}&seasontype=2&isqualified=true&sort=schedAdjQBR:desc&season=${season}&limit=100${extra}`);
+  const qbr = (type, extra = "", seasonType = 2) => get(`${BASE}/qbr?region=us&lang=en&qbrType=${type}&seasontype=${seasonType}&isqualified=true&sort=schedAdjQBR:desc&season=${season}&limit=100${extra}`);
+  // Season QBR stays the regular season's; a playoff round's weekly QBR is asked for as ESPN
+  // numbers it (seasontype 3, rounds 1–5). FPI records include the playoff games.
+  const reference = sourceWeekOf(predictionWeek - 1);
   const [teams, seasonQbr, weekQbr] = [
     await get(`${BASE}/powerindex?region=us&lang=en&season=${season}&limit=50`),
-    await qbr("seasons"), await qbr("weeks", `&week=${predictionWeek - 1}`),
+    await qbr("seasons"), await qbr("weeks", `&week=${reference.week}`, reference.postseason ? 3 : 2),
   ];
   const team = buildTeamRows(teams, { season, completedGames: audit.eligibleGames, notBefore });
   const quarterbacks = buildQbrRows(seasonQbr, weekQbr, { referenceWeek: predictionWeek - 1, resolveId: identityResolver(teamArtifact, predictionWeek) });

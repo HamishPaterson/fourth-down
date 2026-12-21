@@ -1,4 +1,5 @@
 export const PLAYER_METRICS_SCHEMA = 2;
+import { appWeekOf } from "../src/services/seasonWeeks.js";
 const aliases = { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" };
 export const playerTeam = (value) => {
   const code = String(value || "").trim().toUpperCase();
@@ -29,22 +30,19 @@ export function completedPlayerGames(games, season, week, cutoff) {
   const unique = new Map();
   for (const game of games) {
     const status = String(game.status || game.status_state || "").toLowerCase();
-    const type = String(game.season_type || game.game_type || "").toUpperCase();
+    const gameWeek = appWeekOf(game);
     const kickoff = instant(game.date);
     // updated_at is a conservative observation of final status, not an invented completion time.
     const completedAsOf = instant(game.completed_at || game.updated_at);
-    if (Number(game.season) !== season || !Number.isInteger(Number(game.week)) ||
-        Number(game.week) < 1 || Number(game.week) >= week ||
-        [true, 1, "true", "1"].includes(game.postseason) ||
-        (type && !["REG", "REGULAR", "REGULAR SEASON", "2"].includes(type)) ||
+    if (Number(game.season) !== season || gameWeek === null || gameWeek >= week ||
         !(game.completed === true || /^(final\b|completed?$|closed$|post$)/.test(status)) ||
         kickoff === null || completedAsOf === null ||
         kickoff >= limit || completedAsOf > limit || completedAsOf < kickoff) continue;
     const away = playerTeam(game.visitor_team?.abbreviation || game.away_team?.abbreviation);
     const home = playerTeam(game.home_team?.abbreviation);
     if (!away || !home || away === home) throw new Error("Invalid player-metrics game teams");
-    const key = `${season}:${Number(game.week)}:${[away, home].sort().join(":")}`;
-    const entry = { key, providerId: String(game.id), week: Number(game.week),
+    const key = `${season}:${gameWeek}:${[away, home].sort().join(":")}`;
+    const entry = { key, providerId: String(game.id), week: gameWeek,
       away, home, kickoff: game.date, completedAsOf: new Date(completedAsOf).toISOString() };
     const previous = unique.get(key);
     if (previous && (previous.kickoff !== entry.kickoff || previous.away !== away)) {

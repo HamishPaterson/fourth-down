@@ -1,3 +1,4 @@
+import { countsForSeason } from "../src/services/seasonWeeks.js";
 // Player-prop model (usage based), introduced for Week 13 of 2026.
 //
 // For a player in week W it uses only his games before W:
@@ -39,7 +40,7 @@ export function buildPlayerGameLogs({ season, pbpRows, snapRows = [], playerRows
   };
   const num = (value) => Number(value) || 0;
   for (const play of pbpRows) {
-    if (Number(play.season) !== season || play.season_type !== "REG" || play.two_point_attempt === "1" || play.play_type === "no_play") continue;
+    if (Number(play.season) !== season || !countsForSeason(play.season_type) || play.two_point_attempt === "1" || play.play_type === "no_play") continue;
     const week = Number(play.week), own = team(play.posteam), opp = team(play.defteam);
     if (!week || !own || !opp) continue;
     if (play.receiver_player_id) {
@@ -60,7 +61,7 @@ export function buildPlayerGameLogs({ season, pbpRows, snapRows = [], playerRows
   }
   const gsisByPfr = new Map(playerRows.filter((row) => row.pfr_id && row.gsis_id).map((row) => [row.pfr_id, row.gsis_id]));
   for (const snap of snapRows) {
-    if (Number(snap.season) !== season || snap.game_type !== "REG") continue;
+    if (Number(snap.season) !== season || !countsForSeason(snap.game_type)) continue;
     const id = gsisByPfr.get(snap.pfr_player_id), share = Number(snap.offense_pct);
     if (!id || !Number.isFinite(share)) continue;
     const key = `${id}:${Number(snap.week)}`;

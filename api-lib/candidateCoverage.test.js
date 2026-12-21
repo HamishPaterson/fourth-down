@@ -292,6 +292,29 @@ test("best five distinct games win without receiving/rushing family quotas", () 
   assert.deepEqual(buildWeeklyMultiSelection([...snapshots].reverse(), payload, context, NOW).legs, result.legs);
 });
 
+test("playoff rounds take one leg per game up to the round's count, and the Super Bowl none", () => {
+  const inputs = PAIRS.slice(0, 6).map(pair => fixture(pair));
+  const snapshots = inputs.map((input, index) => {
+    const s = snapshot(input);
+    const bet = { ...s.bestBets.candidates.find(b => b.market === "Receiving yards"), modelProbability: .9 - index * .03 };
+    s.bestBets = { candidates: [bet], recommendations: [] };
+    input.oddsEvent.bookmakers[0].markets = [{ key: "player_reception_yds", outcomes: [
+      { name: "Over", playerName: "Eligible Player0", point: bet.line, price: -110 },
+    ] }];
+    s.bestBets.candidates[0].selection = "Eligible Player0 Over 40.5 receiving yards";
+    return s;
+  });
+  const payload = { cacheStatus: "fresh", events: inputs.map(i => i.oddsEvent) };
+  for (const [week, legs] of [[19, 5], [20, 4], [21, 2]]) {
+    const result = buildWeeklyMultiSelection(snapshots, payload, { ...context, week }, NOW);
+    assert.equal(result.legs.length, legs, `Week ${week}`);
+    assert.equal(result.complete, true, `Week ${week}`);
+  }
+  const superBowl = buildWeeklyMultiSelection(snapshots, payload, { ...context, week: 22 }, NOW);
+  assert.equal(superBowl.legs.length, 0);
+  assert.equal(superBowl.complete, false, "an empty Multi is never complete, so it can never lock");
+});
+
 test("team markets coexist with props and Game total and signed spreads match stored markets", () => {
   const inputs = PAIRS.slice(0, 5).map(pair => fixture(pair));
   const markets = ["Moneyline", "Spread", "Game total", "Receiving yards", "Receiving yards"];

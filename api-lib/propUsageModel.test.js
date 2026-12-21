@@ -5,14 +5,15 @@ import { LOG_COLUMNS, PROP_MODEL_VERSION, buildPlayerGameLogs, createPropUsageMo
 const play = (extra) => ({ season: "2026", season_type: "REG", week: "1", posteam: "KC", defteam: "LV", play_type: "pass",
   two_point_attempt: "0", complete_pass: "0", pass_attempt: "0", sack: "0", rush_attempt: "0", ...extra });
 
-test("game logs count every regular-season snap except two-point tries and no-plays", () => {
+test("game logs count every season snap, playoffs included, except two-point tries and no-plays", () => {
   const logs = buildPlayerGameLogs({ season: 2026, generatedAt: "2026-12-01T00:00:00Z", pbpRows: [
     play({ passer_player_id: "QB", receiver_player_id: "WR", pass_attempt: "1", complete_pass: "1", passing_yards: "12", receiving_yards: "12" }),
     play({ passer_player_id: "QB", receiver_player_id: "WR", pass_attempt: "1" }),
     play({ rusher_player_id: "RB", rush_attempt: "1", rushing_yards: "7", play_type: "run" }),
     play({ receiver_player_id: "WR", complete_pass: "1", receiving_yards: "50", two_point_attempt: "1" }),
     play({ rusher_player_id: "RB", rush_attempt: "1", rushing_yards: "40", play_type: "no_play" }),
-    play({ rusher_player_id: "RB", rush_attempt: "1", rushing_yards: "30", season_type: "POST" }),
+    play({ rusher_player_id: "RB", rush_attempt: "1", rushing_yards: "30", season_type: "POST", week: "19" }),
+    play({ rusher_player_id: "RB", rush_attempt: "1", rushing_yards: "9", season_type: "PRE" }),
     play({ passer_player_id: "QB", pass_attempt: "1", sack: "1", passing_yards: "0", posteam: "LA", defteam: "WAS", week: "2" }),
   ], snapRows: [{ season: "2026", game_type: "REG", week: "1", pfr_player_id: "pfrWR", offense_pct: "0.85", team: "KC", opponent: "LV" }],
   playerRows: [{ gsis_id: "WR", pfr_id: "pfrWR" }] });
@@ -25,7 +26,8 @@ test("game logs count every regular-season snap except two-point tries and no-pl
   assert.equal(row("QB", 2).passAttempts, 0, "a sack is not a pass attempt");
   assert.equal(row("QB", 2).team, "LAR");
   assert.equal(row("QB", 2).opp, "WSH");
-  assert.equal(logs.latestWeek, 2);
+  assert.equal(row("RB", 19).rushingYards, 30, "a Wild Card game is Week 19");
+  assert.equal(logs.latestWeek, 19);
 });
 
 // A league of 40 receivers over 9 weeks with steady, slightly noisy usage.

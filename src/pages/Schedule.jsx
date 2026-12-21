@@ -8,6 +8,7 @@ import { getCalendarWeek, getDefaultWeek } from "../services/weekLifecycle.js";
 import TeamLogo from "../components/TeamLogo.jsx";
 import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
+import { LAST_WEEK, weekLabel, weekPhrase } from "../services/seasonWeeks.js";
 
 const SEASON = 2026;
 const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
@@ -230,7 +231,7 @@ export default function Schedule({ onOpen, favoriteTeam, initialMode = "all" }) 
       <div className="section-heading">
         <div>
           <span className="eyebrow">{SEASON} REGULAR SEASON</span>
-          <h1>Week {week} schedule</h1>
+          <h1>{weekLabel(week)} schedule</h1>
         </div>
 
         <span className="count-pill">{visibleGames.length} games</span>
@@ -247,12 +248,12 @@ export default function Schedule({ onOpen, favoriteTeam, initialMode = "all" }) 
             value={week}
             onChange={(event) => setWeek(Number(event.target.value))}
           >
-            {Array.from({ length: 18 }, (_, index) => {
+            {Array.from({ length: LAST_WEEK }, (_, index) => {
               const weekNumber = index + 1;
 
               return (
                 <option key={weekNumber} value={weekNumber}>
-                  Week {weekNumber}
+                  {weekLabel(weekNumber)}
                 </option>
               );
             })}
@@ -282,7 +283,7 @@ export default function Schedule({ onOpen, favoriteTeam, initialMode = "all" }) 
 
       {loading && visibleGames.length === 0 ? (
         <div className="card empty">
-          <h2>Loading Week {week}</h2>
+          <h2>Loading {weekPhrase(week)}</h2>
           <p>Retrieving the latest schedule and odds.</p>
         </div>
       ) : visibleGames.length === 0 ? (
@@ -461,7 +462,7 @@ function GameCard({ game, onOpen }) {
       <span className="matchup-centre-line" aria-hidden="true" />
 
       <div className="game-meta matchup-game-meta">
-        <span>Week {game.week}</span>
+        <span>{weekLabel(game.week)}</span>
         <span>{game.date}</span>
       </div>
 

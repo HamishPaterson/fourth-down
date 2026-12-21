@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, EyeOff, Trophy } from "lucide-react";
 import TeamLogo from "./TeamLogo.jsx";
 import { checkNickname, loadLeaderboard, loadNickname, loadPlayerPicks, percentRight, saveNickname } from "../services/leaderboard.js";
+import { weekLabel, weekPhrase } from "../services/seasonWeeks.js";
 
 // A player's picks for one week, under their row. Shown only once your own picks for the week are locked.
 function PlayerPicks({ nickname, season, week }) {
@@ -14,21 +15,21 @@ function PlayerPicks({ nickname, season, week }) {
       .catch((error) => { if (active) setState({ loading: false, error: error.message }); });
     return () => { active = false; };
   }, [nickname, season, week]);
-  if (state.loading) return <p className="leaderboard-picks-note">Loading Week {week} picks…</p>;
+  if (state.loading) return <p className="leaderboard-picks-note">Loading {weekPhrase(week)} picks…</p>;
   if (state.error) return <p role="alert" className="your-picks-error">{state.error}</p>;
   const games = state.games || [];
   const hidden = games.filter((game) => game.hidden).length;
   const shown = games.filter((game) => game.pick);
   if (!state.canView) {
     return <p className="leaderboard-picks-note"><EyeOff size={14} aria-hidden="true" />
-      Lock in all your Week {week} picks to see the picks of everyone else who has locked theirs.</p>;
+      Lock in all your {weekLabel(week)} picks to see the picks of everyone else who has locked theirs.</p>;
   }
   if (!shown.length) {
     return <p className="leaderboard-picks-note">{hidden ? `They haven't locked their Week ${week} picks.` : `No Week ${week} picks yet.`}</p>;
   }
   return (
     <div className="leaderboard-picks">
-      <small>Week {week}</small>
+      <small>{weekLabel(week)}</small>
       <ul>
         {shown.map((game) => {
           const result = !game.winner || game.winner === "TIE" ? "" : game.winner === game.pick ? "is-right" : "is-wrong";
@@ -108,7 +109,7 @@ export default function Leaderboard({ season = 2026, latestWeek }) {
         <span><small>LEADERBOARD</small><strong>Who picks best?</strong></span>
         <select value={week} onChange={(event) => setWeek(event.target.value)} aria-label="Leaderboard period">
           <option value="all">Season</option>
-          {weeks.map((value) => <option key={value} value={value}>Week {value}</option>)}
+          {weeks.map((value) => <option key={value} value={value}>{weekLabel(value)}</option>)}
         </select>
       </div>
 

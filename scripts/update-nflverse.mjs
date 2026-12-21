@@ -9,6 +9,11 @@ import { buildWeeklySituationalMetrics } from "../api-lib/situationalMetrics.js"
 import { buildWeeklyKickerProfiles } from "../api-lib/kickerMetrics.js";
 import { completedPlayerGames, instant } from "../api-lib/playerMetrics.js";
 import { NFL_TEAMS, loadWeeklyOpponentNetwork, validateWeeklyOpponentNetwork } from "../api/nfl/opponent-network.js";
+import { LAST_WEEK } from "../src/services/seasonWeeks.js";
+
+// Regular-season and playoff plays both count: nflverse numbers the playoff rounds Weeks 19–22,
+// as the app does, so each round's predictions learn from the rounds before it.
+const SEASON_PLAY_TYPES = new Set(["REG", "POST"]);
 
 const season = Number(process.argv[2] || new Date().getUTCFullYear());
 const outputPath = path.resolve("api/nfl/nflverse-team-metrics.js");
@@ -68,7 +73,7 @@ export async function regenerateTeamMetrics({
     .filter(([, cutoff]) => instant(cutoff) > instant(sourceAsOf))
     .sort(([a], [b]) => Number(a) - Number(b))[0]?.[0]);
   const cutoff = cutoffs[predictionWeek];
-  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > 18 || instant(cutoff) === null) {
+  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > LAST_WEEK || instant(cutoff) === null) {
     throw new Error("Unable to determine target team prediction week/cutoff");
   }
   const depthTeams = new Set(depthRows.filter((row) =>
@@ -145,7 +150,7 @@ export async function regenerateTeamMetrics({
       }
     }
   }
-  const pbpIds = new Set(rows.filter((row) => num(row.season) === season && row.season_type === "REG")
+  const pbpIds = new Set(rows.filter((row) => num(row.season) === season && SEASON_PLAY_TYPES.has(row.season_type))
     .map((row) => {
       const [year, week, away, home] = String(row.game_id).split("_");
       return `${year}:${Number(week)}:${team(away)}:${team(home)}`;
@@ -284,7 +289,7 @@ export function validateTeamArtifact(artifact, { season, predictionWeek }) {
 function validateSchedule(games, season) {
   if (!Array.isArray(games) || !games.length) throw new Error("Empty team schedule");
   const seen = new Set();
-  for (const game of games.filter((game) => Number(game.season) === season && game.postseason !== true)) {
+  for (const game of games.filter((game) => Number(game.season) === season)) {
     const away = team(game.visitor_team?.abbreviation || game.away_team?.abbreviation);
     const home = team(game.home_team?.abbreviation);
     const key = `${game.week}:${away}:${home}`;
@@ -401,7 +406,7 @@ export function buildPredictionWeek(rows, games, snapRows, depthRows, context) {
     throw new Error("Team-metrics prediction-week provenance is incomplete");
   }
   const historical = rows.filter((row) => num(row.season) === season &&
-    row.season_type === "REG" && num(row.week) >= 1 && num(row.week) < predictionWeek);
+    SEASON_PLAY_TYPES.has(row.season_type) && num(row.week) >= 1 && num(row.week) < predictionWeek);
   const completed = completedPlayerGames(games, season, predictionWeek, cutoff)
     .filter((game) => instant(game.completedAsOf) <= instant(sourceAsOf));
   const byMatchup = new Map(completed.map((game) => [game.key, game]));
@@ -670,7 +675,7 @@ function parseCsvLine(line) {
 }
 
 function isEligible(play) {
-  return play.seasonType === "REG" && play.posteam && play.defteam &&
+  return SEASON_PLAY_TYPES.has(play.seasonType) && play.posteam && play.defteam &&
     !["no_play", "qb_kneel", "qb_spike"].includes(play.playType) &&
     (play.wp === null || (play.wp >= 0.05 && play.wp <= 0.95));
 }

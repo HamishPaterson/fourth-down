@@ -5,6 +5,7 @@ import { createPersistentOddsRepository } from "./supabaseRepository.js";
 import { createPersistentRefreshService, planProviderRefresh } from "./persistentRefresh.js";
 import { createParlayProvider } from "./parlay.js";
 import { REFRESH_REASON_CODES } from "./contracts.js";
+import { isSeasonWeek } from "../../src/services/seasonWeeks.js";
 
 // Server operation only; intentionally not registered as an API route or cron.
 export function createProviderRefreshOperation({
@@ -24,7 +25,7 @@ export function createProviderRefreshOperation({
     }
     if (!contextLoader) return { status: 503, error: "Authoritative refresh context loader is not configured" };
     const { season, week, resource, mode, maxPages = 1, automatic = true, reason } = body || {};
-    if (!Number.isInteger(season) || season < 1900 || !Number.isInteger(week) || week < 1 || week > 18 ||
+    if (!Number.isInteger(season) || season < 1900 || !isSeasonWeek(week) ||
       !["core", "props"].includes(resource) || !["dry-run", "persist", "plan"].includes(mode) ||
       typeof automatic !== "boolean" || !REFRESH_REASON_CODES.includes(reason) ||
       !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 10) {

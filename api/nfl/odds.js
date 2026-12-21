@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { resolveTeamCode } from "../../src/services/oddsApi.js";
+import { calendarWeekAt, weekSpan } from "../../src/services/seasonWeeks.js";
 import {
   SNAPSHOT_MAX_AGE_MS,
   SNAPSHOT_PROVIDER,
@@ -1029,19 +1030,18 @@ function hasEveryEvent(found, expected) {
   return true;
 }
 
-// Same week calculation as Predictions.jsx and Schedule.jsx: week 1 starts
-// Tuesday 8 September 2026 5pm Brisbane (07:00 UTC), after the previous Monday night game,
-// and each week lasts seven days.
-const WEEK_ONE_START_MS = Date.UTC(2026, 8, 8, 7, 0, 0);
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// Same week calculation as the pages (src/services/seasonWeeks.js): week 1 starts Tuesday
+// 8 September 2026 5pm Brisbane (07:00 UTC), after the previous Monday night game, and each week
+// lasts seven days; the playoff rounds are Weeks 19–22, and Week 22 (the Super Bowl) lasts fourteen.
 // Monday night kickoffs fall just after 00:00 UTC Tuesday, so the window
 // boundary is moved to midday Tuesday to keep them in their own week.
 const WEEK_BOUNDARY_OFFSET_MS = 5 * 60 * 60 * 1000;
 
 export function getCurrentWeekWindow(now = Date.now()) {
-  const week = Math.min(18, Math.max(1, Math.floor((now - WEEK_ONE_START_MS) / WEEK_MS) + 1));
-  const start = WEEK_ONE_START_MS + (week - 1) * WEEK_MS + WEEK_BOUNDARY_OFFSET_MS;
-  return { week, start, end: start + WEEK_MS };
+  const week = calendarWeekAt(now);
+  const span = weekSpan(week);
+  const start = span.start + WEEK_BOUNDARY_OFFSET_MS;
+  return { week, start, end: start + span.length };
 }
 
 function selectCurrentWeekEventIds(rows) {

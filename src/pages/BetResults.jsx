@@ -3,6 +3,7 @@
 import { useState } from "react";
 import BettingRecord from "../components/BettingRecord.jsx";
 import { getCalendarWeek } from "../services/weekLifecycle.js";
+import { weekLabel } from "../services/seasonWeeks.js";
 
 export default function BetResults() {
   const [week, setWeek] = useState("all");
@@ -18,7 +19,7 @@ export default function BetResults() {
           Week
           <select value={week} onChange={(event) => setWeek(event.target.value)}>
             <option value="all">Whole season</option>
-            {weeks.map((value) => <option key={value} value={value}>Week {value}</option>)}
+            {weeks.map((value) => <option key={value} value={value}>{weekLabel(value)}</option>)}
           </select>
         </label>
       </div>

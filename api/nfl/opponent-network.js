@@ -26,6 +26,7 @@ export function createOpponentNetworkHandler({ loadNetwork = loadWeeklyOpponentN
 }
 
 import { withApprovedUser } from "../../api-lib/authorization.js";
+import { appWeekOf } from "../../src/services/seasonWeeks.js";
 
 export default withApprovedUser(handler);
 export async function handler(req, res, { loadNetwork = loadWeeklyOpponentNetwork } = {}) {
@@ -628,13 +629,9 @@ export function prepareNetworkGames(sourceGames, season, targetWeek) {
   const byId = new Map();
   const byMatchup = new Map();
   for (const source of sourceGames) {
-    const week = Number(source.week);
-    const type = String(source.season_type ?? source.game_type ?? "").toUpperCase();
-    if (Number(source.season) !== season ||
-        !Number.isInteger(week) || week < 1 || week > 18 || week >= targetWeek ||
-        [true, 1, "true", "1"].includes(source.postseason) ||
-        (type && !["REG", "REGULAR", "REGULAR SEASON", "2"].includes(type)) ||
-        !isCompleted(source)) continue;
+    // Every finished game of the season before the target week, playoff rounds included (Weeks 19–22).
+    const week = appWeekOf(source);
+    if (Number(source.season) !== season || week === null || week >= targetWeek || !isCompleted(source)) continue;
 
     const game = normalizeGame(source);
     if (!NFL_TEAMS.includes(game.away) || !NFL_TEAMS.includes(game.home) ||

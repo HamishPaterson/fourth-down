@@ -104,13 +104,14 @@ function warnThinSamples(flags = []) {
   }
 }
 
+// From Week 2 through the Super Bowl (Week 22 ends Tuesday 16 February 2027, 5pm Brisbane).
 export function inSeason(now) {
   const at = now.getTime();
-  return at >= Date.UTC(2026, 8, 15, 7) && at < Date.UTC(2027, 0, 12, 7);
+  return at >= Date.UTC(2026, 8, 15, 7) && at < Date.UTC(2027, 1, 16, 7);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  if (!inSeason(new Date())) { console.log("Outside the 2026 regular season; nothing to do."); process.exit(0); }
+  if (!inSeason(new Date())) { console.log("Outside the 2026 season; nothing to do."); process.exit(0); }
   // Lock morning belongs to the Vercel crons (api-lib/lockDayRefresh.js). A late scheduled GitHub
   // run refreshing odds here would make the predictions older than the odds just before the lock.
   if (process.env.GITHUB_EVENT_NAME === "schedule" && inLockDayWindow(new Date())) {

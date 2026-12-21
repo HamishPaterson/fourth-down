@@ -37,8 +37,8 @@ function harness(t, responses) {
 }
 
 test("normal pagination retains pages, requests sequentially and paces", async (t) => {
-  const h = harness(t, [ok([{ id: 1 }], 100), ok([{ id: 2 }], 200), ok([{ id: 3 }])]);
-  assert.deepEqual(await h.run(), [{ id: 1 }, { id: 2 }, { id: 3 }]);
+  const h = harness(t, [ok([{ id: 1, week: 1 }], 100), ok([{ id: 2, week: 1 }], 200), ok([{ id: 3, week: 1 }])]);
+  assert.deepEqual(await h.run(), [{ id: 1, week: 1 }, { id: 2, week: 1 }, { id: 3, week: 1 }]);
   assert.deepEqual(h.calls.map((url) => new URL(url).searchParams.get("cursor")), [null, "100", "200"]);
   assert.deepEqual(h.waits, [12_500, 12_500]);
   assert.equal(new URL(h.calls[0]).searchParams.get("seasons[]"), "2026");
@@ -46,8 +46,8 @@ test("normal pagination retains pages, requests sequentially and paces", async (
 });
 
 test("later-page 429 honors seconds, retries same page and never refetches completed pages", async (t) => {
-  const h = harness(t, [ok([{ id: 1 }], 100), limited("7"), ok([{ id: 2 }])]);
-  assert.deepEqual(await h.run(), [{ id: 1 }, { id: 2 }]);
+  const h = harness(t, [ok([{ id: 1, week: 1 }], 100), limited("7"), ok([{ id: 2, week: 1 }])]);
+  assert.deepEqual(await h.run(), [{ id: 1, week: 1 }, { id: 2, week: 1 }]);
   assert.equal(h.calls.length, 3);
   assert.equal(h.calls[1], h.calls[2]);
   assert.notEqual(h.calls[0], h.calls[1]);
@@ -133,13 +133,13 @@ test("non-JSON errors are checked before parsing; successful text and malformed 
 test("429 text is never parsed as JSON and successful prior pages are retained", async (t) => {
   const response = new Response("Too many requests", { status: 429, headers: { "Retry-After": "2" } });
   response.json = () => { throw new Error("Must not parse 429"); };
-  const h = harness(t, [ok([{ id: 1 }], 100), response, ok([{ id: 2 }])]);
-  assert.deepEqual(await h.run(), [{ id: 1 }, { id: 2 }]);
+  const h = harness(t, [ok([{ id: 1, week: 1 }], 100), response, ok([{ id: 2, week: 1 }])]);
+  assert.deepEqual(await h.run(), [{ id: 1, week: 1 }, { id: 2, week: 1 }]);
   assert.deepEqual(h.waits, [12500, 2000]);
 });
 
 test("server deadline fails explicitly instead of shortening Retry-After or returning partial pages", async (t) => {
-  const h = harness(t, [ok([{ id: 1 }], 100), limited("60")]);
+  const h = harness(t, [ok([{ id: 1, week: 1 }], 100), limited("60")]);
   await assert.rejects(h.run({ deadline: Date.parse("2026-10-15T00:00:55Z") }), /wait exceeds request deadline/);
   assert.deepEqual(h.waits, [12500]);
   assert.equal(h.calls.length, 2);
@@ -154,4 +154,16 @@ test("transport errors never expose authorization or secret-bearing exception me
     assert.doesNotMatch(error.message, /Authorization|test-secret-not-for-output/);
     return true;
   });
+});
+
+test("playoff rounds come back as Weeks 19-22 and the Pro Bowl is left out", async (t) => {
+  const h = harness(t, [ok([
+    { id: 1, week: 18, postseason: false },
+    { id: 2, week: 1, postseason: true },
+    { id: 3, week: 2, postseason: true },
+    { id: 4, week: 3, postseason: true },
+    { id: 5, week: 4, postseason: true },
+    { id: 6, week: 5, postseason: true },
+  ])]);
+  assert.deepEqual((await h.run()).map((game) => [game.id, game.week]), [[1, 18], [2, 19], [3, 20], [4, 21], [6, 22]]);
 });

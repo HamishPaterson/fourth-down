@@ -54,7 +54,7 @@ test("weekly production ledger GET reads authenticate and cover the complete sea
       snapshots: week === 9 ? [snapshot] : [] }) };
   });
   assert.equal((await fetchPredictionSnapshots()).length, 1);
-  assert.equal(requests.length, 18);
+  assert.equal(requests.length, 22, "the regular season and the four playoff rounds");
   for (const [index, request] of requests.entries()) {
     const url = new URL(request.url);
     assert.equal(url.origin, "https://fourthdown.fairlinelabs.com.au");

@@ -1,12 +1,13 @@
 import { getGameScore, getGameTeamCode, isFinalGame } from "../src/services/gameResults.js";
+import { appWeekOf } from "../src/services/seasonWeeks.js";
 
 // How each team has done against opponents with a .500-or-better record, and against the rest.
-// Display only: nothing here feeds the prediction. Uses regular-season games that finished
+// Display only: nothing here feeds the prediction. Uses the season's games (playoffs included) that finished
 // before `week`; an opponent's record is its record across those same games (ties count half),
 // so the split for a given week never changes once that week starts.
 
 function completedGames(games, week) {
-  return (games || []).filter((game) => game?.postseason !== true && Number(game.week) < week && isFinalGame(game))
+  return (games || []).filter((game) => (appWeekOf(game) ?? Infinity) < week && isFinalGame(game))
     .map((game) => ({ week: Number(game.week), away: getGameTeamCode(game, "away"), home: getGameTeamCode(game, "home"),
       awayScore: getGameScore(game, "away"), homeScore: getGameScore(game, "home") }))
     .filter((game) => game.away && game.home && game.awayScore !== null && game.homeScore !== null);

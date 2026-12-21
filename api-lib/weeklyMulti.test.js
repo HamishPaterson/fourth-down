@@ -360,7 +360,7 @@ test("week mapping handles Week 1 opener, Thanksgiving, bye week and offseason w
       expected: [2026, 5],
       firstKickoffAt: new Date(THURSDAY + DAY).toISOString(),
     },
-    { name: "week after final regular-season game", lockAt: Date.UTC(2027, 0, 14), games: [], expected: null },
+    { name: "a week with no games", lockAt: Date.UTC(2027, 0, 14), games: [], expected: null },
   ];
 
   for (const item of cases) {
@@ -371,7 +371,7 @@ test("week mapping handles Week 1 opener, Thanksgiving, bye week and offseason w
       assert.equal(context.firstKickoffAt, item.firstKickoffAt, `${item.name}: first kickoff`);
     } else {
       assert.equal(context.available, false, item.name);
-      assert.match(context.reason, /No regular-season schedule games/);
+      assert.match(context.reason, /No season schedule games/);
     }
   }
 });
@@ -560,10 +560,10 @@ test("read route shows readiness, never a scheduled placeholder, for the current
   assert.equal(res.body.week, 5);
 });
 
-test("read route returns not ready when the display window has no regular-season games", async () => {
+test("read route returns not ready when the display window has no season games (the Pro Bowl is not one)", async () => {
   for (const schedule of [
     [],
-    [{ season: 2026, week: 1, date: date(0, 1).toISOString(), postseason: true }],
+    [{ season: 2026, week: 4, date: date(0, 1).toISOString(), postseason: true }],
   ]) {
     const handler = createCurrentEntry({
       getNow: () => date(-1),

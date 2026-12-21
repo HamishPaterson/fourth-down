@@ -242,7 +242,7 @@ test("Monday night finals stay in the current schedule week until Tuesday noon U
     ["2026-11-17T06:00:00Z", 10, true],
     ["2026-11-17T12:00:00Z", 11, true],
     ["2026-08-01T06:00:00Z", 1, false],
-    ["2027-03-01T06:00:00Z", 18, false],
+    ["2027-03-01T06:00:00Z", 22, false],
   ]) {
     const db = database([dbRow(expectedWeek)]), res = response();
     let reads = 0;

@@ -2,6 +2,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { UNITS, nameKey, teamUnitRatings, unitForPosition } from "../src/services/fourthDownRatings.js";
 import { STARTER_SHARE, individualPerformance } from "./fit-absence-values.mjs";
+import { countsForSeason, LAST_WEEK } from "../src/services/seasonWeeks.js";
 
 const EMPTY_STATS = { dropbacks: 0, dropbackEpa: 0, carries: 0, rushEpa: 0, rushSuccess: 0, targets: 0, targetEpa: 0,
   sacks: 0, hits: 0, tfl: 0, forcedFumbles: 0, tackles: 0, ints: 0, passesDefended: 0 };
@@ -128,7 +129,7 @@ function snapUsage(snapRows, week) {
   const byPlayer = new Map(), teamGames = new Map();
   for (const row of snapRows) {
     const rowWeek = n(row.week);
-    if (rowWeek === null || rowWeek >= week || String(row.game_type || "REG") !== "REG") continue;
+    if (rowWeek === null || rowWeek >= week || !countsForSeason(row.game_type || "REG")) continue;
     const unit = unitForPosition(row.position);
     if (!unit) continue;
     const code = teamCode(row.team);
@@ -153,7 +154,7 @@ const mean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / val
 const sd = (values) => { const m = mean(values); return Math.sqrt(mean(values.map((v) => (v - m) ** 2))) || 1; };
 
 export function buildWeekRatings({ plays, snapRows, pfrToGsis, priors, week }) {
-  const before = plays.filter((play) => n(play.week) < week && String(play.season_type || "REG") === "REG");
+  const before = plays.filter((play) => n(play.week) < week && countsForSeason(play.season_type || "REG"));
   const { players, teams } = production(before);
   const usage = snapUsage(snapRows, week);
   const rows = [];
@@ -233,7 +234,7 @@ export function validateRatingsArtifact(artifact, { season, week }) {
 
 // departedFrom(team, player) is true when the official roster no longer lists him at the team.
 export function buildRatingsArtifact({ plays, snapRows, players, eaRecords, season, week, now = new Date(), departedFrom = () => false }) {
-  const regular = plays.filter((play) => Number(play.season) === season && String(play.season_type) === "REG");
+  const regular = plays.filter((play) => Number(play.season) === season && countsForSeason(play.season_type));
   const latestCompletedWeek = Math.max(0, ...regular.map((play) => n(play.week)).filter((value) => value !== null && value < week));
   const pfrToGsis = new Map(players.filter((row) => row.pfr_id && row.gsis_id).map((row) => [row.pfr_id, row.gsis_id]));
   const built = buildWeekRatings({ plays: regular, snapRows: snapRows.filter((row) => Number(row.season) === season),
@@ -252,7 +253,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const { readFile, writeFile, rename } = await import("node:fs/promises");
   const { parseGenericCsv } = await import("./update-nflverse.mjs");
   const season = Number(process.argv[2]), week = Number(process.argv[3]);
-  if (!Number.isInteger(season) || !Number.isInteger(week) || week < 2 || week > 18) throw new Error("Usage: player-ratings.mjs <season> <week>");
+  if (!Number.isInteger(season) || !Number.isInteger(week) || week < 2 || week > LAST_WEEK) throw new Error("Usage: player-ratings.mjs <season> <week>");
   const download = async (url) => {
     const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
     if (!response.ok) throw new Error(`Required dataset unavailable: ${url} (${response.status})`);

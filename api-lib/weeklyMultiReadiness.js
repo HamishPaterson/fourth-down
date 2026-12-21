@@ -1,4 +1,5 @@
-import { buildWeeklyMultiSelection, candidateIdentity } from "./weeklyMulti.js";
+import { buildWeeklyMultiSelection, candidateIdentity, playoffLockKey } from "./weeklyMulti.js";
+import { isSeasonWeek } from "../src/services/seasonWeeks.js";
 import { lockPredictionRejections, snapshotAuthority, PRESERVED_LOCK_THROUGH } from "./weeklyLockProvenance.js";
 import { completePrediction } from "./predictionEligibility.js";
 import { isCurrentModelIdentity } from "../src/services/modelIdentity.js";
@@ -22,11 +23,12 @@ export function validLockPlan(plan, now) {
   const created = Date.parse(plan?.prepared_at);
   const games = plan?.games;
   return Number.isFinite(lock) && lock > Date.parse(PRESERVED_LOCK_THROUGH) &&
-    new Date(lock).getUTCDay() === 4 && new Date(lock).getUTCHours() === 0 &&
-    new Date(lock).getUTCMinutes() === 0 && new Date(lock).getUTCSeconds() === 0 &&
+    // Thursday 00:00 UTC, or the playoff round's own key (the morning of its first game).
+    (lock === playoffLockKey(plan?.week) || (new Date(lock).getUTCDay() === 4 && new Date(lock).getUTCHours() === 0 &&
+      new Date(lock).getUTCMinutes() === 0 && new Date(lock).getUTCSeconds() === 0)) &&
     Number.isFinite(created) && created <= now.getTime() &&
     plan.source === "server-prepared" && Number.isInteger(plan.season) && plan.season >= 2026 &&
-    Number.isInteger(plan.week) && plan.week >= 1 && plan.week <= 18 &&
+    isSeasonWeek(plan.week) &&
     !(plan.season === 2026 && plan.week <= 7) &&
     Array.isArray(games) && games.length > 0 && games.length <= 16 &&
     plan.expected_game_count === games.length &&

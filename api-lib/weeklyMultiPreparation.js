@@ -1,6 +1,7 @@
 import { readStoredRows } from "./weekPredictionRows.js";
 import { randomUUID } from "node:crypto";
-import { createWeeklyMultiClient, getLockCycle, secureBearerMatches, makeWeeklyMultiRecord } from "./weeklyMulti.js";
+import { createWeeklyMultiClient, getLockCycle, secureBearerMatches, makeWeeklyMultiRecord, multiLegCount } from "./weeklyMulti.js";
+import { calendarWeekAt } from "../src/services/seasonWeeks.js";
 import { readPredictionOdds } from "./serverPredictions.js";
 import { evaluateWeeklyMultiReadiness, savedPredictionRows, validLockPlan } from "./weeklyMultiReadiness.js";
 import { MULTI_VALUE_POLICY } from "./weeklyMultiValuePolicy.js";
@@ -9,7 +10,8 @@ import { MULTI_PLAYER_PROPS_HELD } from "../src/services/playerPropPolicy.js";
 import { buildLockManifest, persistLockManifest, recordLockExecution } from "./weeklyLockAudit.js";
 import { PRESERVED_LOCK_THROUGH, snapshotAuthority } from "./weeklyLockProvenance.js";
 
-// From 8:00 am Thursday Brisbane (22:00 UTC). Vercel's Hobby crons fire anywhere within their
+// From 8:00 am Brisbane on lock morning: Thursday (22:00 UTC Wednesday), or in the playoffs the
+// morning of the round's first game (weeklyMulti.js playoffLockKey). Vercel's Hobby crons fire anywhere within their
 // hour, so the 8 am lock attempt can land at 8:00; the lock-day refresh runs 7–8 am, after the
 // last odds update (6–7 am). Was 8:30 until 3 Dec 2026, when an early cron could only fail.
 export const AUTO_LOCK_LEAD_MS = 2 * 60 * 60 * 1000;
@@ -60,6 +62,11 @@ export function createWeeklyMultiPreparationHandler(overrides = {}) {
         return res.status(200).json({ status: "already locked", record: existing, operationId });
       }
       const dryRun = ["1", "true"].includes(String(req.query?.dryRun ?? req.body?.dryRun ?? "").toLowerCase());
+      // No Multi for the Super Bowl: a one-game week has nothing to lock.
+      if (multiLegCount(calendarWeekAt(Date.parse(lockAt))) === 0) {
+        await recordExecution(client, { ...base, stage: "FINISHED", result: "OUTSIDE_LOCK_WINDOW" });
+        return res.status(200).json({ status: "not ready", reason: "NO_MULTI_THIS_ROUND", lockAt, operationId });
+      }
       if (waitForLockTime && now.getTime() < Date.parse(lockAt) - AUTO_LOCK_LEAD_MS) {
         await recordExecution(client, { ...base, stage: "FINISHED", result: "OUTSIDE_LOCK_WINDOW" });
         return res.status(200).json({ status: "not ready", reason: "BEFORE_LOCK_TIME", lockAt, operationId });

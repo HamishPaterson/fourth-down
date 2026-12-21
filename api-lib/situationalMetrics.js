@@ -1,5 +1,6 @@
 import { completedPlayerGames, instant, playerTeam } from "./playerMetrics.js";
 import { TEAM_NAMES } from "../src/data.js";
+import { countsForSeason } from "../src/services/seasonWeeks.js";
 
 export const SITUATIONAL_SCHEMA = 1;
 export const THIRD_DOWN_BUCKETS = { short: [1, 3], medium: [4, 6], long: [7, Infinity] };
@@ -41,7 +42,7 @@ export function buildWeeklySituationalMetrics(rows, schedule, { season, predicti
   for (const row of rows) {
     const offense = playerTeam(row.posteam), defense = playerTeam(row.defteam);
     const week = number(row.week);
-    if (number(row.season) !== season || row.season_type !== "REG" || !week ||
+    if (number(row.season) !== season || !countsForSeason(row.season_type) || !week ||
         week >= predictionWeek || !TEAM_NAMES[offense] || !TEAM_NAMES[defense] || offense === defense ||
         !row.game_id || !row.play_id) continue;
     const game = byKey.get(`${season}:${week}:${[offense, defense].sort().join(":")}`);

@@ -19,6 +19,7 @@ import { teamNewsChanges, teamNewsSentence } from "../services/teamNewsChanges.j
 import LateNewsUpdate from "./LateNewsUpdate.jsx";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
 import { strengthLabel } from "../services/pickStrength.js";
+import { weekLabel } from "../services/seasonWeeks.js";
 
 async function readRosterResponse(response) {
   const body = await response.json();
@@ -633,7 +634,7 @@ function AdvancedAnalyticsCard({ data, awayCode, homeCode, modelLayers }) {
           <div className="team-statistics-row matchup-stat-row"><strong>{formatSignedLocal(awayAdjustment)}</strong><span>Score adjustment</span><strong>{formatSignedLocal(homeAdjustment)}</strong></div>
         </div>
       </div>
-      <p className="prediction-note">Week {data.week} confidence: {Math.round(finiteNumber(modelLayers?.playByPlayEfficiency?.confidence) * 100)}%. Garbage-time filter: {data.garbageTimeFilter}.</p>
+      <p className="prediction-note">{weekLabel(data.week)} confidence: {Math.round(finiteNumber(modelLayers?.playByPlayEfficiency?.confidence) * 100)}%. Garbage-time filter: {data.garbageTimeFilter}.</p>
     </section>
   );
 }

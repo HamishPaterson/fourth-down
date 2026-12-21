@@ -32,12 +32,12 @@ import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
 import { readWeekView, saveWeekView } from "../services/weekViewStore.js";
 import { glanceGames } from "../services/glanceGames.js";
 import { liveKey, liveScoreMap, liveScoreText, needsLiveScores } from "../services/liveScores.js";
+import { multiLegCount, weekLabel, weekPhrase } from "../services/seasonWeeks.js";
 
 const SEASON = 2026;
 const SCHEDULE_CACHE_PREFIX = "fourth-down:schedule";
 const SCHEDULE_CACHE_TTL_MS = 15 * 60 * 1000;
 const pendingScheduleRequests = new Map();
-const WEEKLY_PARLAY_LEG_COUNT = 5;
 const NO_PICK_YET = "There is no saved prediction for this game yet.";
 const PICKS_FAILED = "Predictions couldn't be loaded just now. Reopen the page to try again.";
 
@@ -82,7 +82,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
     let active = true;
 
     async function loadPredictions() {
-      setStatus(`Loading Week ${week} predictions...`);
+      setStatus(`Loading ${weekPhrase(week)} predictions...`);
       let showingLive = false;
 
       // Games whose pick can no longer change (see settledRows) show at once from the last visit;
@@ -91,7 +91,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
         const saved = view?.complete ? view.rows : null;
         if (active && serverRows(saved).length && !showingLive) {
           setRows(serverRows(saved).map((row) => previewSavedPrediction(row, null)));
-          setStatus(`Updating Week ${week} predictions...`);
+          setStatus(`Updating ${weekPhrase(week)} predictions...`);
         } else if (active && !showingLive) {
           setRows([]); // never another week's games while this week loads
         }
@@ -139,7 +139,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             throw scheduleResult.reason;
           }
 
-          throw new Error(`No schedule games were returned for Week ${week}`);
+          throw new Error(`No schedule games were returned for ${weekPhrase(week)}`);
         }
 
         if (scheduleResult.status === "fulfilled") {
@@ -165,7 +165,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
             const row = findLedgerRow(saved, game);
             return row ? previewSavedPrediction(row, game) : buildMarketFallback(game, [], new Error(missing));
           }));
-          setStatus(`Updating Week ${week} odds and weather...`);
+          setStatus(`Updating ${weekPhrase(week)} odds and weather...`);
         };
         if (active && scheduleGames.every((game) => findLedgerRow(previewLedger, game))) {
           showPicks(previewLedger, NO_PICK_YET);
@@ -243,8 +243,8 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
 
         setStatus(
           failedCount > 0 && !sharedLedger.ok ? PICKS_FAILED : failedCount > 0
-            ? `${generated.length} games loaded for Week ${week}. ${failedCount} without a saved pick yet.`
-            : `${generated.length} games loaded for Week ${week}`
+            ? `${generated.length} games loaded for ${weekPhrase(week)}. ${failedCount} without a saved pick yet.`
+            : `${generated.length} games loaded for ${weekPhrase(week)}`
         );
       } catch (error) {
         if (error?.name === "AbortError" || !active) return;
@@ -298,14 +298,14 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
   return (
     <section className="predictions-page picks-page">
       <div className="picks-heading">
-        <p className="picks-kicker">Week {week} · {predictions.length} game{predictions.length === 1 ? "" : "s"}</p>
+        <p className="picks-kicker">{weekLabel(week)} · {predictions.length} game{predictions.length === 1 ? "" : "s"}</p>
         <h1>Our picks</h1>
         <div className="picks-controls">
           <label className="picks-select">
             <span className="visually-hidden">Week</span>
             <select value={week} onChange={(event) => setWeek(Number(event.target.value))} aria-label="Week">
               {Array.from({ length: calendarWeek }, (_, index) => index + 1).map((value) => (
-                <option key={value} value={value}>Week {value}</option>
+                <option key={value} value={value}>{weekLabel(value)}</option>
               ))}
             </select>
           </label>
@@ -349,7 +349,7 @@ export default function Predictions({ onOpen, favoriteTeam, onOpenTeam }) {
       {sorted.length === 0 ? (
         <div className="card empty predictions-empty">
           <h2>{filter === "completed" ? "No completed games" : "No predictions available"}</h2>
-          <p>{filter === "completed" ? `No games have a final result for Week ${week}.` : status}</p>
+          <p>{filter === "completed" ? `No games have a final result for ${weekPhrase(week)}.` : status}</p>
         </div>
       ) : (
         groups.map(([label, rows]) => (
@@ -1505,7 +1505,8 @@ function useWeeklyParlay(predictions, week) {
       decimalOdds: combinedDecimalOdds(legs),
       modelProbability: legs.length ? legs.reduce((total, leg) => total * Number(leg.modelProbability || 0), 1) : null,
       modelProbabilityThreshold: Number(record.model_probability_threshold),
-      complete: !record.partial && legs.length === WEEKLY_PARLAY_LEG_COUNT,
+      legCount: multiLegCount(record.week),
+      complete: !record.partial && legs.length === multiLegCount(record.week),
       locked: true,
       status: response.status,
       placeholder: false,
@@ -1740,7 +1741,7 @@ export function WeeklyParlay({ parlay, week, predictions = [] }) {
       >
         <span>{CHECK_PRICE_NOTE} Legs are chosen with the team news available when the Multi locks; players ruled out after that aren't reflected. Same-game and correlated legs may not be accepted by every sportsbook.</span>
         {legs.length > 0 && !parlay.complete && (
-          <strong style={{ color: "#ffd166" }}>{legs.length} of {WEEKLY_PARLAY_LEG_COUNT} selections available</strong>
+          <strong style={{ color: "#ffd166" }}>{legs.length} of {parlay.legCount ?? multiLegCount(parlay.week)} selections available</strong>
         )}
       </div>
 

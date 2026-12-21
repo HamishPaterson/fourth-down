@@ -12,6 +12,7 @@ import {
   readCreditConfiguration,
 } from "./creditLedger.js";
 import { PLAYER_MATCH, resolvePlayerIdentity } from "./playerResolver.js";
+import { isSeasonWeek } from "../../src/services/seasonWeeks.js";
 
 export const PARLAY_API_BASE_URL = "https://parlay-api.com/v1";
 export const PARLAY_SPORT_KEY = "americanfootball_nfl";
@@ -618,7 +619,7 @@ function hasExplicitSeasonWeek(row) {
   const season = Number(row.season);
   const week = Number(row.week);
   return Number.isInteger(season) && season >= 1900 &&
-    Number.isInteger(week) && week >= 1 && week <= 18;
+    isSeasonWeek(week);
 }
 
 function flattenCoreRows(rows) {
@@ -925,7 +926,7 @@ function safeError(error, apiKey) {
 
 function requireSeasonWeek(season, week) {
   if (!Number.isInteger(Number(season)) || !Number.isInteger(Number(week)) ||
-      Number(season) < 1900 || Number(week) < 1 || Number(week) > 18) {
-    throw new Error("Odds refresh requires a valid season and regular-season week");
+      Number(season) < 1900 || !isSeasonWeek(Number(week))) {
+    throw new Error("Odds refresh requires a valid season and week");
   }
 }

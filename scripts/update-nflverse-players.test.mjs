@@ -616,7 +616,7 @@ test("fixed-clock identical reruns are byte deterministic and preserve explicit 
 test("missing/invalid explicit arguments, target metadata and future source time fail before fetch", async (t) => {
   const cases = [
     ["missing week", { predictionWeek: undefined }, /explicitly provided/],
-    ["invalid week", { predictionWeek: 19 }, /from 2 through 18/],
+    ["invalid week", { predictionWeek: 23 }, /from 2 through 22/],
     ["bad reference week", {
       targetArtifact: (() => {
         const target = structuredClone(teamArtifact());
@@ -656,7 +656,7 @@ test("missing/invalid explicit arguments, target metadata and future source time
     });
   }
   await assert.rejects(main([]), /Usage:/);
-  await assert.rejects(main(["2026", "19"]), /Prediction week/);
+  await assert.rejects(main(["2026", "23"]), /Prediction week/);
 });
 
 test("required PBP schema and malformed rows fail without scheduling or publication", async (t) => {

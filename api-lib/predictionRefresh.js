@@ -18,6 +18,7 @@ import { thinSampleFlags } from "./thinSampleFlags.js";
 import { providerCache, HOUR, DAY } from "./serverCache.js";
 import dataset from "../api/nfl/nflverse-team-metrics.js";
 import externalFactors from "../src/services/externalFactors2026Data.js";
+import { appWeekOf } from "../src/services/seasonWeeks.js";
 
 const finiteTree = (value) => typeof value === "number" ? Number.isFinite(value)
   : !value || typeof value !== "object" || Object.values(value).every(finiteTree);
@@ -37,10 +38,7 @@ export function predictionRefreshContext(sourceGames, now, external = externalFa
   const { week } = getCurrentWeekWindow(now.getTime());
   const selected = new Map(), teams = new Set(), scheduleIds = new Map();
   for (const game of sourceGames) {
-    const type = String(game.season_type || game.game_type || "").toUpperCase();
-    if (Number(game.season) !== season || Number(game.week) !== week ||
-        [true, 1, "true", "1"].includes(game.postseason) ||
-        (type && !["REG", "REGULAR", "REGULAR SEASON", "2"].includes(type))) continue;
+    if (Number(game.season) !== season || appWeekOf(game) !== week) continue;
     const away = playerTeam(game.visitor_team?.abbreviation), home = playerTeam(game.home_team?.abbreviation);
     if (!NFL_TEAMS.includes(away) || !NFL_TEAMS.includes(home) || away === home || !Number.isFinite(Date.parse(game.date))) {
       throw new Error("Invalid prediction refresh schedule game");
@@ -52,7 +50,7 @@ export function predictionRefreshContext(sourceGames, now, external = externalFa
     const entry = { id, season, week, away, home, sourceDate: game.date,
       venue: game.venue, scheduleContext: game.scheduleContext };
     const sameId = sourceGames.filter((source) => String(source.id) === id);
-    if (sameId.some((source) => Number(source.season) !== season || Number(source.week) !== week ||
+    if (sameId.some((source) => Number(source.season) !== season || appWeekOf(source) !== week ||
         playerTeam(source.visitor_team?.abbreviation) !== away ||
         playerTeam(source.home_team?.abbreviation) !== home ||
         Date.parse(source.date) !== Date.parse(entry.sourceDate))) {

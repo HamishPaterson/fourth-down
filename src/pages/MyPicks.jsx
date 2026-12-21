@@ -9,6 +9,7 @@ import { loadNickname } from "../services/leaderboard.js";
 import { fetchSharedPredictionLedger } from "../services/sharedPredictionLedger.js";
 import { getCalendarWeek } from "../services/weekLifecycle.js";
 import { weekGames } from "../services/userPicks.js";
+import { weekLabel, weekPhrase } from "../services/seasonWeeks.js";
 
 const SEASON = 2026;
 
@@ -49,7 +50,7 @@ export default function MyPicks() {
         {view === "picks" && (
           <div className="my-picks-weeks" role="group" aria-label="Choose week">
             <button type="button" aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek(week - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-            <span>Week {week}</span>
+            <span>{weekLabel(week)}</span>
             <button type="button" aria-label="Next week" disabled={week >= calendarWeek} onClick={() => setWeek(week + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
         )}
@@ -63,10 +64,10 @@ export default function MyPicks() {
       </div>
 
       {view === "leaderboard" ? <Leaderboard season={SEASON} latestWeek={calendarWeek} /> : <>
-        {state.loading && <p className="your-picks-note">Loading Week {week}…</p>}
+        {state.loading && <p className="your-picks-note">Loading {weekPhrase(week)}…</p>}
         {state.error && <p role="alert" className="your-picks-error">{state.error}</p>}
         {!state.loading && !state.error && state.games.length === 0 && (
-          <p className="your-picks-note">Week {week}'s predictions aren't out yet. They're published on Tuesday evening, Brisbane time.</p>
+          <p className="your-picks-note">Predictions for {weekPhrase(week)} aren't out yet. They're published on Tuesday evening, Brisbane time.</p>
         )}
         {state.games.length > 0 && name.loading && <p className="your-picks-note">Loading…</p>}
         {state.games.length > 0 && needsName && (

@@ -4,6 +4,7 @@ import { apiFetch as fetch } from "../services/supabaseAuth.js";
 import { summariseBets } from "./BettingRecord.jsx";
 import { multiRecapText } from "../services/weekRecap.js";
 import { STAKE, upDown } from "../services/betMoney.js";
+import { weekPhrase } from "../services/seasonWeeks.js";
 
 // Replaces "At a glance" once every game in the selected week is final: how the week went,
 // misses included. Best Bets and the Multi come from the same graded record as Results.
@@ -42,7 +43,7 @@ export default function WeekRecap({ recap, week, season = 2026, initialRecord = 
 
   return (
     <section className="picks-glance week-recap" aria-label={`How Week ${week} went`}>
-      <h2>How Week {week} went</h2>
+      <h2>How {weekPhrase(week)} went</h2>
       <div className="predictions-summary-grid">
         <Tile icon={<Target size={20} />} label="Winners picked" value={`${model.correct}/${model.total}`} detail={share(model)} />
         <Tile icon={<Scale size={20} />} label="Bookies' favourite" value={`${bookies.correct}/${bookies.total}`} detail={share(bookies)} />

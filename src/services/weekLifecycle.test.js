@@ -19,7 +19,14 @@ test("calendar week is purely time-based and bounded", () => {
   // The previous week's Monday-night game is still in its own week at kickoff.
   assert.equal(getCalendarWeek(Date.parse(WEEK8_MONDAY_NIGHT)), 8);
   assert.equal(getCalendarWeek(Date.UTC(2026, 10, 3, 12)), 9);
-  assert.equal(getCalendarWeek(Date.UTC(2027, 5, 1)), 18);
+  // The playoff rounds are Weeks 19–22; the Super Bowl week lasts two weeks (the Pro Bowl gap).
+  assert.equal(getCalendarWeek(Date.UTC(2027, 0, 12, 6, 59)), 18);
+  assert.equal(getCalendarWeek(Date.UTC(2027, 0, 12, 7)), 19, "Wild Card round");
+  assert.equal(getCalendarWeek(Date.UTC(2027, 0, 19, 7)), 20, "Divisional round");
+  assert.equal(getCalendarWeek(Date.UTC(2027, 0, 26, 7)), 21, "Conference Championships");
+  assert.equal(getCalendarWeek(Date.UTC(2027, 1, 2, 7)), 22, "Super Bowl, two weeks out");
+  assert.equal(getCalendarWeek(Date.UTC(2027, 1, 14, 23, 30)), 22, "Super Bowl kickoff");
+  assert.equal(getCalendarWeek(Date.UTC(2027, 5, 1)), 22);
   assert.equal(getCalendarWeek(Date.UTC(2026, 0, 1)), 1);
 });
 

@@ -10,14 +10,19 @@
 // minutes apart carry on where the last stopped. Once every game is current a call does nothing.
 // The refresh itself never reprices a locked Multi or a started game (predictionRefresh.js).
 import process from "node:process";
+import { getLockCycle } from "./weeklyMulti.js";
 
 export const LOCK_DAY_REFRESH_BODY = Object.freeze({ dryRun: false, prepareWeeklyLock: true });
 // A new batch only starts this long into the call, so it finishes inside Vercel's 60 seconds.
 export const BATCH_START_BUDGET_MS = 25000;
 
-// Wednesday 21:00 UTC to Thursday 00:00 UTC: Thursday 7:00 to 10:00 am Brisbane, lock morning.
+// The three hours before the week's lock key, 7:00 to 10:00 am Brisbane on lock morning: Thursday
+// in the regular season (Wednesday 21:00 to Thursday 00:00 UTC), the morning of the first game in
+// the playoffs (weeklyMulti.js playoffLockKey).
+export const LOCK_DAY_WINDOW_MS = 3 * 60 * 60 * 1000;
 export function inLockDayWindow(now) {
-  return now.getUTCDay() === 3 && now.getUTCHours() >= 21;
+  const key = getLockCycle(now).targetLockAt;
+  return now.getTime() >= key - LOCK_DAY_WINDOW_MS && now.getTime() < key;
 }
 
 async function callRefresh(refresh, secret, body = LOCK_DAY_REFRESH_BODY) {
@@ -34,7 +39,7 @@ async function callRefresh(refresh, secret, body = LOCK_DAY_REFRESH_BODY) {
 // refresh: the prediction refresh handler (createPredictionRefreshHandler()).
 export async function runLockDayRefresh({ refresh, secret = process.env.CRON_SECRET, now = new Date(),
   clock = Date.now, budgetMs = BATCH_START_BUDGET_MS, maxBatches = 10 } = {}) {
-  if (!inLockDayWindow(now)) return { status: "skipped", reason: "outside Thursday 7–10 am Brisbane" };
+  if (!inLockDayWindow(now)) return { status: "skipped", reason: "outside lock morning, 7–10 am Brisbane" };
   return runRefreshBatches({ refresh, secret, body: LOCK_DAY_REFRESH_BODY, clock, budgetMs, maxBatches });
 }
 

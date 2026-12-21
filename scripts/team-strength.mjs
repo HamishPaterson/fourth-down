@@ -9,6 +9,7 @@ import { createReadStream } from "node:fs";
 import { createGunzip, gunzipSync } from "node:zlib";
 import { createInterface } from "node:readline";
 import { MEASURES } from "../src/services/teamStrength.js";
+import { countsForSeason } from "../src/services/seasonWeeks.js";
 import { splitCsvLine } from "./team-strength-csv.mjs";
 
 // Chosen on 2019-2022 and then checked on 2023-2025.
@@ -19,8 +20,10 @@ const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
 // Adds one play to its game: { week, home, away, margin, neutral, sides: { CODE: totals } }.
-export function addPlay(games, play) {
-  if (play.season_type !== "REG") return;
+// The weekly rating counts playoff games too (nflverse numbers them Weeks 19-22), so the Divisional
+// round onward is rated on every game played; the once-a-season fit stays on regular seasons.
+export function addPlay(games, play, { playoffs = false } = {}) {
+  if (play.season_type !== "REG" && !(playoffs && countsForSeason(play.season_type))) return;
   const epa = Number.parseFloat(play.epa), offence = team(play.posteam);
   if (!offence || !Number.isFinite(epa)) return;
   const game = (games[play.game_id] ??= { week: Number(play.week), home: team(play.home_team), away: team(play.away_team),
@@ -192,7 +195,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       bytes = Buffer.from(await response.arrayBuffer());
     }
     const raw = {}, lines = gunzipSync(bytes).toString("utf8").split(/\r?\n/).filter(Boolean), columns = splitCsvLine(lines[0]);
-    for (const line of lines.slice(1)) { const cells = splitCsvLine(line); addPlay(raw, Object.fromEntries(columns.map((key, i) => [key, cells[i]]))); }
+    for (const line of lines.slice(1)) { const cells = splitCsvLine(line); addPlay(raw, Object.fromEntries(columns.map((key, i) => [key, cells[i]])), { playoffs: true }); }
     const artifact = buildWeek({ games: measuredGames(raw), season, week, seed });
     const problems = validateTeamStrength(artifact, { season, week });
     if (problems.length) throw new Error(`Week ${week} team strength not ready: ${problems.join(", ")}`);

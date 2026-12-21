@@ -180,7 +180,7 @@ test("a chart that makes no sense falls back to the team's newest good one, up t
   assert.equal(tooOld.snapshotAt, "2026-10-13T12:00:00.000Z");
 });
 
-test("cutoffs require timezone-aware dated regular-season games and use the first kickoff", () => {
+test("cutoffs require timezone-aware dated season games and use the first kickoff; playoff rounds are Weeks 19–22", () => {
   const games = [
     { season: 2026, week: 2, date: cutoffs[2], postseason: false },
     { season: 2026, week: 2, date: "2026-09-20T20:00:00Z" },
@@ -188,8 +188,10 @@ test("cutoffs require timezone-aware dated regular-season games and use the firs
     { season: 2026, week: 2, date: "2026-09-01T00:00:00Z", postseason: true },
     { season: 2026, week: 1, date: "2026-08-01T00:00:00Z", season_type: "PRE" },
   ];
-  assert.deepEqual(weeklyDepthCutoffs(games, 2026), { 2: cutoffs[2] });
-  assert.deepEqual(weeklyDepthCutoffs([...games, { season: 2026, week: 2, date: null }], 2026), {});
+  assert.deepEqual(weeklyDepthCutoffs(games, 2026), { 2: cutoffs[2], 20: "2026-09-01T00:00:00.000Z" },
+    "the provider's postseason week 2 is the Divisional round, Week 20");
+  assert.deepEqual(weeklyDepthCutoffs([...games, { season: 2026, week: 2, date: null }], 2026), { 20: "2026-09-01T00:00:00.000Z" },
+    "an undated game drops only its own week");
   for (const cutoff of [undefined, null, "bad", "2026-10-16"]) {
     assert.deepEqual(buildDepthMetrics(fullRoster(), { season: 2026, predictionWeek: 6, cutoff }), {});
   }

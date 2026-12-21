@@ -72,3 +72,15 @@ test("plays are read from the NFLverse file, and kicks and preseason are left ou
   assert.deepEqual(games.g.sides.LAR, { passes: 1, passEpa: 3, runs: 1, runEpa: -1, successes: 1, quarterbacks: { q: [1, 3] } });
   assert.equal(measuredGames(games)[0].values.points, 10);
 });
+
+test("the weekly rating counts playoff games, so the Divisional round is rated through the Wild Card", () => {
+  const play = { game_id: "wc", season_type: "POST", week: "19", home_team: "KC", away_team: "BUF", home_score: "27", away_score: "24", location: "Home" };
+  const plays = [{ ...play, posteam: "KC", epa: "0.4", qb_dropback: "1", passer_id: "m" }, { ...play, posteam: "BUF", epa: "0.1", qb_dropback: "1", passer_id: "j" },
+    { ...play, posteam: "KC", epa: "0.2", qb_dropback: "0", rush: "1" }, { ...play, posteam: "BUF", epa: "-0.3", qb_dropback: "0", rush: "1" }];
+  const fitting = {}, weekly = {};
+  for (const row of plays) { addPlay(fitting, row); addPlay(weekly, row, { playoffs: true }); }
+  assert.deepEqual(Object.keys(fitting), []);
+  assert.deepEqual(Object.keys(weekly), ["wc"]);
+  const empty = { priors: { points: {}, epa: {}, success: {} }, quarterbacks: {}, weights: {} };
+  assert.equal(buildWeek({ games: measuredGames(weekly), season: 2026, week: 20, seed: empty }).latestCompletedWeek, 19);
+});

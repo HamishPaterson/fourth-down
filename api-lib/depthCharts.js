@@ -1,4 +1,5 @@
 import { canonicalPosition, normalizeAvailability } from "./personnelView.js";
+import { appWeekOf } from "../src/services/seasonWeeks.js";
 const ALIASES = { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" };
 const GROUPS = {
   QB: ["QB"], RB: ["RB", "FB"], WR: ["WR"], TE: ["TE"],
@@ -30,11 +31,8 @@ export function depthAvailability(row) {
 export function weeklyDepthCutoffs(games, season) {
   const byWeek = new Map();
   for (const game of games) {
-    const week = Number(game.week);
-    const type = String(game.season_type || game.game_type || "").toUpperCase();
-    if (Number(game.season) !== season || !Number.isInteger(week) || week < 1 || week > 18 ||
-        [true, 1, "true", "1"].includes(game.postseason) ||
-        (type && !["REG", "REGULAR", "REGULAR SEASON", "2"].includes(type))) continue;
+    const week = appWeekOf(game);
+    if (Number(game.season) !== season || week === null) continue;
     const rows = byWeek.get(week) || [];
     rows.push(timestamp(game.date));
     byWeek.set(week, rows);

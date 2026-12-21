@@ -4,6 +4,7 @@ import { isCompleteResponse } from "./completeness.js";
 import { canonicalTeamIdentity, normalizeEventIdentity, quoteSnapshotKey, requireRefreshReason } from "./contracts.js";
 import { isEligibleBettingQuote } from "./playerResolver.js";
 import { normalizeAmericanPrice, DEFAULT_CORE_MARKETS, PARLAY_MARKET_MAP } from "./parlay.js";
+import { isSeasonWeek } from "../../src/services/seasonWeeks.js";
 
 export function planProviderRefresh({ resource, maxPages = 1 }) {
   if (!["core", "props"].includes(resource)) throw new Error("Refresh resource must be core or props");
@@ -99,7 +100,7 @@ export function createPersistentRefreshService({ repository, providerFactory, no
     requireRefreshReason(reason);
     const plan = planProviderRefresh({ resource: key.resource, maxPages });
     if (key.provider !== "parlay") throw new Error("Only the validated Parlay adapter can refresh in Phase 2");
-    if (!Number.isInteger(key.season) || !Number.isInteger(key.week) || key.week < 1 || key.week > 18 ||
+    if (!Number.isInteger(key.season) || !isSeasonWeek(key.week) ||
       !events?.length || !reason) throw new Error("Explicit refresh scope, authoritative context, and reason required");
     const refreshId = randomUUID();
     let scope;

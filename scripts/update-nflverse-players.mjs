@@ -17,6 +17,7 @@ import {
   validatePlayerMetrics,
 } from "../api-lib/playerMetrics.js";
 import { fetchSchedule as fetchPlayerSchedule } from "./balldontlie-schedule.mjs";
+import { countsForSeason, LAST_WEEK } from "../src/services/seasonWeeks.js";
 
 const outputPath = path.resolve(
   "data/nflverse-player-metrics.js"
@@ -66,8 +67,8 @@ export async function main(args = process.argv.slice(2)) {
   }
   const season = Number(seasonText);
   const predictionWeek = Number(weekText);
-  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > 18) {
-    throw new Error("Prediction week must be an integer from 2 through 18");
+  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > LAST_WEEK) {
+    throw new Error(`Prediction week must be an integer from 2 through ${LAST_WEEK}`);
   }
   if (!process.env.BALLDONTLIE_API_KEY) {
     throw new Error("BALLDONTLIE_API_KEY required for player game completion/cutoff provenance");
@@ -95,8 +96,8 @@ export async function regeneratePlayerMetrics({
   if (!Number.isInteger(season) || season < 2000 || season > 9999) {
     throw new Error("Season must be provided as a four-digit integer");
   }
-  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > 18) {
-    throw new Error("Prediction week must be explicitly provided as an integer from 2 through 18");
+  if (!Number.isInteger(predictionWeek) || predictionWeek < 2 || predictionWeek > LAST_WEEK) {
+    throw new Error(`Prediction week must be explicitly provided as an integer from 2 through ${LAST_WEEK}`);
   }
   const resolvedOutput = path.resolve(destination);
   if (resolvedOutput === teamArtifactPath) {
@@ -1974,8 +1975,7 @@ export function parsePlay(row) {
 function isEligible(play) {
   return (
     !play.twoPointAttempt &&
-    play.seasonType ===
-      "REG" &&
+    countsForSeason(play.seasonType) &&
 
     play.team &&
     play.opponent &&

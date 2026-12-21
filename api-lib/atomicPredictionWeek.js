@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { normaliseSnapshot, snapshotToDatabase } from "../api/nfl/game-stats.js";
 import { validatePredictionRefreshBatch } from "./predictionRefresh.js";
 import { savedGameIdentity } from "../src/services/savedGameIdentity.js";
+import { isSeasonWeek } from "../src/services/seasonWeeks.js";
 
 const fail = () => { throw new Error("ATOMIC_WEEK_BATCH_INVALID"); };
 const finite = (value) => typeof value === "number" ? Number.isFinite(value)
@@ -10,7 +11,7 @@ const finite = (value) => typeof value === "number" ? Number.isFinite(value)
 export function prepareAtomicPredictionWeek({ context, snapshots, operationId }, now = new Date()) {
   const season = Number(context?.season), week = Number(context?.week);
   const expectedCount = context?.games?.length;
-  if (!Number.isInteger(season) || season < 2002 || !Number.isInteger(week) || week < 1 || week > 18 ||
+  if (!Number.isInteger(season) || season < 2002 || !isSeasonWeek(week) ||
       !Number.isInteger(expectedCount) || expectedCount < 1 || expectedCount > 16 ||
       snapshots?.length !== expectedCount ||
       !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(operationId || "")) fail();

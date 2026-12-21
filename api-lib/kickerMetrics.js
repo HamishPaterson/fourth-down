@@ -1,4 +1,5 @@
 import { instant, playerTeam, completedPlayerGames } from "./playerMetrics.js";
+import { countsForSeason } from "../src/services/seasonWeeks.js";
 
 export const KICKER_METRICS_SCHEMA = 1;
 export const KICKER_PROVENANCE_VERSION = 1;
@@ -131,7 +132,7 @@ export function buildWeeklyKickerProfiles(rows, schedule, {
 
   for (const row of rows) {
     const week = number(row.week);
-    if (number(row.season) !== season || row.season_type !== "REG" ||
+    if (number(row.season) !== season || !countsForSeason(row.season_type) ||
         week === null || week >= predictionWeek) continue;
     const play = classifyPlay(row);
     if (!play) {

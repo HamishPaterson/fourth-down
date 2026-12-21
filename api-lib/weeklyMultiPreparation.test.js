@@ -423,3 +423,13 @@ test("automatic locking waits for 8:00am Thursday Brisbane, after the lock-day r
   const unrestricted = await run({ fixture: early });
   assert.equal(unrestricted.res.body.status, "locked");
 });
+
+test("the Super Bowl has no Multi: the lock stops before reading any inputs", async () => {
+  const fixture = { ...lockFixture(), now: new Date("2027-02-13T22:30:00Z") };
+  const { res, db } = await run({ fixture, waitForLockTime: true });
+  assert.equal(res.body.status, "not ready");
+  assert.equal(res.body.reason, "NO_MULTI_THIS_ROUND");
+  assert.equal(res.body.lockAt, "2027-02-14T00:00:00.000Z");
+  assert.equal(db.tables.weekly_best_multis.length, 0);
+  assert.equal(db.tables.weekly_multi_lock_executions.at(-1).result, "OUTSIDE_LOCK_WINDOW");
+});

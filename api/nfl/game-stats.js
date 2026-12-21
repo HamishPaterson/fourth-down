@@ -4,6 +4,7 @@ import { playerMetricsResponse } from "../../api-lib/playerMetrics.js";
 import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
 import { createHash } from "node:crypto";
+import { appWeekOf, isSeasonWeek } from "../../src/services/seasonWeeks.js";
 import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
 import { readStoredRows, readWeekRows, readWithRetry } from "../../api-lib/weekPredictionRows.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
@@ -159,8 +160,7 @@ export async function handler(req, res) {
       seasonGames.filter(
         (game) =>
           isCompletedGame(game) &&
-          Number(game.week) < week &&
-          game.postseason !== true
+          (appWeekOf(game) ?? Infinity) < week
       );
 
     const awayGames = getTeamGames(
@@ -310,7 +310,7 @@ function handlePlayerMetrics(req, res) {
   const requestedWeek = Number(req.query.week);
   const away = normalizeTeamCode(req.query.away);
   const home = normalizeTeamCode(req.query.home);
-  if (!away || !home || !Number.isInteger(season) || !Number.isInteger(requestedWeek) || requestedWeek < 1 || requestedWeek > 18) {
+  if (!away || !home || !Number.isInteger(season) || !Number.isInteger(requestedWeek) || !isSeasonWeek(requestedWeek)) {
     return res.status(400).json({ error: "Provide season, week, away and home" });
   }
   res.setHeader("Cache-Control", "public, s-maxage=900, stale-while-revalidate=3600");
@@ -328,7 +328,7 @@ async function handleWinningSplits(req, res, { loadGames = loadSeasonGames } = {
   const week = Number(req.query.week);
   const away = normalizeTeamCode(req.query.away);
   const home = normalizeTeamCode(req.query.home);
-  if (!away || !home || !Number.isInteger(season) || !Number.isInteger(week) || week < 1 || week > 18) {
+  if (!away || !home || !Number.isInteger(season) || !isSeasonWeek(week)) {
     return res.status(400).json({ error: "Provide season, week, away and home" });
   }
   const apiKey = process.env.BALLDONTLIE_API_KEY;
@@ -2015,7 +2015,7 @@ async function readSnapshots(supabase, request, response) {
   const season = ledgerIntegerOrNull(request.query?.season);
   const week = ledgerIntegerOrNull(request.query?.week);
   if ((request.query?.season !== undefined && (season === null || season < 2000)) ||
-    (request.query?.week !== undefined && (week === null || week < 1 || week > 18))) {
+    (request.query?.week !== undefined && (week === null || !isSeasonWeek(week)))) {
     return response.status(400).json({ error: "Invalid prediction season or week" });
   }
   try {
@@ -2212,7 +2212,7 @@ async function saveSnapshots(supabase, request, response) {
     .map((snapshot) => ({ ...normaliseSnapshot(snapshot), authoritative: false, shared: false }));
   if (valid.some((snapshot) => !(
       snapshot.season >= 2000 &&
-      snapshot.week >= 1 && snapshot.week <= 18 &&
+      isSeasonWeek(snapshot.week) &&
       snapshot.awayCode &&
       snapshot.homeCode &&
       snapshot.awayCode !== snapshot.homeCode &&
@@ -2376,7 +2376,7 @@ async function gradeSnapshots(supabase, request, response, { loadResults, dryRun
       season === null ||
       season < 2000 ||
       week === null ||
-      week < 1 || week > 18 ||
+      !isSeasonWeek(week) ||
       !awayCode ||
       !homeCode ||
       awayCode === homeCode

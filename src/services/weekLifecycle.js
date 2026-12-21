@@ -1,16 +1,14 @@
 import { isFinalGame } from "./gameResults.js";
+import { calendarWeekAt } from "./seasonWeeks.js";
 
 // NFL weeks roll forward only after the previous week's final game is FINAL.
 // Weeks start Tuesday 5pm Brisbane (07:00 UTC), after the previous week's Monday night
-// game. Week 1 starts Tuesday 8 September 2026.
-const WEEK_ONE_START_MS = Date.UTC(2026, 8, 8, 7, 0, 0);
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// game. Week 1 starts Tuesday 8 September 2026; the playoff rounds are Weeks 19–22 (seasonWeeks.js).
 
 // The calendar week derived purely from the clock. This is the upper bound for
 // the week selector and the week used when no schedule state is available.
 export function getCalendarWeek(now = Date.now()) {
-  const week = Math.floor((now - WEEK_ONE_START_MS) / WEEK_MS) + 1;
-  return Math.min(18, Math.max(1, week));
+  return calendarWeekAt(now);
 }
 
 // The default displayed week from authoritative game lifecycle state. The active

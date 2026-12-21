@@ -10,6 +10,7 @@ import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { PickRow, groupByDay } from "./Predictions.jsx";
 import { PICK_STRENGTHS, pickStrength } from "../services/pickStrength.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
+import { weekLabel } from "../services/seasonWeeks.js";
 
 const CURRENT_SCORING_MODEL_START_WEEK = 2;
 
@@ -142,7 +143,7 @@ export default function Results() {
           <select value={week} onChange={(event) => setWeek(event.target.value)}>
             <option value="all">All graded games</option>
             {weeks.map((value) => (
-              <option key={value} value={value}>Week {value}</option>
+              <option key={value} value={value}>{weekLabel(value)}</option>
             ))}
           </select>
         </label>
@@ -206,7 +207,7 @@ export default function Results() {
             </div>
             {weeklyBreakdown.map((entry) => (
               <div className="team-statistics-row matchup-stat-row" key={entry.week}>
-                <strong>Week {entry.week}</strong>
+                <strong>{weekLabel(entry.week)}</strong>
                 <span>{entry.record.total ? `${entry.record.percentage.toFixed(1)}% (${recordText(entry.record)})` : entry.record.ties ? `Tie (${recordText(entry.record)})` : "No picks"}</span>
                 <strong>{entry.scoring.graded ? `${entry.scoring.teamScoreError.toFixed(1)} pts` : "-"}</strong>
               </div>
@@ -446,5 +447,5 @@ function resultGroups(rows, week) {
   const byKickoff = (a, b) => new Date(a.kickoff) - new Date(b.kickoff);
   if (week !== "all") return groupByDay([...rows].sort(byKickoff));
   const weeks = [...new Set(rows.map((row) => Number(row.week)))].sort((a, b) => b - a);
-  return weeks.map((value) => [`Week ${value}`, rows.filter((row) => Number(row.week) === value).sort(byKickoff)]);
+  return weeks.map((value) => [weekLabel(value), rows.filter((row) => Number(row.week) === value).sort(byKickoff)]);
 }

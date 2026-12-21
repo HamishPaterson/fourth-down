@@ -1,4 +1,5 @@
 import { createWeeklyMultiCurrentHandler } from "../../api-lib/weeklyMulti.js";
+import { appWeekOf, sourceWeekOf } from "../../src/services/seasonWeeks.js";
 import { HOUR, MINUTE, providerCache } from "../../api-lib/serverCache.js";
 import { withApprovedUser } from "../../api-lib/authorization.js";
 import { isFinalGame } from "../../src/services/gameResults.js";
@@ -238,12 +239,15 @@ async function fetchResultsGames(apiKey, season, week) {
   return mergeResultGames(primary, fallback);
 }
 
+// Playoff rounds are asked for as ESPN numbers them (seasontype 3, rounds 1–5) and returned with
+// the app's week (19–22).
 async function fetchEspnWeekGames(season, week) {
+  const source = sourceWeekOf(week);
   const params = new URLSearchParams({
     limit: "100",
     dates: String(season),
-    seasontype: "2",
-    week: String(week),
+    seasontype: source.postseason ? "3" : "2",
+    week: String(source.week),
     refresh: String(Date.now()),
   });
 
@@ -263,11 +267,11 @@ async function fetchEspnWeekGames(season, week) {
   }
 
   return (Array.isArray(body.events) ? body.events : [])
-    .map((event) => normalizeEspnEvent(event, week))
+    .map((event) => normalizeEspnEvent(event, week, source.postseason))
     .filter(Boolean);
 }
 
-function normalizeEspnEvent(event, week) {
+function normalizeEspnEvent(event, week, postseason = false) {
   const competition = event.competitions?.[0];
   const competitors = Array.isArray(competition?.competitors)
     ? competition.competitors
@@ -281,7 +285,7 @@ function normalizeEspnEvent(event, week) {
     id: `espn-${event.id}`,
     date: event.date,
     week,
-    postseason: false,
+    postseason,
     status: event.status?.type?.description || event.status?.type?.name || "",
     status_state: event.status?.type?.state || "",
     // Game clock for live scores, e.g. "8:34 - 2nd" or "Halftime".
@@ -479,10 +483,13 @@ async function fetchWeekGamesFromProvider(
       String(season)
     );
 
+    // BALLDONTLIE numbers the playoff rounds 1–5 and marks them postseason.
+    const source = sourceWeekOf(week);
     params.append(
       "weeks[]",
-      String(week)
+      String(source.week)
     );
+    params.set("postseason", String(source.postseason));
 
     params.set(
       "per_page",
@@ -538,12 +545,9 @@ async function fetchWeekGamesFromProvider(
   return games
     .filter(
       (game) =>
-        game.postseason !== true
+        appWeekOf(game) === week
     )
-    .filter(
-      (game) =>
-        Number(game.week) === week
-    )
+    .map((game) => ({ ...game, week }))
     .filter(
       (game) =>
         hasValidDate(game.date)

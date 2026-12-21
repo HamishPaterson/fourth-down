@@ -1,4 +1,5 @@
 import { setTimeout } from "node:timers/promises";
+import { appWeekOf } from "../src/services/seasonWeeks.js";
 
 const PAGE_DELAY_MS = 12_500;
 const MAX_RETRIES = 3;
@@ -73,10 +74,20 @@ export async function fetchSchedule(season, {
     if (!Array.isArray(body?.data)) throw new Error("Invalid BALLDONTLIE schedule response");
     games.push(...body.data);
     cursor = body.meta?.next_cursor ?? null;
-    if (cursor === null) return games;
+    if (cursor === null) return withAppWeeks(games);
     const token = String(cursor);
     if (cursors.has(token)) throw new Error(`BALLDONTLIE schedule repeated cursor at page ${page}`);
     cursors.add(token);
   }
   throw new Error("BALLDONTLIE schedule pagination incomplete after 20 pages");
+}
+
+// BALLDONTLIE numbers the playoff rounds 1–5 (postseason: true); every reader of the schedule uses
+// the app's weeks, where the rounds are 19–22 (src/services/seasonWeeks.js). Games outside the
+// season we predict (the Pro Bowl) are left out.
+export function withAppWeeks(games) {
+  return games.flatMap((game) => {
+    const week = appWeekOf(game);
+    return week === null ? [] : [{ ...game, week }];
+  });
 }

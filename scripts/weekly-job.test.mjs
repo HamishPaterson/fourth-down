@@ -67,7 +67,9 @@ test("the client sends the secret only as a bearer header and reports transport 
 test("season guard covers Week 2 to Week 18 only", () => {
   assert.equal(inSeason(new Date("2026-09-15T06:59:59Z")), false);
   assert.equal(inSeason(new Date("2026-12-01T07:30:00Z")), true);
-  assert.equal(inSeason(new Date("2027-01-12T07:00:00Z")), false);
+  assert.equal(inSeason(new Date("2027-01-12T07:00:00Z")), true, "the Wild Card week runs");
+  assert.equal(inSeason(new Date("2027-02-09T07:37:00Z")), true, "Super Bowl week");
+  assert.equal(inSeason(new Date("2027-02-16T07:00:00Z")), false);
 });
 
 test("every input must be for the week being published", () => {

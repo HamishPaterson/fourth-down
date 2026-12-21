@@ -11,6 +11,7 @@ import { canonicalTeam, availableForPlayerBet, classifyPlayerAvailability } from
 import { snapshotAuthority } from "./weeklyLockProvenance.js";
 import { savedPredictionRows } from "./weeklyMultiReadiness.js";
 import { isCurrentModelIdentity } from "../src/services/modelIdentity.js";
+import { appWeekOf, calendarWeekAt, isPlayoffWeek, multiLegCount, weekSpan } from "../src/services/seasonWeeks.js";
 
 const BALLDONTLIE_GAMES_URL = "https://api.balldontlie.io/nfl/v1/games";
 // Odds now come from once-a-day stored snapshots, so quote age is bounded by
@@ -20,7 +21,8 @@ const PREDICTION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const RETRY_WINDOW_MS = 30 * 60 * 1000;
 const SCHEDULE_REQUEST_TIMEOUT_MS = 3000;
 const SCHEDULE_RETRY_DELAY_CAP_MS = 2500;
-const LEG_COUNT = 5;
+// Five legs in the regular season; in the playoffs as many as the round allows (seasonWeeks.js).
+export { multiLegCount };
 const START_PROBABILITY = 0.65;
 const FLOOR_PROBABILITY = 0.55;
 const PROBABILITY_STEP = 0.025;
@@ -35,7 +37,31 @@ export function createWeeklyMultiClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+// The playoff rounds have no Thursday game: the Wild Card and Divisional rounds start on Saturday
+// (US), the Conference round and the Super Bowl on Sunday. Their lock key is 00:00 UTC that day
+// (10 am Brisbane), so the Multi locks from 8 am Brisbane on the morning of the first game, after
+// Friday's final injury reports, as the regular season's lock follows Thursday's first report.
+// The Super Bowl is two weeks after the Conference round, so its key is in the second week.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PLAYOFF_LOCK_DAY = { 19: 3, 20: 3, 21: 4, 22: 11 }; // days after the week's first Wednesday
+export function playoffLockKey(week) {
+  const days = PLAYOFF_LOCK_DAY[Number(week)];
+  if (days === undefined) return null;
+  // The week starts Tuesday 07:00 UTC; 17 hours later is Wednesday 00:00 UTC.
+  return weekSpan(Number(week)).start + 17 * 60 * 60 * 1000 + days * DAY_MS;
+}
+
 export function getLockCycle(now = new Date()) {
+  const week = calendarWeekAt(now.getTime());
+  if (isPlayoffWeek(week)) {
+    const target = playoffLockKey(week);
+    const previous = playoffLockKey(week - 1) ?? thursdayLockCycle(new Date(weekSpan(week).start - 1)).targetLockAt;
+    return { lockAt: now.getTime() >= target ? target : previous, targetLockAt: target, eligible: true, placeholder: false };
+  }
+  return thursdayLockCycle(now);
+}
+
+function thursdayLockCycle(now) {
   const mostRecentThursday = getMostRecentThursday(now);
   const nextThursday = mostRecentThursday + 7 * 24 * 60 * 60 * 1000;
   // Same rollover as the rest of the app: Tuesday 5pm Brisbane (07:00 UTC).
@@ -117,9 +143,8 @@ async function resolveScheduleWeek(lockAt, fetchGames = fetchScheduleGamesForWin
   const games = await fetchGames(lockAt, end);
   const inWindow = games.filter((game) => {
     const kickoff = new Date(game.date).getTime();
-    return game.postseason !== true && Number(game.week) >= 1 && Number(game.week) <= 18 &&
-      Number.isFinite(kickoff) && kickoff >= lockAt && kickoff < end;
-  });
+    return appWeekOf(game) !== null && Number.isFinite(kickoff) && kickoff >= lockAt && kickoff < end;
+  }).map((game) => ({ ...game, week: appWeekOf(game) }));
   const weeks = new Map();
   for (const game of inWindow) {
     const season = Number(game.season);
@@ -131,7 +156,7 @@ async function resolveScheduleWeek(lockAt, fetchGames = fetchScheduleGamesForWin
       available: false,
       lockAt: new Date(lockAt).toISOString(),
       deadlineAt: new Date(lockAt + RETRY_WINDOW_MS).toISOString(),
-      reason: weeks.size ? "Schedule interval maps to more than one NFL week" : "No regular-season schedule games found in the active lock interval",
+      reason: weeks.size ? "Schedule interval maps to more than one NFL week" : "No season schedule games found in the active lock interval",
     };
   }
   const { season, week } = [...weeks.values()][0];
@@ -285,6 +310,7 @@ function candidatePersonnelAssessment(snapshot, candidate, now) {
 }
 
 export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now = new Date()) {
+  const legCount = multiLegCount(context.week);
   const reasonCounts = { stalePrediction: 0, staleOdds: 0, fallbackOdds: 0, invalidCandidates: 0, personnelExcluded: 0 };
   const candidateDiagnostics = [];
   const reject = (snapshot, bet, reasons) => candidateDiagnostics.push({
@@ -416,31 +442,31 @@ export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now =
       for (const candidate of eligible) {
         if (Boolean(candidate.modelOnly) !== (phase === "model-only")) continue;
         const family = candidate.marketFamily;
-        if (byMatchup.size >= LEG_COUNT || byMatchup.has(candidate.matchupKey)) continue;
+        if (byMatchup.size >= legCount || byMatchup.has(candidate.matchupKey)) continue;
         if (family === "anytime-td" && families.has(family)) continue;
         byMatchup.set(candidate.matchupKey, candidate);
         families.add(family);
       }
     }
     distinctMatchups = [...byMatchup.values()].sort(compareCandidates);
-    if (distinctMatchups.length >= LEG_COUNT || threshold <= FLOOR_PROBABILITY) break;
+    if (distinctMatchups.length >= legCount || threshold <= FLOOR_PROBABILITY) break;
     threshold = Math.max(FLOOR_PROBABILITY, Math.round((threshold - PROBABILITY_STEP) * 10000) / 10000);
   }
   if (context.valuePolicy) {
     const valued = selectValueLegs(ranked.map((row) => ({ ...row, tempered: temperedValue(row, context.valuePolicy) })),
-      context.valuePolicy, LEG_COUNT);
+      context.valuePolicy, legCount);
     distinctMatchups = valued.legs;
     threshold = valued.threshold;
   }
-  const legs = distinctMatchups.slice(0, LEG_COUNT);
+  const legs = distinctMatchups.slice(0, legCount);
   const oddsTimes = legs.filter((leg) => leg.oddsUpdatedAt).map((leg) => new Date(leg.oddsUpdatedAt).getTime()).filter(Number.isFinite);
   const oddsUpdatedAt = oddsTimes.length ? new Date(Math.min(...oddsTimes)).toISOString() : null;
   const oddsLate = now.getTime() > new Date(context.lockAt).getTime() + 15 * 60 * 1000;
   return {
     legs,
     threshold,
-    complete: legs.length === LEG_COUNT,
-    partial: legs.length < LEG_COUNT,
+    complete: legCount > 0 && legs.length === legCount,
+    partial: legs.length < legCount,
     oddsUpdatedAt,
     oddsCacheStatus: oddsPayload?.cacheStatus || "unavailable",
     oddsRefreshedAt: oddsPayload?.refreshedAt || null,

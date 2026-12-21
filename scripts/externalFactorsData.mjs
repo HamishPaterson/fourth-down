@@ -6,6 +6,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fetchSchedule } from "./balldontlie-schedule.mjs";
+import { LAST_WEEK } from "../src/services/seasonWeeks.js";
 import {
   computeScheduleContexts, resolveGameVenue, normTeam, num,
 } from "../src/services/externalFactors2026.js";
@@ -31,7 +32,7 @@ export async function loadEnv() {
 export async function fetchPredictionSnapshots() {
   const rows = [];
 
-  for (let week = 1; week <= 18; week++) {
+  for (let week = 1; week <= LAST_WEEK; week++) {
     const url =
       `https://fourthdown.fairlinelabs.com.au/api/nfl/game-stats?action=predictions&view=results&season=${SEASON}&week=${week}`;
 
