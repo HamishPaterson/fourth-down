@@ -679,22 +679,23 @@ button.standings-row:hover { background-color: var(--fd-raised); }
 .multi-leg-price { grid-area: price; min-width: 66px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.32); color: #fff; font-size: 15px; text-align: center; }
 .multi-leg-slant > strong { position: absolute; top: 50%; left: calc(50% + 10px); transform: translate(-50%, -50%); font-family: var(--fd-display); font-size: 20px; font-weight: 800; text-transform: uppercase; }
 @media (max-width: 560px) {
-  .multi-leg { --slant-width: 112px; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "status copy" "status price"; row-gap: 8px; padding-left: 12px; }
+  .multi-leg { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "status copy" "status price"; row-gap: 8px; padding-left: 12px; }
   .multi-leg-badges { display: none; }
   .multi-leg-price { justify-self: start; padding: 5px 9px; font-size: 14px; }
   .multi-leg-copy strong { font-size: 19px; }
 }
 
-/* Phones: the slant panel is narrow, so the logo was cropped off its right edge. Widen the
-   panel a little and centre a bigger logo on its visible part (the slant hides about
-   13px on the left at mid-height). PC sizing above is unchanged. */
+/* Phones: the round team badge sits whole inside the row (rows are about 66px tall), and the
+   panel is narrow so the game name has room. The slant hides about 13px on the left at
+   mid-height, so the badge is centred on the visible part. PC sizing above is unchanged. */
 @media (max-width: 560px) {
-  .pick-row { --slant-width: 120px; }
+  .pick-row,
+  .multi-leg { --slant-width: 88px; }
   .pick-row-slant img,
   .multi-leg-slant img {
     left: calc(50% + 7px);
-    width: 112px !important;
-    height: 112px !important;
+    width: 50px !important;
+    height: 50px !important;
     transform: translate(-50%, -50%) rotate(-10deg);
   }
 }
