@@ -2385,7 +2385,7 @@ const EXTERNAL_FACTORS_2026 = {
       "kickoff": "2026-12-22T01:15:00+00:00"
     }
   ],
-  "generatedAt": "2026-12-22T11:40:49.695Z"
+  "generatedAt": "2026-12-22T22:14:25.007Z"
 };
 
 export default EXTERNAL_FACTORS_2026;

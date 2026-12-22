@@ -1,6 +1,6 @@
 const NFLVERSE_PLAYER_METRICS = {
   "schemaVersion": 2,
-  "sourceAsOf": "2026-12-22T11:39:43.391Z",
+  "sourceAsOf": "2026-12-22T22:13:19.491Z",
   "cutoffs": {
     "1": "2026-09-10T00:20:00.000Z",
     "2": "2026-09-18T00:15:00.000Z",
@@ -22,7 +22,7 @@ const NFLVERSE_PLAYER_METRICS = {
     "18": "2027-01-10T05:00:00.000Z"
   },
   "season": 2026,
-  "generatedAt": "2026-12-22T11:39:43.391Z",
+  "generatedAt": "2026-12-22T22:13:19.491Z",
   "source": "nflverse/nflfastR play-by-play",
   "sourceUrl": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
   "garbageTimeFilter": "Win probability between 5% and 95%",
@@ -1048662,7 +1048662,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "LAC",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_ARI_LAC"
           },
           {
@@ -1048672,7 +1048672,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "ARI",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_SEA_ARI"
           },
           {
@@ -1048682,7 +1048682,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "SF",
             "kickoff": "2026-09-27T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_ARI_SF"
           },
           {
@@ -1048692,7 +1048692,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "NYG",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_ARI_NYG"
           },
           {
@@ -1048702,7 +1048702,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "ARI",
             "kickoff": "2026-10-11T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_DET_ARI"
           },
           {
@@ -1048712,7 +1048712,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "LAR",
             "kickoff": "2026-10-18T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_ARI_LA"
           },
           {
@@ -1048722,7 +1048722,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "ARI",
             "kickoff": "2026-10-25T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_DEN_ARI"
           },
           {
@@ -1048732,7 +1048732,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "DAL",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_ARI_DAL"
           },
           {
@@ -1048742,7 +1048742,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "SEA",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_ARI_SEA"
           },
           {
@@ -1048752,7 +1048752,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "ARI",
             "kickoff": "2026-11-15T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_LA_ARI"
           },
           {
@@ -1048762,7 +1048762,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "KC",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_ARI_KC"
           },
           {
@@ -1048772,7 +1048772,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "ARI",
             "kickoff": "2026-11-29T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_WAS_ARI"
           },
           {
@@ -1048782,7 +1048782,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "ARI",
             "kickoff": "2026-12-06T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_PHI_ARI"
           },
           {
@@ -1048792,7 +1048792,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "ARI",
             "kickoff": "2026-12-20T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NYJ_ARI"
           }
         ]
@@ -1053087,7 +1053087,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "LAC",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_ARI_LAC"
           },
           {
@@ -1053097,7 +1053097,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "LAC",
             "kickoff": "2026-09-20T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_LV_LAC"
           },
           {
@@ -1053107,7 +1053107,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "BUF",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LAC_BUF"
           },
           {
@@ -1053117,7 +1053117,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "SEA",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_LAC_SEA"
           },
           {
@@ -1053127,7 +1053127,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "LAC",
             "kickoff": "2026-10-11T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_DEN_LAC"
           },
           {
@@ -1053137,7 +1053137,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "KC",
             "kickoff": "2026-10-18T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_LAC_KC"
           },
           {
@@ -1053147,7 +1053147,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "LAR",
             "kickoff": "2026-11-01T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_LAC_LA"
           },
           {
@@ -1053157,7 +1053157,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "LAC",
             "kickoff": "2026-11-08T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_HOU_LAC"
           },
           {
@@ -1053167,7 +1053167,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "BAL",
             "kickoff": "2026-11-17T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_LAC_BAL"
           },
           {
@@ -1053177,7 +1053177,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "LAC",
             "kickoff": "2026-11-22T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_NYJ_LAC"
           },
           {
@@ -1053187,7 +1053187,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "LAC",
             "kickoff": "2026-11-29T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NE_LAC"
           },
           {
@@ -1053197,7 +1053197,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "TB",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_LAC_TB"
           },
           {
@@ -1053207,7 +1053207,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "LV",
             "kickoff": "2026-12-13T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_LAC_LV"
           },
           {
@@ -1053217,7 +1053217,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "LAC",
             "kickoff": "2026-12-18T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_SF_LAC"
           }
         ]
@@ -1057123,7 +1057123,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "PIT",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_ATL_PIT"
           },
           {
@@ -1057133,7 +1057133,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "NE",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_PIT_NE"
           },
           {
@@ -1057143,7 +1057143,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "PIT",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_CIN_PIT"
           },
           {
@@ -1057153,7 +1057153,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "CLE",
             "kickoff": "2026-10-02T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_PIT_CLE"
           },
           {
@@ -1057163,7 +1057163,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "PIT",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_IND_PIT"
           },
           {
@@ -1057173,7 +1057173,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "TB",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_PIT_TB"
           },
           {
@@ -1057183,7 +1057183,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "NO",
             "kickoff": "2026-10-25T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_PIT_NO"
           },
           {
@@ -1057193,7 +1057193,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "PIT",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CLE_PIT"
           },
           {
@@ -1057203,7 +1057203,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "CIN",
             "kickoff": "2026-11-16T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_PIT_CIN"
           },
           {
@@ -1057213,7 +1057213,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "PHI",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_PIT_PHI"
           },
           {
@@ -1057223,7 +1057223,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "PIT",
             "kickoff": "2026-11-27T20:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_DEN_PIT"
           },
           {
@@ -1057233,7 +1057233,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "PIT",
             "kickoff": "2026-12-07T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_HOU_PIT"
           },
           {
@@ -1057243,7 +1057243,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "JAX",
             "kickoff": "2026-12-15T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_PIT_JAX"
           },
           {
@@ -1057253,7 +1057253,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "PIT",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_BAL_PIT"
           }
         ]
@@ -1058438,7 +1058438,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "playerName": "Andy Dalton",
             "team": "ATL",
             "position": "QB",
-            "positionSource": "expectedLineup",
+            "positionSource": "expectedRoster",
             "health": "Unknown",
             "healthSource": "Unavailable",
             "games": 3,
@@ -1061477,7 +1061477,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "PIT",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_ATL_PIT"
           },
           {
@@ -1061487,7 +1061487,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "ATL",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CAR_ATL"
           },
           {
@@ -1061497,7 +1061497,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "GB",
             "kickoff": "2026-09-25T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_ATL_GB"
           },
           {
@@ -1061507,7 +1061507,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "NO",
             "kickoff": "2026-10-06T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_ATL_NO"
           },
           {
@@ -1061517,7 +1061517,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "ATL",
             "kickoff": "2026-10-12T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_BAL_ATL"
           },
           {
@@ -1061527,7 +1061527,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "ATL",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_CHI_ATL"
           },
           {
@@ -1061537,7 +1061537,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "ATL",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_SF_ATL"
           },
           {
@@ -1061547,7 +1061547,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "TB",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_ATL_TB"
           },
           {
@@ -1061557,7 +1061557,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "ATL",
             "kickoff": "2026-11-08T14:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_CIN_ATL"
           },
           {
@@ -1061567,7 +1061567,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "ATL",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_KC_ATL"
           },
           {
@@ -1061577,7 +1061577,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "MIN",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_ATL_MIN"
           },
           {
@@ -1061587,7 +1061587,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "ATL",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_DET_ATL"
           },
           {
@@ -1061597,7 +1061597,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "CLE",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_ATL_CLE"
           },
           {
@@ -1061607,7 +1061607,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "WSH",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_ATL_WAS"
           }
         ]
@@ -1065212,7 +1065212,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "IND",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_BAL_IND"
           },
           {
@@ -1065222,7 +1065222,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "KC",
             "kickoff": "2026-09-21T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_IND_KC"
           },
           {
@@ -1065232,7 +1065232,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "IND",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_HOU_IND"
           },
           {
@@ -1065242,7 +1065242,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "WSH",
             "kickoff": "2026-10-04T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_IND_WAS"
           },
           {
@@ -1065252,7 +1065252,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "PIT",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_IND_PIT"
           },
           {
@@ -1065262,7 +1065262,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "IND",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_TEN_IND"
           },
           {
@@ -1065272,7 +1065272,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "MIN",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_IND_MIN"
           },
           {
@@ -1065282,7 +1065282,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "JAX",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_IND_JAX"
           },
           {
@@ -1065292,7 +1065292,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "IND",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DAL_IND"
           },
           {
@@ -1065302,7 +1065302,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "IND",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_MIA_IND"
           },
           {
@@ -1065312,7 +1065312,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "HOU",
             "kickoff": "2026-11-20T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_IND_HOU"
           },
           {
@@ -1065322,7 +1065322,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "IND",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NYG_IND"
           },
           {
@@ -1065332,7 +1065332,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "PHI",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_IND_PHI"
           },
           {
@@ -1065342,7 +1065342,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "TEN",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_IND_TEN"
           }
         ]
@@ -1067623,7 +1067623,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "playerName": "Rashod Bateman",
             "team": "BAL",
             "position": "WR",
-            "positionSource": "expectedLineup",
+            "positionSource": "expectedRoster",
             "health": "Unknown",
             "healthSource": "Unavailable",
             "games": 13,
@@ -1069380,7 +1069380,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "playerName": "Elijah Sarratt",
             "team": "BAL",
             "position": "WR",
-            "positionSource": "expectedRoster",
+            "positionSource": "expectedLineup",
             "health": "Unknown",
             "healthSource": "Unavailable",
             "games": 1,
@@ -1069499,7 +1069499,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "IND",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_BAL_IND"
           },
           {
@@ -1069509,7 +1069509,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "BAL",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_NO_BAL"
           },
           {
@@ -1069519,7 +1069519,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "DAL",
             "kickoff": "2026-09-27T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_BAL_DAL"
           },
           {
@@ -1069529,7 +1069529,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "BAL",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_TEN_BAL"
           },
           {
@@ -1069539,7 +1069539,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "ATL",
             "kickoff": "2026-10-12T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_BAL_ATL"
           },
           {
@@ -1069549,7 +1069549,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "CLE",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_BAL_CLE"
           },
           {
@@ -1069559,7 +1069559,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "BAL",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_CIN_BAL"
           },
           {
@@ -1069569,7 +1069569,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "BUF",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_BAL_BUF"
           },
           {
@@ -1069579,7 +1069579,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "BAL",
             "kickoff": "2026-11-06T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_JAX_BAL"
           },
           {
@@ -1069589,7 +1069589,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "BAL",
             "kickoff": "2026-11-17T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_LAC_BAL"
           },
           {
@@ -1069599,7 +1069599,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "CAR",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_BAL_CAR"
           },
           {
@@ -1069609,7 +1069609,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "HOU",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_BAL_HOU"
           },
           {
@@ -1069619,7 +1069619,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "BAL",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_TB_BAL"
           },
           {
@@ -1069629,7 +1069629,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "PIT",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_BAL_PIT"
           }
         ]
@@ -1074177,7 +1074177,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "HOU",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_BUF_HOU"
           },
           {
@@ -1074187,7 +1074187,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "BUF",
             "kickoff": "2026-09-18T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_DET_BUF"
           },
           {
@@ -1074197,7 +1074197,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "BUF",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LAC_BUF"
           },
           {
@@ -1074207,7 +1074207,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "BUF",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_NE_BUF"
           },
           {
@@ -1074217,7 +1074217,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "LAR",
             "kickoff": "2026-10-13T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_BUF_LA"
           },
           {
@@ -1074227,7 +1074227,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "LV",
             "kickoff": "2026-10-18T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_BUF_LV"
           },
           {
@@ -1074237,7 +1074237,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "BUF",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_BAL_BUF"
           },
           {
@@ -1074247,7 +1074247,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "MIN",
             "kickoff": "2026-11-10T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_BUF_MIN"
           },
           {
@@ -1074257,7 +1074257,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "NYJ",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_BUF_NYJ"
           },
           {
@@ -1074267,7 +1074267,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "BUF",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_MIA_BUF"
           },
           {
@@ -1074277,7 +1074277,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "BUF",
             "kickoff": "2026-11-27T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_KC_BUF"
           },
           {
@@ -1074287,7 +1074287,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "NE",
             "kickoff": "2026-12-06T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_BUF_NE"
           },
           {
@@ -1074297,7 +1074297,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "GB",
             "kickoff": "2026-12-14T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_BUF_GB"
           },
           {
@@ -1074307,7 +1074307,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "BUF",
             "kickoff": "2026-12-20T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CHI_BUF"
           }
         ]
@@ -1078897,7 +1078897,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "HOU",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_BUF_HOU"
           },
           {
@@ -1078907,7 +1078907,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "HOU",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CIN_HOU"
           },
           {
@@ -1078917,7 +1078917,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "IND",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_HOU_IND"
           },
           {
@@ -1078927,7 +1078927,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "HOU",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DAL_HOU"
           },
           {
@@ -1078937,7 +1078937,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "TEN",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_HOU_TEN"
           },
           {
@@ -1078947,7 +1078947,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "JAX",
             "kickoff": "2026-10-18T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_HOU_JAX"
           },
           {
@@ -1078957,7 +1078957,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "HOU",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_NYG_HOU"
           },
           {
@@ -1078967,7 +1078967,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "LAC",
             "kickoff": "2026-11-08T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_HOU_LAC"
           },
           {
@@ -1078977,7 +1078977,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "CLE",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_HOU_CLE"
           },
           {
@@ -1078987,7 +1078987,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "HOU",
             "kickoff": "2026-11-20T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_IND_HOU"
           },
           {
@@ -1078997,7 +1078997,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "HOU",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_BAL_HOU"
           },
           {
@@ -1079007,7 +1079007,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "PIT",
             "kickoff": "2026-12-07T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_HOU_PIT"
           },
           {
@@ -1079017,7 +1079017,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "WSH",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_HOU_WAS"
           },
           {
@@ -1079027,7 +1079027,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "HOU",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_JAX_HOU"
           }
         ]
@@ -1083638,7 +1083638,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "CAR",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_CHI_CAR"
           },
           {
@@ -1083648,7 +1083648,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "CHI",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_MIN_CHI"
           },
           {
@@ -1083658,7 +1083658,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "CHI",
             "kickoff": "2026-09-29T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_PHI_CHI"
           },
           {
@@ -1083668,7 +1083668,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "CHI",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_NYJ_CHI"
           },
           {
@@ -1083678,7 +1083678,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "GB",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CHI_GB"
           },
           {
@@ -1083688,7 +1083688,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "ATL",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_CHI_ATL"
           },
           {
@@ -1083698,7 +1083698,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "CHI",
             "kickoff": "2026-10-23T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_NE_CHI"
           },
           {
@@ -1083708,7 +1083708,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "SEA",
             "kickoff": "2026-11-03T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CHI_SEA"
           },
           {
@@ -1083718,7 +1083718,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CHI",
             "kickoff": "2026-11-09T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_TB_CHI"
           },
           {
@@ -1083728,7 +1083728,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CHI",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_NO_CHI"
           },
           {
@@ -1083738,7 +1083738,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "DET",
             "kickoff": "2026-11-26T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_CHI_DET"
           },
           {
@@ -1083748,7 +1083748,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "CHI",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_JAX_CHI"
           },
           {
@@ -1083758,7 +1083758,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "MIA",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_CHI_MIA"
           },
           {
@@ -1083768,7 +1083768,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "BUF",
             "kickoff": "2026-12-20T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CHI_BUF"
           }
         ]
@@ -1087860,7 +1087860,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "CAR",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_CHI_CAR"
           },
           {
@@ -1087870,7 +1087870,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "ATL",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CAR_ATL"
           },
           {
@@ -1087880,7 +1087880,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "CLE",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_CAR_CLE"
           },
           {
@@ -1087890,7 +1087890,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "CAR",
             "kickoff": "2026-10-05T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DET_CAR"
           },
           {
@@ -1087900,7 +1087900,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "PHI",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_CAR_PHI"
           },
           {
@@ -1087910,7 +1087910,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CAR",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_TB_CAR"
           },
           {
@@ -1087920,7 +1087920,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "GB",
             "kickoff": "2026-10-30T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CAR_GB"
           },
           {
@@ -1087930,7 +1087930,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "CAR",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DEN_CAR"
           },
           {
@@ -1087940,7 +1087940,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "NO",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_CAR_NO"
           },
           {
@@ -1087950,7 +1087950,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "CAR",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_BAL_CAR"
           },
           {
@@ -1087960,7 +1087960,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "TB",
             "kickoff": "2026-12-01T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_CAR_TB"
           },
           {
@@ -1087970,7 +1087970,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "MIN",
             "kickoff": "2026-12-06T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_CAR_MIN"
           },
           {
@@ -1087980,7 +1087980,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CAR",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_NO_CAR"
           },
           {
@@ -1087990,7 +1087990,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "CAR",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CIN_CAR"
           }
         ]
@@ -1092032,7 +1092032,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "JAX",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_CLE_JAX"
           },
           {
@@ -1092042,7 +1092042,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "TB",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CLE_TB"
           },
           {
@@ -1092052,7 +1092052,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "CLE",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_CAR_CLE"
           },
           {
@@ -1092062,7 +1092062,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "CLE",
             "kickoff": "2026-10-02T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_PIT_CLE"
           },
           {
@@ -1092072,7 +1092072,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NYJ",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CLE_NYJ"
           },
           {
@@ -1092082,7 +1092082,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "CLE",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_BAL_CLE"
           },
           {
@@ -1092092,7 +1092092,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "TEN",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_CLE_TEN"
           },
           {
@@ -1092102,7 +1092102,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "PIT",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CLE_PIT"
           },
           {
@@ -1092112,7 +1092112,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NO",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_CLE_NO"
           },
           {
@@ -1092122,7 +1092122,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "CLE",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_HOU_CLE"
           },
           {
@@ -1092132,7 +1092132,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "CLE",
             "kickoff": "2026-11-30T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_LV_CLE"
           },
           {
@@ -1092142,7 +1092142,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "CLE",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_CIN_CLE"
           },
           {
@@ -1092152,7 +1092152,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "CLE",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_ATL_CLE"
           },
           {
@@ -1092162,7 +1092162,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NYG",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CLE_NYG"
           }
         ]
@@ -1096959,7 +1096959,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "JAX",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_CLE_JAX"
           },
           {
@@ -1096969,7 +1096969,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "DEN",
             "kickoff": "2026-09-20T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_JAX_DEN"
           },
           {
@@ -1096979,7 +1096979,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "JAX",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_NE_JAX"
           },
           {
@@ -1096989,7 +1096989,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "CIN",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_JAX_CIN"
           },
           {
@@ -1096999,7 +1096999,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "JAX",
             "kickoff": "2026-10-11T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_PHI_JAX"
           },
           {
@@ -1097009,7 +1097009,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "JAX",
             "kickoff": "2026-10-18T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_HOU_JAX"
           },
           {
@@ -1097019,7 +1097019,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "JAX",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_IND_JAX"
           },
           {
@@ -1097029,7 +1097029,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "BAL",
             "kickoff": "2026-11-06T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_JAX_BAL"
           },
           {
@@ -1097039,7 +1097039,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "TEN",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_JAX_TEN"
           },
           {
@@ -1097049,7 +1097049,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "NYG",
             "kickoff": "2026-11-22T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_JAX_NYG"
           },
           {
@@ -1097059,7 +1097059,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "JAX",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_TEN_JAX"
           },
           {
@@ -1097069,7 +1097069,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "CHI",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_JAX_CHI"
           },
           {
@@ -1097079,7 +1097079,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "JAX",
             "kickoff": "2026-12-15T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_PIT_JAX"
           },
           {
@@ -1097089,7 +1097089,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "HOU",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_JAX_HOU"
           }
         ]
@@ -1101020,7 +1101020,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "NYG",
             "kickoff": "2026-09-14T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_DAL_NYG"
           },
           {
@@ -1101030,7 +1101030,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "DAL",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_WAS_DAL"
           },
           {
@@ -1101040,7 +1101040,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BAL",
             "home": "DAL",
             "kickoff": "2026-09-27T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_BAL_DAL"
           },
           {
@@ -1101050,7 +1101050,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "HOU",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DAL_HOU"
           },
           {
@@ -1101060,7 +1101060,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "DAL",
             "kickoff": "2026-10-09T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_TB_DAL"
           },
           {
@@ -1101070,7 +1101070,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "GB",
             "kickoff": "2026-10-19T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_DAL_GB"
           },
           {
@@ -1101080,7 +1101080,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "PHI",
             "kickoff": "2026-10-27T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_DAL_PHI"
           },
           {
@@ -1101090,7 +1101090,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "DAL",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_ARI_DAL"
           },
           {
@@ -1101100,7 +1101100,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "IND",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DAL_IND"
           },
           {
@@ -1101110,7 +1101110,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "DAL",
             "kickoff": "2026-11-15T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_SF_DAL"
           },
           {
@@ -1101120,7 +1101120,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "DAL",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_TEN_DAL"
           },
           {
@@ -1101130,7 +1101130,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "DAL",
             "kickoff": "2026-11-26T21:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_PHI_DAL"
           },
           {
@@ -1101140,7 +1101140,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "SEA",
             "kickoff": "2026-12-08T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_DAL_SEA"
           },
           {
@@ -1101150,7 +1101150,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "LAR",
             "kickoff": "2026-12-20T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DAL_LA"
           }
         ]
@@ -1105717,7 +1105717,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "NYG",
             "kickoff": "2026-09-14T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_DAL_NYG"
           },
           {
@@ -1105727,7 +1105727,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "LAR",
             "kickoff": "2026-09-22T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_NYG_LA"
           },
           {
@@ -1105737,7 +1105737,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "NYG",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_TEN_NYG"
           },
           {
@@ -1105747,7 +1105747,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "NYG",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_ARI_NYG"
           },
           {
@@ -1105757,7 +1105757,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "WSH",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_NYG_WAS"
           },
           {
@@ -1105767,7 +1105767,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "NYG",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_NO_NYG"
           },
           {
@@ -1105777,7 +1105777,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "HOU",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_NYG_HOU"
           },
           {
@@ -1105787,7 +1105787,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "PHI",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_NYG_PHI"
           },
           {
@@ -1105797,7 +1105797,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "NYG",
             "kickoff": "2026-11-13T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_WAS_NYG"
           },
           {
@@ -1105807,7 +1105807,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "NYG",
             "kickoff": "2026-11-22T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_JAX_NYG"
           },
           {
@@ -1105817,7 +1105817,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "IND",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NYG_IND"
           },
           {
@@ -1105827,7 +1105827,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "NYG",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_SF_NYG"
           },
           {
@@ -1105837,7 +1105837,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "SEA",
             "kickoff": "2026-12-13T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_NYG_SEA"
           },
           {
@@ -1105847,7 +1105847,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NYG",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CLE_NYG"
           }
         ]
@@ -1110123,7 +1110123,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "KC",
             "kickoff": "2026-09-15T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_DEN_KC"
           },
           {
@@ -1110133,7 +1110133,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "DEN",
             "kickoff": "2026-09-20T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_JAX_DEN"
           },
           {
@@ -1110143,7 +1110143,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "DEN",
             "kickoff": "2026-09-28T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LA_DEN"
           },
           {
@@ -1110153,7 +1110153,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "SF",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DEN_SF"
           },
           {
@@ -1110163,7 +1110163,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "LAC",
             "kickoff": "2026-10-11T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_DEN_LAC"
           },
           {
@@ -1110173,7 +1110173,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "DEN",
             "kickoff": "2026-10-16T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_SEA_DEN"
           },
           {
@@ -1110183,7 +1110183,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "ARI",
             "kickoff": "2026-10-25T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_DEN_ARI"
           },
           {
@@ -1110193,7 +1110193,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "DEN",
             "kickoff": "2026-11-01T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_KC_DEN"
           },
           {
@@ -1110203,7 +1110203,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "CAR",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DEN_CAR"
           },
           {
@@ -1110213,7 +1110213,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "DEN",
             "kickoff": "2026-11-22T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_LV_DEN"
           },
           {
@@ -1110223,7 +1110223,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "PIT",
             "kickoff": "2026-11-27T20:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_DEN_PIT"
           },
           {
@@ -1110233,7 +1110233,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "DEN",
             "kickoff": "2026-12-06T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_MIA_DEN"
           },
           {
@@ -1110243,7 +1110243,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "NYJ",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_DEN_NYJ"
           },
           {
@@ -1110253,7 +1110253,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "LV",
             "kickoff": "2026-12-20T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DEN_LV"
           }
         ]
@@ -1114912,7 +1114912,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "KC",
             "kickoff": "2026-09-15T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_DEN_KC"
           },
           {
@@ -1114922,7 +1114922,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "KC",
             "kickoff": "2026-09-21T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_IND_KC"
           },
           {
@@ -1114932,7 +1114932,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "MIA",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_KC_MIA"
           },
           {
@@ -1114942,7 +1114942,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "LV",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_KC_LV"
           },
           {
@@ -1114952,7 +1114952,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "KC",
             "kickoff": "2026-10-18T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_LAC_KC"
           },
           {
@@ -1114962,7 +1114962,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "SEA",
             "kickoff": "2026-10-26T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_KC_SEA"
           },
           {
@@ -1114972,7 +1114972,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "DEN",
             "kickoff": "2026-11-01T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_KC_DEN"
           },
           {
@@ -1114982,7 +1114982,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "KC",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_NYJ_KC"
           },
           {
@@ -1114992,7 +1114992,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "ATL",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_KC_ATL"
           },
           {
@@ -1115002,7 +1115002,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "KC",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_ARI_KC"
           },
           {
@@ -1115012,7 +1115012,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "BUF",
             "kickoff": "2026-11-27T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_KC_BUF"
           },
           {
@@ -1115022,7 +1115022,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "LAR",
             "kickoff": "2026-12-04T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_KC_LA"
           },
           {
@@ -1115032,7 +1115032,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "CIN",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_KC_CIN"
           },
           {
@@ -1115042,7 +1115042,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "KC",
             "kickoff": "2026-12-22T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NE_KC"
           }
         ]
@@ -1119469,7 +1119469,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "MIN",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_GB_MIN"
           },
           {
@@ -1119479,7 +1119479,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "CHI",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_MIN_CHI"
           },
           {
@@ -1119489,7 +1119489,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "TB",
             "kickoff": "2026-09-27T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_MIN_TB"
           },
           {
@@ -1119499,7 +1119499,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "MIN",
             "kickoff": "2026-10-04T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_MIA_MIN"
           },
           {
@@ -1119509,7 +1119509,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "NO",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_MIN_NO"
           },
           {
@@ -1119519,7 +1119519,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "MIN",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_IND_MIN"
           },
           {
@@ -1119529,7 +1119529,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "DET",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_MIN_DET"
           },
           {
@@ -1119539,7 +1119539,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "MIN",
             "kickoff": "2026-11-10T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_BUF_MIN"
           },
           {
@@ -1119549,7 +1119549,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "GB",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_MIN_GB"
           },
           {
@@ -1119559,7 +1119559,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "SF",
             "kickoff": "2026-11-23T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_MIN_SF"
           },
           {
@@ -1119569,7 +1119569,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "MIN",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_ATL_MIN"
           },
           {
@@ -1119579,7 +1119579,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "MIN",
             "kickoff": "2026-12-06T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_CAR_MIN"
           },
           {
@@ -1119589,7 +1119589,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "NE",
             "kickoff": "2026-12-11T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_MIN_NE"
           },
           {
@@ -1119599,7 +1119599,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "MIN",
             "kickoff": "2026-12-21T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DET_MIN"
           }
         ]
@@ -1123871,7 +1123871,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "MIN",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_GB_MIN"
           },
           {
@@ -1123881,7 +1123881,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NYJ",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_GB_NYJ"
           },
           {
@@ -1123891,7 +1123891,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "GB",
             "kickoff": "2026-09-25T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_ATL_GB"
           },
           {
@@ -1123901,7 +1123901,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "TB",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_GB_TB"
           },
           {
@@ -1123911,7 +1123911,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "GB",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CHI_GB"
           },
           {
@@ -1123921,7 +1123921,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "GB",
             "kickoff": "2026-10-19T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_DAL_GB"
           },
           {
@@ -1123931,7 +1123931,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "DET",
             "kickoff": "2026-10-25T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_GB_DET"
           },
           {
@@ -1123941,7 +1123941,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "GB",
             "kickoff": "2026-10-30T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CAR_GB"
           },
           {
@@ -1123951,7 +1123951,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NE",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_GB_NE"
           },
           {
@@ -1123961,7 +1123961,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "GB",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_MIN_GB"
           },
           {
@@ -1123971,7 +1123971,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "LAR",
             "kickoff": "2026-11-26T01:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_GB_LA"
           },
           {
@@ -1123981,7 +1123981,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NO",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_GB_NO"
           },
           {
@@ -1123991,7 +1123991,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "GB",
             "kickoff": "2026-12-14T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_BUF_GB"
           },
           {
@@ -1124001,7 +1124001,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "GB",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_MIA_GB"
           }
         ]
@@ -1128453,7 +1128453,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "LV",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_MIA_LV"
           },
           {
@@ -1128463,7 +1128463,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "SF",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_MIA_SF"
           },
           {
@@ -1128473,7 +1128473,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "MIA",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_KC_MIA"
           },
           {
@@ -1128483,7 +1128483,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "MIN",
             "kickoff": "2026-10-04T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_MIA_MIN"
           },
           {
@@ -1128493,7 +1128493,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "MIA",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CIN_MIA"
           },
           {
@@ -1128503,7 +1128503,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "NYJ",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_MIA_NYJ"
           },
           {
@@ -1128513,7 +1128513,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "MIA",
             "kickoff": "2026-11-01T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_NE_MIA"
           },
           {
@@ -1128523,7 +1128523,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "MIA",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DET_MIA"
           },
           {
@@ -1128533,7 +1128533,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "IND",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_MIA_IND"
           },
           {
@@ -1128543,7 +1128543,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "BUF",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_MIA_BUF"
           },
           {
@@ -1128553,7 +1128553,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "MIA",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NYJ_MIA"
           },
           {
@@ -1128563,7 +1128563,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "DEN",
             "kickoff": "2026-12-06T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_MIA_DEN"
           },
           {
@@ -1128573,7 +1128573,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "MIA",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_CHI_MIA"
           },
           {
@@ -1128583,7 +1128583,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "GB",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_MIA_GB"
           }
         ]
@@ -1132261,7 +1132261,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "LV",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_MIA_LV"
           },
           {
@@ -1132271,7 +1132271,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "LAC",
             "kickoff": "2026-09-20T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_LV_LAC"
           },
           {
@@ -1132281,7 +1132281,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NO",
             "kickoff": "2026-09-27T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LV_NO"
           },
           {
@@ -1132291,7 +1132291,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "LV",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_KC_LV"
           },
           {
@@ -1132301,7 +1132301,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NE",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_LV_NE"
           },
           {
@@ -1132311,7 +1132311,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "LV",
             "kickoff": "2026-10-18T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_BUF_LV"
           },
           {
@@ -1132321,7 +1132321,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "LV",
             "kickoff": "2026-10-25T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_LA_LV"
           },
           {
@@ -1132331,7 +1132331,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NYJ",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_LV_NYJ"
           },
           {
@@ -1132341,7 +1132341,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "SF",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_LV_SF"
           },
           {
@@ -1132351,7 +1132351,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "LV",
             "kickoff": "2026-11-15T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_SEA_LV"
           },
           {
@@ -1132361,7 +1132361,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "DEN",
             "kickoff": "2026-11-22T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_LV_DEN"
           },
           {
@@ -1132371,7 +1132371,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "CLE",
             "kickoff": "2026-11-30T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_LV_CLE"
           },
           {
@@ -1132381,7 +1132381,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "LV",
             "kickoff": "2026-12-13T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_LAC_LV"
           },
           {
@@ -1132391,7 +1132391,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "LV",
             "kickoff": "2026-12-20T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DEN_LV"
           }
         ]
@@ -1136661,7 +1136661,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "SEA",
             "kickoff": "2026-09-10T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NE_SEA"
           },
           {
@@ -1136671,7 +1136671,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "ARI",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_SEA_ARI"
           },
           {
@@ -1136681,7 +1136681,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "WSH",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_SEA_WAS"
           },
           {
@@ -1136691,7 +1136691,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "SEA",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_LAC_SEA"
           },
           {
@@ -1136701,7 +1136701,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "SEA",
             "kickoff": "2026-10-11T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_SF_SEA"
           },
           {
@@ -1136711,7 +1136711,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "DEN",
             "kickoff": "2026-10-16T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_SEA_DEN"
           },
           {
@@ -1136721,7 +1136721,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "SEA",
             "kickoff": "2026-10-26T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_KC_SEA"
           },
           {
@@ -1136731,7 +1136731,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "SEA",
             "kickoff": "2026-11-03T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_CHI_SEA"
           },
           {
@@ -1136741,7 +1136741,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "SEA",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_ARI_SEA"
           },
           {
@@ -1136751,7 +1136751,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "LV",
             "kickoff": "2026-11-15T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_SEA_LV"
           },
           {
@@ -1136761,7 +1136761,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "SF",
             "kickoff": "2026-11-29T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_SEA_SF"
           },
           {
@@ -1136771,7 +1136771,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "SEA",
             "kickoff": "2026-12-08T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_DAL_SEA"
           },
           {
@@ -1136781,7 +1136781,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "SEA",
             "kickoff": "2026-12-13T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_NYG_SEA"
           },
           {
@@ -1136791,7 +1136791,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "PHI",
             "kickoff": "2026-12-19T22:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_SEA_PHI"
           }
         ]
@@ -1141270,7 +1141270,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "SEA",
             "kickoff": "2026-09-10T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NE_SEA"
           },
           {
@@ -1141280,7 +1141280,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "NE",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_PIT_NE"
           },
           {
@@ -1141290,7 +1141290,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "JAX",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_NE_JAX"
           },
           {
@@ -1141300,7 +1141300,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "BUF",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_NE_BUF"
           },
           {
@@ -1141310,7 +1141310,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NE",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_LV_NE"
           },
           {
@@ -1141320,7 +1141320,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "NE",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_NYJ_NE"
           },
           {
@@ -1141330,7 +1141330,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "CHI",
             "kickoff": "2026-10-23T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_NE_CHI"
           },
           {
@@ -1141340,7 +1141340,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "MIA",
             "kickoff": "2026-11-01T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_NE_MIA"
           },
           {
@@ -1141350,7 +1141350,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NE",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_GB_NE"
           },
           {
@@ -1141360,7 +1141360,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "DET",
             "kickoff": "2026-11-15T14:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_NE_DET"
           },
           {
@@ -1141370,7 +1141370,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "LAC",
             "kickoff": "2026-11-29T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NE_LAC"
           },
           {
@@ -1141380,7 +1141380,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "NE",
             "kickoff": "2026-12-06T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_BUF_NE"
           },
           {
@@ -1141390,7 +1141390,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "NE",
             "kickoff": "2026-12-11T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_MIN_NE"
           },
           {
@@ -1141400,7 +1141400,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "KC",
             "kickoff": "2026-12-22T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NE_KC"
           }
         ]
@@ -1145306,7 +1145306,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "DET",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NO_DET"
           },
           {
@@ -1145316,7 +1145316,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "BUF",
             "kickoff": "2026-09-18T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_DET_BUF"
           },
           {
@@ -1145326,7 +1145326,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "DET",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_NYJ_DET"
           },
           {
@@ -1145336,7 +1145336,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "CAR",
             "kickoff": "2026-10-05T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DET_CAR"
           },
           {
@@ -1145346,7 +1145346,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "ARI",
             "kickoff": "2026-10-11T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_DET_ARI"
           },
           {
@@ -1145356,7 +1145356,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "DET",
             "kickoff": "2026-10-25T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_GB_DET"
           },
           {
@@ -1145366,7 +1145366,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "DET",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_MIN_DET"
           },
           {
@@ -1145376,7 +1145376,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "MIA",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_DET_MIA"
           },
           {
@@ -1145386,7 +1145386,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NE",
             "home": "DET",
             "kickoff": "2026-11-15T14:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_NE_DET"
           },
           {
@@ -1145396,7 +1145396,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "DET",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_TB_DET"
           },
           {
@@ -1145406,7 +1145406,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CHI",
             "home": "DET",
             "kickoff": "2026-11-26T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_CHI_DET"
           },
           {
@@ -1145416,7 +1145416,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "ATL",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_DET_ATL"
           },
           {
@@ -1145426,7 +1145426,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "DET",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_TEN_DET"
           },
           {
@@ -1145436,7 +1145436,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DET",
             "home": "MIN",
             "kickoff": "2026-12-21T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DET_MIN"
           }
         ]
@@ -1149800,7 +1149800,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "DET",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NO_DET"
           },
           {
@@ -1149810,7 +1149810,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "BAL",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_NO_BAL"
           },
           {
@@ -1149820,7 +1149820,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NO",
             "kickoff": "2026-09-27T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LV_NO"
           },
           {
@@ -1149830,7 +1149830,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "NO",
             "kickoff": "2026-10-06T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_ATL_NO"
           },
           {
@@ -1149840,7 +1149840,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "NO",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_MIN_NO"
           },
           {
@@ -1149850,7 +1149850,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "NYG",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_NO_NYG"
           },
           {
@@ -1149860,7 +1149860,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "NO",
             "kickoff": "2026-10-25T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_PIT_NO"
           },
           {
@@ -1149870,7 +1149870,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NO",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_CLE_NO"
           },
           {
@@ -1149880,7 +1149880,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "NO",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_CAR_NO"
           },
           {
@@ -1149890,7 +1149890,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CHI",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_NO_CHI"
           },
           {
@@ -1149900,7 +1149900,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CIN",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NO_CIN"
           },
           {
@@ -1149910,7 +1149910,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NO",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_GB_NO"
           },
           {
@@ -1149920,7 +1149920,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CAR",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_NO_CAR"
           },
           {
@@ -1149930,7 +1149930,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "TB",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NO_TB"
           }
         ]
@@ -1154246,7 +1154246,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "TEN",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NYJ_TEN"
           },
           {
@@ -1154256,7 +1154256,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "NYJ",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_GB_NYJ"
           },
           {
@@ -1154266,7 +1154266,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "DET",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_NYJ_DET"
           },
           {
@@ -1154276,7 +1154276,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "CHI",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_NYJ_CHI"
           },
           {
@@ -1154286,7 +1154286,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "NYJ",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CLE_NYJ"
           },
           {
@@ -1154296,7 +1154296,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "NE",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_NYJ_NE"
           },
           {
@@ -1154306,7 +1154306,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "NYJ",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_MIA_NYJ"
           },
           {
@@ -1154316,7 +1154316,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "NYJ",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_LV_NYJ"
           },
           {
@@ -1154326,7 +1154326,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "KC",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_NYJ_KC"
           },
           {
@@ -1154336,7 +1154336,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "NYJ",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_BUF_NYJ"
           },
           {
@@ -1154346,7 +1154346,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "LAC",
             "kickoff": "2026-11-22T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_NYJ_LAC"
           },
           {
@@ -1154356,7 +1154356,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "MIA",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NYJ_MIA"
           },
           {
@@ -1154366,7 +1154366,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "NYJ",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_DEN_NYJ"
           },
           {
@@ -1154376,7 +1154376,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "ARI",
             "kickoff": "2026-12-20T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NYJ_ARI"
           }
         ]
@@ -1158422,7 +1158422,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYJ",
             "home": "TEN",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_NYJ_TEN"
           },
           {
@@ -1158432,7 +1158432,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "TEN",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_PHI_TEN"
           },
           {
@@ -1158442,7 +1158442,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "NYG",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_TEN_NYG"
           },
           {
@@ -1158452,7 +1158452,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "BAL",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_TEN_BAL"
           },
           {
@@ -1158462,7 +1158462,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "TEN",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_HOU_TEN"
           },
           {
@@ -1158472,7 +1158472,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "IND",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_TEN_IND"
           },
           {
@@ -1158482,7 +1158482,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "TEN",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_CLE_TEN"
           },
           {
@@ -1158492,7 +1158492,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "CIN",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_TEN_CIN"
           },
           {
@@ -1158502,7 +1158502,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "TEN",
             "kickoff": "2026-11-15T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_JAX_TEN"
           },
           {
@@ -1158512,7 +1158512,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "DAL",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_TEN_DAL"
           },
           {
@@ -1158522,7 +1158522,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "JAX",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_TEN_JAX"
           },
           {
@@ -1158532,7 +1158532,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "TEN",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_WAS_TEN"
           },
           {
@@ -1158542,7 +1158542,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "DET",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_TEN_DET"
           },
           {
@@ -1158552,7 +1158552,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "TEN",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_IND_TEN"
           }
         ]
@@ -1162824,7 +1162824,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "LAR",
             "kickoff": "2026-09-11T00:35:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_SF_LA"
           },
           {
@@ -1162834,7 +1162834,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "LAR",
             "kickoff": "2026-09-22T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_NYG_LA"
           },
           {
@@ -1162844,7 +1162844,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "DEN",
             "kickoff": "2026-09-28T00:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_LA_DEN"
           },
           {
@@ -1162854,7 +1162854,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "PHI",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_LA_PHI"
           },
           {
@@ -1162864,7 +1162864,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "BUF",
             "home": "LAR",
             "kickoff": "2026-10-13T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_BUF_LA"
           },
           {
@@ -1162874,7 +1162874,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "LAR",
             "kickoff": "2026-10-18T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_ARI_LA"
           },
           {
@@ -1162884,7 +1162884,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "LV",
             "kickoff": "2026-10-25T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_LA_LV"
           },
           {
@@ -1162894,7 +1162894,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "LAR",
             "kickoff": "2026-11-01T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_LAC_LA"
           },
           {
@@ -1162904,7 +1162904,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "WSH",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_LA_WAS"
           },
           {
@@ -1162914,7 +1162914,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "ARI",
             "kickoff": "2026-11-15T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_LA_ARI"
           },
           {
@@ -1162924,7 +1162924,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "LAR",
             "kickoff": "2026-11-26T01:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_GB_LA"
           },
           {
@@ -1162934,7 +1162934,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "LAR",
             "kickoff": "2026-12-04T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_KC_LA"
           },
           {
@@ -1162944,7 +1162944,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "SF",
             "kickoff": "2026-12-13T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_LA_SF"
           },
           {
@@ -1162954,7 +1162954,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "LAR",
             "kickoff": "2026-12-20T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_DAL_LA"
           }
         ]
@@ -1167247,7 +1167247,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "LAR",
             "kickoff": "2026-09-11T00:35:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_SF_LA"
           },
           {
@@ -1167257,7 +1167257,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIA",
             "home": "SF",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_MIA_SF"
           },
           {
@@ -1167267,7 +1167267,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ARI",
             "home": "SF",
             "kickoff": "2026-09-27T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_ARI_SF"
           },
           {
@@ -1167277,7 +1167277,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DEN",
             "home": "SF",
             "kickoff": "2026-10-04T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_DEN_SF"
           },
           {
@@ -1167287,7 +1167287,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "SEA",
             "kickoff": "2026-10-11T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_SF_SEA"
           },
           {
@@ -1167297,7 +1167297,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "SF",
             "kickoff": "2026-10-20T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_WAS_SF"
           },
           {
@@ -1167307,7 +1167307,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "ATL",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_SF_ATL"
           },
           {
@@ -1167317,7 +1167317,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LV",
             "home": "SF",
             "kickoff": "2026-11-08T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_LV_SF"
           },
           {
@@ -1167327,7 +1167327,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "DAL",
             "kickoff": "2026-11-15T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_SF_DAL"
           },
           {
@@ -1167337,7 +1167337,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "SF",
             "kickoff": "2026-11-23T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_MIN_SF"
           },
           {
@@ -1167347,7 +1167347,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "SF",
             "kickoff": "2026-11-29T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_SEA_SF"
           },
           {
@@ -1167357,7 +1167357,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "NYG",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_SF_NYG"
           },
           {
@@ -1167367,7 +1167367,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "SF",
             "kickoff": "2026-12-13T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_LA_SF"
           },
           {
@@ -1167377,7 +1167377,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SF",
             "home": "LAC",
             "kickoff": "2026-12-18T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_SF_LAC"
           }
         ]
@@ -1171580,7 +1171580,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CIN",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_TB_CIN"
           },
           {
@@ -1171590,7 +1171590,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CLE",
             "home": "TB",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CLE_TB"
           },
           {
@@ -1171600,7 +1171600,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "MIN",
             "home": "TB",
             "kickoff": "2026-09-27T20:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_MIN_TB"
           },
           {
@@ -1171610,7 +1171610,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "GB",
             "home": "TB",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_GB_TB"
           },
           {
@@ -1171620,7 +1171620,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "DAL",
             "kickoff": "2026-10-09T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_TB_DAL"
           },
           {
@@ -1171630,7 +1171630,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "TB",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_PIT_TB"
           },
           {
@@ -1171640,7 +1171640,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CAR",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_TB_CAR"
           },
           {
@@ -1171650,7 +1171650,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "TB",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_ATL_TB"
           },
           {
@@ -1171660,7 +1171660,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CHI",
             "kickoff": "2026-11-09T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_TB_CHI"
           },
           {
@@ -1171670,7 +1171670,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "DET",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_TB_DET"
           },
           {
@@ -1171680,7 +1171680,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "TB",
             "kickoff": "2026-12-01T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_CAR_TB"
           },
           {
@@ -1171690,7 +1171690,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAC",
             "home": "TB",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_LAC_TB"
           },
           {
@@ -1171700,7 +1171700,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "BAL",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_TB_BAL"
           },
           {
@@ -1171710,7 +1171710,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "TB",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_NO_TB"
           }
         ]
@@ -1176007,7 +1176007,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TB",
             "home": "CIN",
             "kickoff": "2026-09-13T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_TB_CIN"
           },
           {
@@ -1176017,7 +1176017,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "HOU",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_CIN_HOU"
           },
           {
@@ -1176027,7 +1176027,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "PIT",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_CIN_PIT"
           },
           {
@@ -1176037,7 +1176037,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "JAX",
             "home": "CIN",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_JAX_CIN"
           },
           {
@@ -1176047,7 +1176047,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "MIA",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_CIN_MIA"
           },
           {
@@ -1176057,7 +1176057,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "BAL",
             "kickoff": "2026-10-25T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_CIN_BAL"
           },
           {
@@ -1176067,7 +1176067,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "TEN",
             "home": "CIN",
             "kickoff": "2026-11-01T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_TEN_CIN"
           },
           {
@@ -1176077,7 +1176077,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "ATL",
             "kickoff": "2026-11-08T14:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_CIN_ATL"
           },
           {
@@ -1176087,7 +1176087,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "CIN",
             "kickoff": "2026-11-16T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_PIT_CIN"
           },
           {
@@ -1176097,7 +1176097,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "WSH",
             "kickoff": "2026-11-24T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_CIN_WAS"
           },
           {
@@ -1176107,7 +1176107,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NO",
             "home": "CIN",
             "kickoff": "2026-11-29T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_NO_CIN"
           },
           {
@@ -1176117,7 +1176117,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "CLE",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_CIN_CLE"
           },
           {
@@ -1176127,7 +1176127,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "KC",
             "home": "CIN",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_KC_CIN"
           },
           {
@@ -1176137,7 +1176137,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "CAR",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_CIN_CAR"
           }
         ]
@@ -1181271,7 +1181271,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "PHI",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_WAS_PHI"
           },
           {
@@ -1181281,7 +1181281,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "DAL",
             "kickoff": "2026-09-20T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_WAS_DAL"
           },
           {
@@ -1181291,7 +1181291,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "WSH",
             "kickoff": "2026-09-27T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_SEA_WAS"
           },
           {
@@ -1181301,7 +1181301,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "WSH",
             "kickoff": "2026-10-04T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_IND_WAS"
           },
           {
@@ -1181311,7 +1181311,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "WSH",
             "kickoff": "2026-10-11T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_NYG_WAS"
           },
           {
@@ -1181321,7 +1181321,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "SF",
             "kickoff": "2026-10-20T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_WAS_SF"
           },
           {
@@ -1181331,7 +1181331,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "WSH",
             "kickoff": "2026-11-02T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_PHI_WAS"
           },
           {
@@ -1181341,7 +1181341,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "WSH",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_LA_WAS"
           },
           {
@@ -1181351,7 +1181351,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "NYG",
             "kickoff": "2026-11-13T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:37.821Z",
+            "completedAsOf": "2026-12-22T21:00:50.756Z",
             "gameId": "2026_10_WAS_NYG"
           },
           {
@@ -1181361,7 +1181361,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CIN",
             "home": "WSH",
             "kickoff": "2026-11-24T01:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_CIN_WAS"
           },
           {
@@ -1181371,7 +1181371,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "ARI",
             "kickoff": "2026-11-29T21:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_WAS_ARI"
           },
           {
@@ -1181381,7 +1181381,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "TEN",
             "kickoff": "2026-12-06T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_WAS_TEN"
           },
           {
@@ -1181391,7 +1181391,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "HOU",
             "home": "WSH",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_HOU_WAS"
           },
           {
@@ -1181401,7 +1181401,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "ATL",
             "home": "WSH",
             "kickoff": "2026-12-20T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_ATL_WAS"
           }
         ]
@@ -1185600,7 +1185600,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "WSH",
             "home": "PHI",
             "kickoff": "2026-09-13T20:25:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:05.470Z",
+            "completedAsOf": "2026-12-22T21:00:06.468Z",
             "gameId": "2026_01_WAS_PHI"
           },
           {
@@ -1185610,7 +1185610,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "TEN",
             "kickoff": "2026-09-20T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:11.923Z",
+            "completedAsOf": "2026-12-22T21:00:15.005Z",
             "gameId": "2026_02_PHI_TEN"
           },
           {
@@ -1185620,7 +1185620,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "CHI",
             "kickoff": "2026-09-29T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:12.383Z",
+            "completedAsOf": "2026-12-22T21:00:15.457Z",
             "gameId": "2026_03_PHI_CHI"
           },
           {
@@ -1185630,7 +1185630,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "LAR",
             "home": "PHI",
             "kickoff": "2026-10-04T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:19.858Z",
+            "completedAsOf": "2026-12-22T21:00:21.954Z",
             "gameId": "2026_04_LA_PHI"
           },
           {
@@ -1185640,7 +1185640,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "JAX",
             "kickoff": "2026-10-11T13:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:24.273Z",
+            "completedAsOf": "2026-12-22T21:00:28.421Z",
             "gameId": "2026_05_PHI_JAX"
           },
           {
@@ -1185650,7 +1185650,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "CAR",
             "home": "PHI",
             "kickoff": "2026-10-18T17:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:28.778Z",
+            "completedAsOf": "2026-12-22T21:00:29.885Z",
             "gameId": "2026_06_CAR_PHI"
           },
           {
@@ -1185660,7 +1185660,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "DAL",
             "home": "PHI",
             "kickoff": "2026-10-27T00:15:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:31.197Z",
+            "completedAsOf": "2026-12-22T21:00:32.349Z",
             "gameId": "2026_07_DAL_PHI"
           },
           {
@@ -1185670,7 +1185670,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "WSH",
             "kickoff": "2026-11-02T01:20:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:32.940Z",
+            "completedAsOf": "2026-12-22T21:00:36.852Z",
             "gameId": "2026_08_PHI_WAS"
           },
           {
@@ -1185680,7 +1185680,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "NYG",
             "home": "PHI",
             "kickoff": "2026-11-08T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:35.351Z",
+            "completedAsOf": "2026-12-22T21:00:46.333Z",
             "gameId": "2026_09_NYG_PHI"
           },
           {
@@ -1185690,7 +1185690,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PIT",
             "home": "PHI",
             "kickoff": "2026-11-22T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.281Z",
+            "completedAsOf": "2026-12-22T21:00:51.189Z",
             "gameId": "2026_11_PIT_PHI"
           },
           {
@@ -1185700,7 +1185700,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "DAL",
             "kickoff": "2026-11-26T21:30:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:47.708Z",
+            "completedAsOf": "2026-12-22T21:00:58.844Z",
             "gameId": "2026_12_PHI_DAL"
           },
           {
@@ -1185710,7 +1185710,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "PHI",
             "home": "ARI",
             "kickoff": "2026-12-06T21:05:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:49.113Z",
+            "completedAsOf": "2026-12-22T21:01:06.287Z",
             "gameId": "2026_13_PHI_ARI"
           },
           {
@@ -1185720,7 +1185720,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "IND",
             "home": "PHI",
             "kickoff": "2026-12-13T18:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:53.574Z",
+            "completedAsOf": "2026-12-22T21:01:16.835Z",
             "gameId": "2026_14_IND_PHI"
           },
           {
@@ -1185730,7 +1185730,7 @@ const NFLVERSE_PLAYER_METRICS = {
             "away": "SEA",
             "home": "PHI",
             "kickoff": "2026-12-19T22:00:00.000Z",
-            "completedAsOf": "2026-12-22T11:00:57.010Z",
+            "completedAsOf": "2026-12-22T21:01:28.001Z",
             "gameId": "2026_15_SEA_PHI"
           }
         ]
@@ -1186116,7 +1186116,7 @@ const NFLVERSE_PLAYER_METRICS = {
       "predictionWeek": 16,
       "cutoff": "2026-12-25T01:15:00.000Z",
       "referenceWeek": 15,
-      "sourceAsOf": "2026-12-22T11:39:43.391Z",
+      "sourceAsOf": "2026-12-22T22:13:19.491Z",
       "sourceColumns": [
         "season",
         "season_type",
