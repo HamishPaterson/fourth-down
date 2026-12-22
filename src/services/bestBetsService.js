@@ -316,6 +316,7 @@ export function selectTdModelPick({ game, playerProjections, personnelViews, odd
     personnelState: top.availability, availabilityKnown: !unknown,
     price: quote?.price ?? null, decimalOdds: quote ? americanToDecimal(quote.price) : null,
     sportsbook: quote?.sportsbook || null, updatedAt: quote?.updatedAt || null,
+    quoteId: quote?.quoteSource?.id || null,
     quoteValidation: quote?.quoteValidation || null,
     explanation: `${top.playerName} has the highest model touchdown probability among eligible projected scorers (${percent(top.probability)}).` +
       (unknown ? " Availability is unconfirmed; the supported projected role is used for this model pick only." : ""),

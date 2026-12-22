@@ -40,3 +40,52 @@ export function selectValueLegs(candidates, policy, legCount) {
   }
   return { legs: [...byMatchup.values()], threshold: policy.minimumProbability };
 }
+
+// How the Weekly Multi picks its legs, from Week 16 of 2026 (owner, 21 Dec 2026): a balance of
+// likely and fairly priced, across bet types, instead of the value ranking above (0 of 7 Multis came
+// in; it chose spreads the model rated ~80% that covered about half the time).
+// - Chance to land is the average of our chance and the bookmaker's, so neither alone decides.
+// - Fair price: our chance is at least the bookmaker's.
+// - Head to head only at $1.50 or more (shorter favourites lost money as Best Bets this season).
+// - Anytime TD only for our top scorer at 80% or more (12 of 15 scored, Weeks 8-15).
+// - At most 2 legs of any one type while other types qualify; one leg per game.
+export const MULTI_LEG_RULE = Object.freeze({
+  minimumOdds: 1.25, headToHeadMinimumOdds: 1.5, anytimeTdMinimumChance: 0.8,
+  minimumChance: 0.55, maxPerType: 2,
+});
+
+export function multiLegType(row) {
+  const family = String(row?.marketFamily || "");
+  if (family === "moneyline") return "head-to-head";
+  if (family === "spread") return "line";
+  if (family === "total") return "total";
+  if (family === "anytime-td") return "anytime-td";
+  return "player-prop";
+}
+
+export function legChance(row) {
+  return round4((Number(row.modelProbability) + Number(row.impliedProbability)) / 2);
+}
+
+export function selectBalancedLegs(candidates, legCount, rule = MULTI_LEG_RULE) {
+  const pool = (candidates || []).filter((row) => {
+    const odds = Number(row.decimalOdds), model = Number(row.modelProbability), implied = Number(row.impliedProbability);
+    if (!(odds >= rule.minimumOdds) || !(model >= implied)) return false;
+    const type = multiLegType(row);
+    if (type === "head-to-head" && odds < rule.headToHeadMinimumOdds) return false;
+    if (type === "anytime-td" && model < rule.anytimeTdMinimumChance) return false;
+    return legChance(row) >= rule.minimumChance;
+  }).map((row) => ({ ...row, chance: legChance(row), legType: multiLegType(row) }))
+    .sort((a, b) => b.chance - a.chance || b.expectedValue - a.expectedValue ||
+      (a.matchupKey < b.matchupKey ? -1 : a.matchupKey > b.matchupKey ? 1 : 0));
+  const legs = [], games = new Set(), perType = {};
+  // First pass keeps the type cap; a second fills any empty spots with the next likeliest legs,
+  // so a week short on variety still gets a full Multi instead of a partial one.
+  for (const capped of [true, false]) for (const row of pool) {
+    if (legs.length >= legCount) break;
+    if (games.has(row.matchupKey) || (capped && (perType[row.legType] || 0) >= rule.maxPerType)) continue;
+    legs.push(row); games.add(row.matchupKey); perType[row.legType] = (perType[row.legType] || 0) + 1;
+  }
+  legs.sort((x, y) => y.chance - x.chance);
+  return { legs, threshold: rule.minimumChance };
+}

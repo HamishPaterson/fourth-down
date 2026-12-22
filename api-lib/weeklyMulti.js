@@ -5,7 +5,7 @@ import { isPlayerLeg, settleLockedLegs } from "./weeklyMultiSettlement.js";
 import { findOddsForGame, resolveTeamCode } from "../src/services/oddsApi.js";
 import { usableDecimalOdds } from "../src/services/oddsDisplay.js";
 import { validateOddsEvents, canonicalQuoteMarket } from "../src/services/quoteValidation.js";
-import { selectValueLegs, temperedValue } from "./weeklyMultiValuePolicy.js";
+import { MULTI_LEG_RULE, selectBalancedLegs } from "./weeklyMultiValuePolicy.js";
 import { createWeeklyMultiPreparationHandler } from "./weeklyMultiPreparation.js";
 import { canonicalTeam, availableForPlayerBet, classifyPlayerAvailability } from "./personnelView.js";
 import { snapshotAuthority } from "./weeklyLockProvenance.js";
@@ -309,6 +309,14 @@ function candidatePersonnelAssessment(snapshot, candidate, now) {
   };
 }
 
+// Our top touchdown scorer for a game as a Multi leg: only a strong pick with a live, validated price.
+export function tdLegFromModelPick(pick) {
+  if (pick?.source !== "model-only" || !pick.modelPickEligible || !pick.playerName || !pick.quoteId) return null;
+  if (!(Number(pick.decimalOdds) > 1) || !(Number(pick.modelProbability) >= MULTI_LEG_RULE.anytimeTdMinimumChance)) return null;
+  return { ...pick, market: "Anytime touchdown", category: "Anytime touchdowns", rawMarketType: "player_anytime_td",
+    selection: `${pick.playerName} anytime TD`, line: null, tdModel: true };
+}
+
 export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now = new Date()) {
   const legCount = multiLegCount(context.week);
   const reasonCounts = { stalePrediction: 0, staleOdds: 0, fallbackOdds: 0, invalidCandidates: 0, personnelExcluded: 0 };
@@ -346,13 +354,17 @@ export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now =
     }
     const bets = [...(bestBetsPayload?.candidates || bestBetsPayload?.recommendations || [])];
     if (scorer?.source === "priced-market") bets.push(scorer);
+    else {
+      const tdLeg = tdLegFromModelPick(bestBetsPayload?.anytimeTdModelPick);
+      if (tdLeg) bets.push(tdLeg);
+    }
     for (const bet of bets) {
       if (context.holdPlayerProps && isPlayerLeg(bet)) {
         reasonCounts.invalidCandidates += 1;
         reject(snapshot, bet, ["PLAYER_PROPS_HELD"]);
         continue;
       }
-      if (context.modelledPropsOnly && isPlayerLeg(bet) && !bet.propModel) {
+      if (context.modelledPropsOnly && isPlayerLeg(bet) && !bet.propModel && !bet.tdModel) {
         reasonCounts.invalidCandidates += 1;
         reject(snapshot, bet, ["PLAYER_PROP_NOT_MODELLED"]);
         continue;
@@ -453,10 +465,9 @@ export function buildWeeklyMultiSelection(snapshots, oddsPayload, context, now =
     threshold = Math.max(FLOOR_PROBABILITY, Math.round((threshold - PROBABILITY_STEP) * 10000) / 10000);
   }
   if (context.valuePolicy) {
-    const valued = selectValueLegs(ranked.map((row) => ({ ...row, tempered: temperedValue(row, context.valuePolicy) })),
-      context.valuePolicy, legCount);
-    distinctMatchups = valued.legs;
-    threshold = valued.threshold;
+    const balanced = selectBalancedLegs(ranked, legCount);
+    distinctMatchups = balanced.legs;
+    threshold = balanced.threshold;
   }
   const legs = distinctMatchups.slice(0, legCount);
   const oddsTimes = legs.filter((leg) => leg.oddsUpdatedAt).map((leg) => new Date(leg.oddsUpdatedAt).getTime()).filter(Number.isFinite);
@@ -617,7 +628,10 @@ function currentBookQuote(event, bet, now, context) {
     const point = outcome.point ?? outcome.line;
     const isTeamMarket = ["moneyline", "spread"].includes(canonicalMarketKey(bet.market));
     const player = isTeamMarket ? "" : normalizeText(outcome.playerName || outcome.description || "");
-    const playerMatch = player && selection.startsWith(player + name);
+    const tdMarket = canonicalMarketKey(bet.market) === "anytimeTd";
+    const bare = (text) => text.replace(/(jr|sr|ii|iii|iv|v)$/, "");
+    const playerMatch = player && (selection.startsWith(player + name) || (tdMarket && ["yes", "anytime", ""].includes(name) &&
+      bare(selection.replace(/anytime(td|touchdown)$/, "")) === bare(player)));
     const selectionMatch = isTeamMarket ? resolveTeamCode(outcome.name) === resolveTeamCode(bet.teamCode || bet.selection.split(" ")[0])
       : player ? playerMatch : name && (name === selection || selection.startsWith(name));
     const decimal = usableDecimalOdds(null, outcome.price);

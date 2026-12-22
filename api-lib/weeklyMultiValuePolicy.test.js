@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MULTI_VALUE_POLICY, selectValueLegs, temperedValue } from "./weeklyMultiValuePolicy.js";
+import { MULTI_VALUE_POLICY, selectValueLegs, temperedValue, selectBalancedLegs, legChance } from "./weeklyMultiValuePolicy.js";
+import { tdLegFromModelPick } from "./weeklyMulti.js";
 import { createWeeklyMultiPreparationHandler } from "./weeklyMultiPreparation.js";
 import { lockFixture, lockDatabase, lockResponse } from "./weeklyLockTestHelpers.js";
 
@@ -65,8 +66,56 @@ test("the production lock uses this policy and stays not ready without five legs
   assert.equal(locked.res.body.status, "locked");
   assert.equal(locked.res.body.record.legs.length, 5);
   assert.equal(locked.res.body.record.model_probability_threshold, .55);
-  assert.ok(locked.res.body.record.legs.every((leg) => leg.tempered.probability >= .55));
+  assert.ok(locked.res.body.record.legs.every((leg) => leg.chance >= .55));
   const short = await run((fixture) => { fixture.predictions[0].bestBets.candidates = []; });
   assert.equal(short.res.body.status, "not ready");
   assert.equal(short.db.tables.weekly_best_multis.length, 0);
+});
+
+// The Weekly Multi's balanced rule (owner, 21 Dec 2026): likely and fairly priced, mixed bet types.
+const leg = (id, marketFamily, decimalOdds, modelProbability) =>
+  ({ matchupKey: id, selection: id, marketFamily, decimalOdds, modelProbability, impliedProbability: 1 / decimalOdds,
+    expectedValue: modelProbability * decimalOdds - 1 });
+
+test("a leg's chance is the average of our chance and the bookmaker's", () => {
+  assert.equal(legChance(leg("a", "spread", 1.909, .8)), Math.round((.8 + 1 / 1.909) / 2 * 10000) / 10000);
+});
+
+test("a spread the model loves but the bookmaker prices at evens ranks below a likely fair favourite", () => {
+  const { legs } = selectBalancedLegs([leg("g1", "spread", 1.909, .8), leg("g2", "moneyline", 1.55, .72)], 1);
+  assert.equal(legs[0].matchupKey, "g2");
+});
+
+test("no leg where our chance is below the bookmaker's, a price under $1.25, or a favourite under $1.50", () => {
+  const { legs } = selectBalancedLegs([leg("g1", "moneyline", 1.6, .55), leg("g2", "player_pass_yds", 1.2, .9),
+    leg("g3", "moneyline", 1.4, .8)], 5);
+  assert.deepEqual(legs, []);
+});
+
+test("anytime TD legs need our chance at 80% or more", () => {
+  const { legs } = selectBalancedLegs([leg("g1", "anytime-td", 1.4, .79), leg("g2", "anytime-td", 1.29, .85)], 5);
+  assert.deepEqual(legs.map((row) => row.matchupKey), ["g2"]);
+});
+
+test("no more than two legs of one type while other types qualify, and one leg per game", () => {
+  const rows = [leg("g1", "moneyline", 1.5, .75), leg("g2", "moneyline", 1.5, .74), leg("g3", "moneyline", 1.5, .73),
+    leg("g4", "anytime-td", 1.4, .82), leg("g5", "player_rush_yds", 1.87, .6), leg("g1", "spread", 1.9, .6)];
+  const { legs } = selectBalancedLegs(rows, 4);
+  assert.deepEqual(legs.map((row) => row.legType).sort(), ["anytime-td", "head-to-head", "head-to-head", "player-prop"]);
+  assert.equal(new Set(legs.map((row) => row.matchupKey)).size, 4);
+});
+
+test("a week short on variety still fills the Multi with the next likeliest legs", () => {
+  const rows = ["g1", "g2", "g3", "g4", "g5"].map((id, index) => leg(id, "moneyline", 1.6, .7 - index / 100));
+  assert.equal(selectBalancedLegs(rows, 5).legs.length, 5);
+});
+
+test("our top TD scorer becomes a Multi leg only when strong and priced live", () => {
+  const pick = { source: "model-only", modelPickEligible: true, playerName: "Jahmyr Gibbs", modelProbability: .85,
+    decimalOdds: 1.29, quoteId: "q1", sportsbook: "BK" };
+  assert.equal(tdLegFromModelPick(pick).selection, "Jahmyr Gibbs anytime TD");
+  assert.equal(tdLegFromModelPick(pick).market, "Anytime touchdown");
+  assert.equal(tdLegFromModelPick({ ...pick, modelProbability: .7 }), null);
+  assert.equal(tdLegFromModelPick({ ...pick, quoteId: null }), null);
+  assert.equal(tdLegFromModelPick({ ...pick, source: "unavailable" }), null);
 });

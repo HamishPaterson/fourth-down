@@ -734,3 +734,22 @@ test("locked legs settle to won (tick), lost (cross) or stay pending using the l
   assert.equal(grade({ ...spreadLeg, line: -3.5 }, { ...final(22, 20), line: 10, spread: 10 }), "lost");
   assert.equal(grade(totalLeg, { awayCode: "ARI", homeCode: "LAR" }), "pending");
 });
+
+test("our model's top TD scorer is matched to the live bookmaker Yes price and becomes a Multi leg", () => {
+  const live = book([{ key: "player_anytime_td", outcomes: [{ name: "Yes", playerName: "Kenneth Walker", price: -250,
+    quoteSource: { id: "q-td", provider: "SportsGameOdds", timestamp: QUOTE_AT } }] }]);
+  const game = { away: "SEA", home: "SF", id: "e5", bets: [], core: live, scorer: {
+    source: "model-only", modelPickEligible: true, playerName: "Kenneth Walker III", selection: "Kenneth Walker III",
+    playerId: "td-player", personnelId: "td-player", playerTeam: "SEA", roleConfidence: .9,
+    modelProbability: 0.85, decimalOdds: 1.4, price: -250, sportsbook: "BK", updatedAt: QUOTE_AT, quoteId: "q-td",
+  } };
+  const snapshot = snapshotFor(game);
+  snapshot.bestBets = { ...snapshot.bestBets, anytimeTdScorer: { source: "unavailable" }, anytimeTdModelPick: game.scorer };
+  const payload = mergeStoredOdds({ cacheStatus: "fresh", refreshedAt: QUOTE_AT, events: [oddsEvent(game, live)] }, null);
+  const sel = buildWeeklyMultiSelection([snapshot], payload, { ...CONTEXT, modelledPropsOnly: true }, NOW);
+  const leg = sel.legs[0];
+  assert.equal(leg?.selection, "Kenneth Walker III anytime TD");
+  assert.equal(leg.marketFamily, "anytime-td");
+  const weak = { ...snapshot, bestBets: { ...snapshot.bestBets, anytimeTdModelPick: { ...game.scorer, modelProbability: .7 } } };
+  assert.equal(buildWeeklyMultiSelection([weak], payload, { ...CONTEXT, modelledPropsOnly: true }, NOW).legs.length, 0);
+});
