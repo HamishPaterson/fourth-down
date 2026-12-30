@@ -37,7 +37,15 @@ test("the wrong week or an unknown team falls back to the previous model", () =>
 
 test("the second opinion never moves the pick, the score or the win chance", () => {
   const modelLayers = { scoringBaseline: { active: true, available: true, awayExpected: 20, homeExpected: 25, gamesUsed: { away: 12, home: 12 }, confidence: 0.8 } };
-  const run = (teamStrength) => predictMatchup("NYJ", "MIA", { season: 2026, week: 13, weather: { dome: true }, modelLayers, teamStrength });
+  const predict = (away, teamStrength) => predictMatchup(away, "MIA", { season: 2026, week: 13, weather: { dome: true }, modelLayers, teamStrength });
+  // Predictions use the week's live team data, so take a visitor Miami clearly beats on it. A fixed
+  // opponent became a toss-up in Week 17 and would have stopped the weekly job.
+  const away = ["NYJ", "TEN", "ARI", "LV", "CLE", "NYG", "CAR", "NO", "ATL", "WSH", "IND", "PIT", "BUF"].find((team) => {
+    const alone = predict(team);
+    return alone.confidence !== "Low" && alone.homeWinProbability > alone.awayWinProbability;
+  });
+  assert.ok(away, "no visitor is a clear underdog in Miami");
+  const run = (teamStrength) => predict(away, teamStrength);
   const alone = run(undefined), against = run({ margin: -12 }), withIt = run({ margin: 12 });
   const rest = ({ confidence, teamStrength, ...prediction }) => prediction;
   assert.deepEqual(rest(against), rest(alone));

@@ -167,6 +167,18 @@ test("one man listed first at two spots plays one, and the next man starts at th
   assert.equal(line([row("a", "RT", 7, 2), row("b", "RT", 7, 2)]).available, false);
 });
 
+test("a backup at two spots who starts at one is on the roster at that spot (Las Vegas, 30 Dec 2026)", () => {
+  // Bryce Cabeldue backed up both guards; the left guard also topped right guard. The roster kept him at
+  // left guard while he started at right guard, and the player data refused every team's update.
+  const lineup = extract([...fullRoster().filter((entry) => entry.pos_abb !== "RG"),
+    row("LG", "RG", 6, 1, { gsis_id: "gsis-LG" }), row("cabeldue", "LG", 4, 2), row("cabeldue", "RG", 6, 2)]).KC;
+  assert.equal(lineup.available, true);
+  const starter = lineup.players.find((player) => player.playerId === "cabeldue");
+  assert.equal(starter.position, "RG");
+  assert.equal(lineup.roster.find((player) => player.playerId === "cabeldue").position, "RG");
+  assert.equal(lineup.roster.find((player) => player.playerId === "LG").position, "LG");
+});
+
 test("a chart that makes no sense falls back to the team's newest good one, up to three days old", () => {
   const at = (dt, rows) => rows.map((entry) => ({ ...entry, dt }));
   const broken = [...fullRoster(), row("other", "QB", 9)]; // two men tied as first quarterback

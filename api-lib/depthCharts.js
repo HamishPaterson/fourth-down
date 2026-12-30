@@ -151,6 +151,12 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
       unique.set(next[0].playerId, next[0]);
     }
     const players = [...unique.values()];
+    // A backup listed behind two spots (Las Vegas's Bryce Cabeldue at both guards, 30 Dec 2026) must be
+    // on the roster at the spot he starts, or the player data refuses the whole week.
+    for (const player of players) {
+      const listed = roster.get(player.playerId);
+      if (listed && listed.position !== player.position && listed.group === player.group) roster.set(player.playerId, player);
+    }
     const counts = Object.fromEntries(Object.keys(GROUPS).map((key) => [
       key, players.filter((player) => player.group === key && player.available).length,
     ]));
