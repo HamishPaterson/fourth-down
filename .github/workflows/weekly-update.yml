@@ -169,4 +169,6 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           node scripts/weekly-production.mjs > /tmp/production.log 2>&1 || { tail -25 /tmp/production.log; echo "::error title=Refresh odds and predictions failed::$(grep -E "Error|failed|refused" /tmp/production.log | tail -1 | cut -c1-400)"; exit 1; }
-          tail -20 /tmp/production.log
+          # Lines starting with :: become annotations on the run page (the Multi's result, thin-sample picks).
+          grep "^::" /tmp/production.log || true
+          tail -20 /tmp/production.log | grep -v "^::" || true

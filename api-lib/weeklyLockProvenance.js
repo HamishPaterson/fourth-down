@@ -11,6 +11,9 @@ export const PRESERVED_LOCK_THROUGH = "2026-10-22T00:00:00.000Z";
 // minutes before the week's first kickoff (KC at LAR, 01:15 UTC 4 Dec).
 export const LATE_LOCK_CUTOFFS = Object.freeze({
   "2026-12-03T00:00:00.000Z": "2026-12-04T00:00:00.000Z",
+  // 2026 Week 17: one player's record stopped every weekly run until 9:59 am, after the last lock
+  // attempt; the owner approved a late lock (31 Dec 2026). 10 am Friday, before BAL at CIN (01:15 UTC).
+  "2026-12-31T00:00:00.000Z": "2027-01-01T00:00:00.000Z",
 });
 
 // The time a week's Multi predictions must be made by: the lock key, unless the owner approved a late lock.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MARKETS, createClient, inSeason, proposeMulti, refreshMarket, refreshOdds, refreshPredictions, thinSampleSection } from "./weekly-production.mjs";
+import { MARKETS, createClient, inSeason, lockMulti, proposeMulti, refreshMarket, refreshOdds, refreshPredictions, thinSampleSection } from "./weekly-production.mjs";
 import { verifyWeeklyData } from "./verify-weekly-data.mjs";
 import { buildQbrRows, buildTeamRows, identityResolver, serialize, updateEspn } from "./update-espn.mjs";
 import espn from "../src/services/espnSnapshotData.js";
@@ -52,6 +52,17 @@ test("the job only ever asks for a dry-run Multi and never sends an approval", a
   const result = await proposeMulti(call);
   assert.deepEqual(calls, [{ route: "/api/weekly-multi/prepare?dryRun=1", options: undefined }]);
   assert.equal(result.legs[0].pick, "SF (Moneyline)");
+});
+
+test("a run that finishes on lock day locks the Multi, and says why when it can't", async () => {
+  const ok = script([{ status: 200, body: { status: "locked", record: { legs: [1, 2, 3, 4, 5] } } }]);
+  assert.deepEqual(await lockMulti(ok.call), { status: "locked", detail: "5 legs" });
+  assert.equal(ok.calls[0].route, "/api/weekly-multi/lock");
+  const early = script([{ status: 200, body: { status: "not ready", reason: "BEFORE_LOCK_TIME" } }]);
+  assert.equal((await lockMulti(early.call)).status, "before lock time");
+  const blocked = script([{ status: 200, body: { status: "not ready", readiness: { blockingReasons: ["AUTHORITATIVE_PREDICTIONS_NOT_READY"] } } }]);
+  assert.deepEqual(await lockMulti(blocked.call), { status: "not ready", detail: "AUTHORITATIVE_PREDICTIONS_NOT_READY" });
+  assert.equal((await lockMulti(script([{ status: 503, body: { error: "AUDIT" } }]).call)).status, "failed");
 });
 
 test("the client sends the secret only as a bearer header and reports transport failures", async () => {

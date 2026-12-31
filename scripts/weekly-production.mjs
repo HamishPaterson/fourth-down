@@ -2,7 +2,7 @@
 //   1. refresh every odds market within the provider's 12 calls a minute
 //   2. refresh authoritative predictions until complete
 //   3. report the proposed Weekly Multi
-// It never locks the Multi: that needs a person to approve the exact legs.
+// On lock morning or later, with no Multi yet, it also locks it: the lock crons may already have passed.
 import path from "node:path";
 import { appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -91,6 +91,17 @@ export async function proposeMulti(call) {
       odds: leg.decimalOdds, chance: leg.tempered?.probability ?? null })) };
 }
 
+// A run that finishes on lock day locks the Multi itself: on 31 Dec 2026 the picks were ready at 9:59 am,
+// after the last lock cron, and the week had none. The server still applies every lock check, never
+// locks before 8 am on lock morning and never replaces a locked Multi.
+export async function lockMulti(call) {
+  const { status, body } = await call("/api/weekly-multi/lock");
+  if (status !== 200) return { status: "failed", detail: body?.error || `HTTP ${status}` };
+  if (body.status === "not ready") return { status: body.reason === "BEFORE_LOCK_TIME" ? "before lock time" : "not ready",
+    detail: [...(body.readiness?.blockingReasons || []), body.reason].filter(Boolean).join(", ") };
+  return { status: body.status, detail: `${body.record?.legs?.length ?? 0} legs` };
+}
+
 // Picks that lean on a thin-sample input (api-lib/thinSampleFlags.js), for the owner to look at.
 export function thinSampleSection(flags = []) {
   if (!flags.length) return "**Thin-sample check:** no pick leans on a thin-sample input.";
@@ -137,6 +148,9 @@ ${thinSampleSection(refreshed.thinSampleFlags)}`;
   const refreshed = await refreshPredictions(call, week, { log });
   warnThinSamples(refreshed.thinSampleFlags);
   const multi = await proposeMulti(call);
+  const locked = await lockMulti(call);
+  // An annotation shows on the run page without signing in, so a missing Multi always says why.
+  console.log(`::${["failed", "not ready"].includes(locked.status) ? "warning" : "notice"} title=Weekly Multi::${locked.status}: ${locked.detail || ""}`);
   // Push alert that the week's picks are out (sent once; off until VAPID keys are set).
   const alert = await call(`/api/nfl/game-stats?action=send-alert&kind=picks-ready&week=${week}`);
   log(`push alert: ${alert.body?.status || alert.body?.error || alert.status}`);
@@ -144,7 +158,7 @@ ${thinSampleSection(refreshed.thinSampleFlags)}`;
     ...odds.map((row) => `| ${row.market} | ${row.status} | ${row.rows} |`), "", `**Weekly Multi:** ${multi.status} ${(multi.blocking || []).join(", ")}`,
     ...(multi.legs?.length ? ["", "| Game | Pick | Odds | Realistic chance |", "|---|---|---|---|",
       ...multi.legs.map((leg) => `| ${leg.game} | ${leg.pick} | ${leg.odds} | ${leg.chance === null ? "" : Math.round(leg.chance * 100) + "%"} |`),
-      "", "Not locked. Locking needs approval of these exact legs."] : []), "", thinSampleSection(refreshed.thinSampleFlags)].join("\n");
+      "", `Lock: ${locked.status} ${locked.detail || ""}`] : ["", `Lock: ${locked.status} ${locked.detail || ""}`]), "", thinSampleSection(refreshed.thinSampleFlags)].join("\n");
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
 }

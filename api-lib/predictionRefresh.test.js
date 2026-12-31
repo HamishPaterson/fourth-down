@@ -796,19 +796,20 @@ test("anonymous GET/POST cannot save via public refresh or removed administrativ
 
 // Week 8 lock-preparation scenario: predictions saved, then the daily odds refresh lands.
 async function runReprice({ fetchedAt = "2026-10-28T12:34:00Z", locked = null, now = "2026-10-28T21:00:00Z",
-  frozen = false, prepareWeeklyLock = true, rolloverFallback = false, oldPolicy = false, batchLimit = 2, db: reuseDb, sideEffect } = {}) {
-  const kickoff = "2026-10-30T00:15:00.000Z", lockAt = "2026-10-29T00:00:00.000Z";
+  frozen = false, prepareWeeklyLock = true, rolloverFallback = false, oldPolicy = false, batchLimit = 2, db: reuseDb, sideEffect, shiftDays = 0 } = {}) {
+  const shifted = (date) => new Date(Date.parse(date) + shiftDays * 86400000).toISOString();
+  const kickoff = shifted("2026-10-30T00:15:00.000Z"), lockAt = shifted("2026-10-29T00:00:00.000Z");
   const at = new Date(now);
   const weekGames = games.slice(0, 3).map((game) => ({ ...game, week: 8, sourceDate: kickoff }));
   const build = (game, generated, odds) => {
     const snapshot = JSON.parse(JSON.stringify(fixture(game, new Date(generated))).replaceAll(KICKOFF, kickoff)
-      .replaceAll("2026-10-14T00:00:00Z", "2026-10-27T00:00:00Z"));
+      .replaceAll("2026-10-14T00:00:00Z", shifted("2026-10-27T00:00:00Z")));
     const id = `8:${game.away}:${game.home}`;
     return { ...snapshot, id, builtFrom: odds, generationMarketDependencies: [],
       dataQuality: { ...snapshot.dataQuality, sources: { ...snapshot.dataQuality.sources } } };
   };
   const saved = weekGames.map((game) => {
-    const snapshot = build(game, "2026-10-28T03:00:00.000Z");
+    const snapshot = build(game, shifted("2026-10-28T03:00:00.000Z"));
     if (oldPolicy === "method") delete snapshot.playerProjections.method;
     else if (oldPolicy) delete snapshot.personnelViews.home.availabilityPolicy;
     return { ...snapshot, authoritative: true, ...(frozen ? { frozenAt: "2026-10-28T04:00:00Z" } : {}),
@@ -1115,4 +1116,18 @@ test("the team-news refresh reports a failure when no game could be re-run", asy
   assert.equal(res.statusCode, 502);
   assert.match(res.body.reason, /Stored odds missing/);
   assert.deepEqual(db.writes, []);
+});
+
+test("an owner-approved late Multi never replaces a pick that has already locked (Week 17, 31 Dec 2026)", async () => {
+  // 63 days later the same games lock at 10 am on 31 Dec, whose Multi may be prepared until 10 am Friday.
+  const late = await runReprice({ shiftDays: 63, now: "2026-12-31T02:00:00Z", fetchedAt: "2026-12-31T01:30:00Z", batchLimit: 3 });
+  assert.equal(late.res.statusCode, 200, late.res.body.reason);
+  assert.equal(late.generated, 0);
+  assert.deepEqual(late.db.writes, []);
+  assert.equal(late.plans, 1, "the Multi can still be prepared");
+  // Over a day old it can't back a Multi, but it still isn't replaced.
+  const old = await runReprice({ shiftDays: 63, now: "2026-12-31T04:00:00Z", fetchedAt: "2026-12-31T03:30:00Z", batchLimit: 3 });
+  assert.equal(old.generated, 0);
+  assert.deepEqual(old.db.writes, []);
+  assert.equal(old.plans, 0);
 });

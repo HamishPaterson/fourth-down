@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import { LATE_LOCK_CUTOFFS, generationCutoffFor, lockPredictionRejections } from "./weeklyLockProvenance.js";
 
 const WEEK13_KEY = "2026-12-03T00:00:00.000Z";
+const WEEK17_KEY = "2026-12-31T00:00:00.000Z";
 const WEEK14_KEY = "2026-12-10T00:00:00.000Z";
 
-test("only the owner-approved week gets a late cutoff, and it is before that week's first kickoff", () => {
-  assert.deepEqual(Object.keys(LATE_LOCK_CUTOFFS), [WEEK13_KEY]);
+test("only owner-approved weeks get a late cutoff, and it is before that week's first kickoff", () => {
+  assert.deepEqual(Object.keys(LATE_LOCK_CUTOFFS), [WEEK13_KEY, WEEK17_KEY]);
+  assert.equal(generationCutoffFor(WEEK17_KEY), "2027-01-01T00:00:00.000Z");
+  assert.ok(Date.parse(generationCutoffFor(WEEK17_KEY)) < Date.parse("2027-01-01T01:15:00.000Z"), "before BAL at CIN");
   assert.equal(generationCutoffFor(WEEK13_KEY), "2026-12-04T00:00:00.000Z");
   assert.ok(Date.parse(generationCutoffFor(WEEK13_KEY)) < Date.parse("2026-12-04T01:15:00.000Z"), "before KC at LAR");
   assert.equal(generationCutoffFor(WEEK14_KEY), WEEK14_KEY);

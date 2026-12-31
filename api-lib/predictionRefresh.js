@@ -241,6 +241,10 @@ export function createPredictionRefreshHandler(overrides = {}) {
             predictionMissingOdds(existing) && currentOddsAvailable;
           const missingExternalFactors = existing?.authoritative && !existing.frozenAt && !existing.actualWinner && !existing.gradedAt &&
             Date.parse(existing.kickoff) > now.getTime() && predictionMissingExternalFactors(existing);
+          // A pick that has locked (10 am the day before its game) is never replaced, even for a late Multi.
+          const locked = Boolean(existing?.authoritative) && pickIsFinal(existing, now.getTime()) &&
+            Date.parse(existing.kickoff) === Date.parse(game.sourceDate);
+          if (prepareWeeklyLock && locked) { reused++; return null; }
           const outdated = canReprice && (predictionOddsOutdated(existing, currentEvent, now) ||
             predictionAvailabilityOutdated(existing, now));
           // Keep the original evidence untouched while there are still no odds to recover.
