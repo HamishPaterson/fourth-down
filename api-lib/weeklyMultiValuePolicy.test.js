@@ -86,10 +86,21 @@ test("a spread the model loves but the bookmaker prices at evens ranks below a l
   assert.equal(legs[0].matchupKey, "g2");
 });
 
-test("no leg where our chance is below the bookmaker's, a price under $1.25, or a favourite under $1.50", () => {
-  const { legs } = selectBalancedLegs([leg("g1", "moneyline", 1.6, .55), leg("g2", "player_pass_yds", 1.2, .9),
-    leg("g3", "moneyline", 1.4, .8)], 5);
+test("never a leg where our chance is below the bookmaker's or the price is under $1.25", () => {
+  const { legs } = selectBalancedLegs([leg("g1", "moneyline", 1.6, .55), leg("g2", "player_pass_yds", 1.2, .9)], 5);
   assert.deepEqual(legs, []);
+});
+
+test("a favourite under $1.50 is left out while there are enough other legs", () => {
+  const rows = [leg("short", "moneyline", 1.3, .9), ...["g1", "g2", "g3", "g4", "g5"].map((id) => leg(id, "spread", 1.9, .65))];
+  assert.ok(selectBalancedLegs(rows, 5).legs.every((row) => row.matchupKey !== "short"));
+});
+
+test("a thin week still fills five legs: short favourites, then legs only our model rates 55%", () => {
+  const rows = [leg("g1", "moneyline", 1.6, .7), leg("g2", "moneyline", 1.3, .85), leg("g3", "moneyline", 1.4, .8),
+    leg("g4", "spread", 1.909, .56), leg("g5", "player_rush_yds", 1.95, .56), leg("g6", "anytime-td", 1.6, .7)];
+  const { legs } = selectBalancedLegs(rows, 5);
+  assert.deepEqual(legs.map((row) => row.matchupKey).sort(), ["g1", "g2", "g3", "g4", "g5"]);
 });
 
 test("anytime TD legs need our chance at 80% or more", () => {

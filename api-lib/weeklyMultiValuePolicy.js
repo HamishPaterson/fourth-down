@@ -68,20 +68,23 @@ export function legChance(row) {
 }
 
 export function selectBalancedLegs(candidates, legCount, rule = MULTI_LEG_RULE) {
-  const pool = (candidates || []).filter((row) => {
+  const priced = (candidates || []).map((row) => ({ ...row, chance: legChance(row), legType: multiLegType(row) }));
+  const byChance = (a, b) => b.chance - a.chance || b.expectedValue - a.expectedValue ||
+    (a.matchupKey < b.matchupKey ? -1 : a.matchupKey > b.matchupKey ? 1 : 0);
+  const fair = (row) => {
     const odds = Number(row.decimalOdds), model = Number(row.modelProbability), implied = Number(row.impliedProbability);
-    if (!(odds >= rule.minimumOdds) || !(model >= implied)) return false;
-    const type = multiLegType(row);
-    if (type === "head-to-head" && odds < rule.headToHeadMinimumOdds) return false;
-    if (type === "anytime-td" && model < rule.anytimeTdMinimumChance) return false;
-    return legChance(row) >= rule.minimumChance;
-  }).map((row) => ({ ...row, chance: legChance(row), legType: multiLegType(row) }))
-    .sort((a, b) => b.chance - a.chance || b.expectedValue - a.expectedValue ||
-      (a.matchupKey < b.matchupKey ? -1 : a.matchupKey > b.matchupKey ? 1 : 0));
+    return odds >= rule.minimumOdds && model >= implied && model >= rule.minimumChance &&
+      (row.legType !== "anytime-td" || model >= rule.anytimeTdMinimumChance);
+  };
+  const reserve = priced.filter(fair).sort(byChance);
+  const pool = reserve.filter((row) => row.chance >= rule.minimumChance &&
+    (row.legType !== "head-to-head" || Number(row.decimalOdds) >= rule.headToHeadMinimumOdds));
   const legs = [], games = new Set(), perType = {};
   // First pass keeps the type cap; a second fills any empty spots with the next likeliest legs,
-  // so a week short on variety still gets a full Multi instead of a partial one.
-  for (const capped of [true, false]) for (const row of pool) {
+  // so a week short on variety still gets a full Multi instead of a partial one. If the week is still
+  // short, a third takes the likeliest fair-priced legs left: short favourites from $1.25, then legs our
+  // model rates 55% but the bookmaker doesn't. There has to be a Multi every week (owner, Dec 2026).
+  for (const [rows, capped] of [[pool, true], [pool, false], [reserve, false]]) for (const row of rows) {
     if (legs.length >= legCount) break;
     if (games.has(row.matchupKey) || (capped && (perType[row.legType] || 0) >= rule.maxPerType)) continue;
     legs.push(row); games.add(row.matchupKey); perType[row.legType] = (perType[row.legType] || 0) + 1;
