@@ -342,11 +342,22 @@ function validateObservationTime(context, sourceAsOf) {
   }
 }
 
+// One player whose records disagree is left out of the player data, never guessed at; everyone else
+// carries on. Until 31 Dec 2026 a single one stopped the weekly update for all 32 teams (Larry Borom,
+// then Bryce Cabeldue). More than this many at once means the source itself is broken, so it still stops.
+export const MAX_PLAYER_CONFLICTS = 12;
+
 export function createPlayerIdentityContext(teams) {
   const byTeamId = new Map();
   const byTeamName = new Map();
   const idTeams = new Map();
   const unavailableRosterRecords = [];
+  const conflicts = [];
+  const excluded = new Set();
+  const conflict = (teamCode, gsisId, reason) => {
+    if (gsisId) excluded.add(gsisId);
+    conflicts.push({ team: teamCode, gsisId: gsisId || null, reason });
+  };
   for (const [teamCode, metrics] of Object.entries(teams)) {
     const lineup = metrics.expectedLineup;
     if (!Array.isArray(lineup.roster) || !lineup.roster.length) {
@@ -354,21 +365,28 @@ export function createPlayerIdentityContext(teams) {
     }
     const selectedIds = new Set(lineup.players.map((player) => clean(player.gsisId)).filter(Boolean));
     const rosterIds = new Set();
-    if (selectedIds.size !== lineup.players.filter((player) => clean(player.gsisId)).length) {
-      throw new Error(`Contradictory authoritative duplicate selected GSIS identity for ${teamCode}`);
+    const seenSelected = new Set();
+    for (const player of lineup.players) {
+      const id = clean(player.gsisId);
+      if (id && seenSelected.has(id)) conflict(teamCode, id, "SELECTED_TWICE");
+      seenSelected.add(id);
     }
     const candidates = [...lineup.roster];
     for (const selected of lineup.players) {
       const id = clean(selected.gsisId);
       if (!id || lineup.roster.some((player) => clean(player.gsisId) === id)) continue;
-      if (!/^00-\d{7}$/.test(id) || !isCanonicalFullName(selected.name) ||
-          lineup.available !== true || lineup.schemaVersion !== 2 || lineup.schemaValidated !== true ||
+      // The team's own line-up record must be sound: that is not one player's problem.
+      if (lineup.available !== true || lineup.schemaVersion !== 2 || lineup.schemaValidated !== true ||
           !Number.isInteger(lineup.season) || !Number.isInteger(lineup.predictionWeek) ||
           instant(lineup.cutoff) === null || instant(lineup.snapshotAt) === null ||
           Date.parse(lineup.snapshotAt) > Date.parse(lineup.cutoff) ||
-          (lineup.team && team(lineup.team) !== teamCode) ||
-          lineup.roster.some((player) => canonicalNameKey(player.name) === canonicalNameKey(selected.name))) {
+          (lineup.team && team(lineup.team) !== teamCode)) {
         throw new Error(`Contradictory authoritative selected-lineup supplement for ${teamCode} ${id}`);
+      }
+      if (!/^00-\d{7}$/.test(id) || !isCanonicalFullName(selected.name) ||
+          lineup.roster.some((player) => canonicalNameKey(player.name) === canonicalNameKey(selected.name))) {
+        conflict(teamCode, id, "SELECTED_NOT_ON_ROSTER");
+        continue;
       }
       candidates.push(selected);
     }
@@ -376,15 +394,18 @@ export function createPlayerIdentityContext(teams) {
       const gsisId = clean(player.gsisId);
       const name = clean(player.name);
       if (player.team && team(player.team) !== teamCode) {
-        throw new Error(`Contradictory authoritative roster team for ${teamCode} ${gsisId}`);
+        conflict(teamCode, gsisId, "OTHER_TEAM");
+        continue;
       }
       if (gsisId && /^00-\d{7}$/.test(gsisId)) {
         if (rosterIds.has(gsisId)) {
-          throw new Error(`Contradictory authoritative duplicate GSIS mapping for ${teamCode} ${gsisId}`);
+          conflict(teamCode, gsisId, "ON_ROSTER_TWICE");
+          continue;
         }
         rosterIds.add(gsisId);
         if (idTeams.has(gsisId) && !idTeams.get(gsisId).has(teamCode)) {
-          throw new Error(`Contradictory authoritative cross-team GSIS mapping for ${gsisId}`);
+          conflict(teamCode, gsisId, "ON_TWO_TEAMS");
+          continue;
         }
         idTeams.set(gsisId, new Set([teamCode]));
       }
@@ -410,16 +431,31 @@ export function createPlayerIdentityContext(teams) {
       const id = clean(selected.gsisId);
       if (!id) continue;
       const identity = byTeamId.get(`${teamCode}:${id}`);
-      if (!identity || identity.playerName !== clean(selected.name) ||
-          identity.position !== clean(selected.position)) {
-        throw new Error(`Contradictory authoritative selected-lineup identity for ${teamCode} ${id}`);
+      // Same ID, name and team with only the position label differing (a lineman listed at both guard
+      // spots) is still certainly him, so the line-up's position is used.
+      if (identity && identity.playerName === clean(selected.name) && clean(selected.position)) {
+        identity.position = clean(selected.position);
+      } else {
+        conflict(teamCode, id, "LINEUP_AND_ROSTER_DISAGREE");
       }
     }
+  }
+  if (excluded.size > MAX_PLAYER_CONFLICTS) {
+    throw new Error(`Contradictory authoritative identities for ${excluded.size} players: ${[...excluded].slice(0, 5).join(", ")}`);
+  }
+  for (const id of excluded) idTeams.delete(id);
+  for (const [key, record] of byTeamId) if (excluded.has(record.gsisId)) byTeamId.delete(key);
+  for (const [key, records] of byTeamName) {
+    const kept = records.filter((record) => !excluded.has(record.gsisId));
+    if (kept.length) byTeamName.set(key, kept); else byTeamName.delete(key);
+  }
+  for (const row of conflicts) {
+    console.warn(`::warning title=Player left out this week::${row.team} ${row.gsisId || "no ID"}: ${row.reason}`);
   }
   if (unavailableRosterRecords.length) {
     console.warn(`Player roster identity filtering: ${unavailableRosterRecords.length} records excluded without a valid GSIS/full canonical name`);
   }
-  return { byTeamId, byTeamName, idTeams, unavailableRosterRecords,
+  return { byTeamId, byTeamName, idTeams, unavailableRosterRecords, conflicts,
     unresolved: 0, mismatchedTeam: 0, ambiguous: 0, idConflict: 0 };
 }
 

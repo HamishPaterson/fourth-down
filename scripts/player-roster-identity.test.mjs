@@ -72,17 +72,32 @@ test("only exact unique full-name/team mapping can replace a missing stable ID",
   assert.equal(applyCanonicalPlayerIdentity([rush("", "B. Allen")], initial)[0].rusherId, null);
 });
 
-test("duplicate GSIS, invalid IDs, contradictory team and selected-lineup identities fail closed", () => {
-  assert.throws(() => contextFor([hall, hall]), /duplicate GSIS/);
+test("duplicate GSIS, invalid IDs, contradictory team and selected-lineup identities leave out only that player", () => {
+  const leftOut = (context, id, reason) => {
+    assert.equal([...context.byTeamId.values()].some((player) => player.gsisId === id), false);
+    assert.equal([...context.byTeamName.values()].flat().some((player) => player.gsisId === id), false);
+    assert.equal(context.idTeams.has(id), false);
+    assert.ok(context.conflicts.some((row) => row.gsisId === id && row.reason === reason), JSON.stringify(context.conflicts));
+  };
+  const twice = contextFor([hall, hall, allen], []);
+  leftOut(twice, hall.gsisId, "ON_ROSTER_TWICE");
+  assert.equal(twice.byTeamId.get(`NYJ:${allen.gsisId}`).playerName, allen.name, "team-mates are untouched");
   const invalid = contextFor([{ ...hall, gsisId: "not-gsis" }], []);
   assert.equal(invalid.byTeamId.size, 0);
   assert.equal(invalid.unavailableRosterRecords[0].reason, "INVALID_GSIS");
-  assert.throws(() => contextFor([{ ...hall, team: "NE" }], []), /roster team/);
-  assert.throws(() => contextFor([hall], [{ ...hall, name: "Braelon Allen" }]), /selected-lineup/);
-  assert.throws(() => createPlayerIdentityContext({
+  leftOut(contextFor([{ ...hall, team: "NE" }], []), hall.gsisId, "OTHER_TEAM");
+  leftOut(contextFor([hall], [{ ...hall, name: "Braelon Allen" }]), hall.gsisId, "LINEUP_AND_ROSTER_DISAGREE");
+  leftOut(createPlayerIdentityContext({
     NYJ: { expectedLineup: { roster: [hall], players: [] } },
     NE: { expectedLineup: { roster: [hall], players: [] } },
-  }), /cross-team/);
+  }), hall.gsisId, "ON_TWO_TEAMS");
+  // Only the position label differs: certainly him, so he stays, at the line-up's position.
+  const moved = contextFor([{ ...hall, position: "LG" }], [{ ...hall, position: "RG" }]);
+  assert.equal(moved.byTeamId.get(`NYJ:${hall.gsisId}`).position, "RG");
+  assert.deepEqual(moved.conflicts, []);
+  // Many at once means the source itself is broken.
+  const many = Array.from({ length: 13 }, (_, i) => ({ ...hall, gsisId: `00-00990${String(i).padStart(2, "0")}`, name: `Test Player${"abcdefghijklm"[i]}` }));
+  assert.throws(() => contextFor([...many, ...many], []), /Contradictory authoritative identities for 13 players/);
   assert.throws(() => createPlayerIdentityContext({
     NYJ: { expectedLineup: { players: [hall] } },
   }), /Missing authoritative roster/);
@@ -169,13 +184,19 @@ test("selected-only supplement needs valid pre-cutoff provenance and remains unk
     { ...lineup, snapshotAt: undefined },
     { ...lineup, schemaValidated: false },
     { ...lineup, available: false },
-    { ...lineup, players: [{ ...allen, team: "NE" }] },
-    { ...lineup, players: [allen, allen] },
-    { ...lineup, players: [{ ...hall, gsisId: allen.gsisId }] },
-    { ...lineup, players: [{ ...hall, name: "Conflicting Name" }] },
   ]) {
     assert.throws(() => createPlayerIdentityContext({ NYJ: { expectedLineup: invalid } }),
       /Contradictory authoritative/);
+  }
+  for (const [player, id] of [
+    [[{ ...allen, team: "NE" }], allen.gsisId],
+    [[allen, allen], allen.gsisId],
+    [[{ ...hall, gsisId: allen.gsisId }], allen.gsisId],
+    [[{ ...hall, name: "Conflicting Name" }], hall.gsisId],
+  ]) {
+    const context = createPlayerIdentityContext({ NYJ: { expectedLineup: { ...lineup, players: player } } });
+    assert.equal(context.byTeamId.has(`NYJ:${id}`), false);
+    assert.ok(context.conflicts.some((row) => row.gsisId === id));
   }
 });
 

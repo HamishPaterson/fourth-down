@@ -1,4 +1,5 @@
 import { fetchSharedPredictionLedger } from "./sharedPredictionLedger.js";
+import { seasonYearOf } from "./seasonWeeks.js";
 import { CURRENT_MODEL_VERSION, CURRENT_MODEL_KEY, isCurrentModelIdentity } from "./modelIdentity.js";
 
 const LEDGER_KEY = "fourth-down:prediction-ledger:v1";
@@ -279,7 +280,7 @@ function getSeason(row, kickoff) {
   if (Number.isInteger(explicit) && explicit > 2000) return explicit;
 
   const date = new Date(kickoff || 0);
-  return Number.isNaN(date.getTime()) ? 2026 : date.getUTCFullYear();
+  return Number.isNaN(date.getTime()) ? 2026 : seasonYearOf(date);
 }
 
 function ledgerMatchupKey(row) {

@@ -47,6 +47,7 @@ let playerCacheFetchedAt = null;
 import { withApprovedUser } from "../../api-lib/authorization.js";
 import { DAY, HOUR, providerCache } from "../../api-lib/serverCache.js";
 import { loadSleeperPlayers } from "../../api-lib/sleeperPlayers.js";
+import { seasonYearOf } from "../../src/services/seasonWeeks.js";
 
 export default withApprovedUser(handler);
 export async function handler(req, res) {
@@ -59,7 +60,7 @@ export async function handler(req, res) {
   const away = normalizeTeam(req.query.away);
   const home = normalizeTeam(req.query.home);
   const season = Number(
-    req.query.season || new Date().getUTCFullYear()
+    req.query.season || seasonYearOf(Date.now())
   );
 
   if (!away || !home) {

@@ -19,7 +19,7 @@ import { teamNewsChanges, teamNewsSentence } from "../services/teamNewsChanges.j
 import LateNewsUpdate from "./LateNewsUpdate.jsx";
 import { buildMatchupDrivers } from "../services/matchupDrivers.js";
 import { strengthLabel } from "../services/pickStrength.js";
-import { weekLabel } from "../services/seasonWeeks.js";
+import { seasonYearOf, weekLabel } from "../services/seasonWeeks.js";
 
 async function readRosterResponse(response) {
   const body = await response.json();
@@ -196,7 +196,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
       return undefined;
     }
     const controller = new AbortController();
-    const season = kickoff ? new Date(kickoff).getUTCFullYear() : new Date().getUTCFullYear();
+    const season = seasonYearOf(kickoff || Date.now());
     getPlayByPlayMetrics(normalizeCode(awayCode), normalizeCode(homeCode), season, Number(week), controller.signal)
       .then(setPlayByPlayData)
       .catch((error) => {
@@ -217,7 +217,7 @@ export default function MatchupPrediction({ awayCode, homeCode, kickoff, oddsEve
       return undefined;
     }
     const controller = new AbortController();
-    const season = kickoff ? new Date(kickoff).getUTCFullYear() : new Date().getUTCFullYear();
+    const season = seasonYearOf(kickoff || Date.now());
     const params = new URLSearchParams({ action: "player-metrics", away: normalizeCode(awayCode),
       home: normalizeCode(homeCode), season: String(season), week: String(Number(week)) });
     const load = (url, set) => fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } })

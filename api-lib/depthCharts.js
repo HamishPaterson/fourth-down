@@ -1,5 +1,5 @@
 import { canonicalPosition, normalizeAvailability } from "./personnelView.js";
-import { appWeekOf } from "../src/services/seasonWeeks.js";
+import { appWeekOf, seasonYearOf } from "../src/services/seasonWeeks.js";
 const ALIASES = { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" };
 const GROUPS = {
   QB: ["QB"], RB: ["RB", "FB"], WR: ["WR"], TE: ["TE"],
@@ -52,7 +52,7 @@ export function buildDepthMetrics(rows, { season, predictionWeek, cutoff } = {})
   if (cutoffTime === null || !Number.isInteger(season) || !Number.isInteger(predictionWeek)) return {};
   const eligible = rows.filter((row) => {
     const time = timestamp(row.dt);
-    return time !== null && time <= cutoffTime && new Date(time).getUTCFullYear() === season;
+    return time !== null && time <= cutoffTime && seasonYearOf(time) === season;
   });
   const latestTeam = new Map();
   const latestPlayer = new Map();

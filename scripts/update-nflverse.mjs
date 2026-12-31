@@ -9,13 +9,13 @@ import { buildWeeklySituationalMetrics } from "../api-lib/situationalMetrics.js"
 import { buildWeeklyKickerProfiles } from "../api-lib/kickerMetrics.js";
 import { completedPlayerGames, instant } from "../api-lib/playerMetrics.js";
 import { NFL_TEAMS, loadWeeklyOpponentNetwork, validateWeeklyOpponentNetwork } from "../api/nfl/opponent-network.js";
-import { LAST_WEEK } from "../src/services/seasonWeeks.js";
+import { LAST_WEEK, seasonYearOf } from "../src/services/seasonWeeks.js";
 
 // Regular-season and playoff plays both count: nflverse numbers the playoff rounds Weeks 19–22,
 // as the app does, so each round's predictions learn from the rounds before it.
 const SEASON_PLAY_TYPES = new Set(["REG", "POST"]);
 
-const season = Number(process.argv[2] || new Date().getUTCFullYear());
+const season = Number(process.argv[2] || seasonYearOf(new Date()));
 const outputPath = path.resolve("api/nfl/nflverse-team-metrics.js");
 const aliases = { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" };
 const release = "https://github.com/nflverse/nflverse-data/releases/download";
@@ -77,7 +77,7 @@ export async function regenerateTeamMetrics({
     throw new Error("Unable to determine target team prediction week/cutoff");
   }
   const depthTeams = new Set(depthRows.filter((row) =>
-    new Date(row.dt).getUTCFullYear() === season &&
+    seasonYearOf(row.dt) === season &&
     instant(row.dt) <= Math.min(instant(cutoff), instant(sourceAsOf))).map((row) => team(row.team)));
   if (NFL_TEAMS.some((code) => !depthTeams.has(code))) {
     throw new Error(`Target Week ${predictionWeek} lacks eligible depth-source coverage for all 32 teams`);

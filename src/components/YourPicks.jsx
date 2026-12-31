@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import TeamLogo from "./TeamLogo.jsx";
+import { seasonYearOf } from "../services/seasonWeeks.js";
 import { FIRST_PICKS_WEEK, loadMyPicks, lockMyPicks, pickKey, saveMyPick } from "../services/userPicks.js";
 
-const seasonOf = (row) => Number(row.season) || new Date(row.kickoff).getUTCFullYear();
+const seasonOf = (row) => Number(row.season) || seasonYearOf(row.kickoff);
 const keyOf = (game) => pickKey(seasonOf(game), game.week, game.awayCode, game.homeCode);
 
 export default function YourPicks({ games, now = () => Date.now() }) {

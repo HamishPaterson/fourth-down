@@ -1,3 +1,4 @@
+import { seasonYearOf } from "./seasonWeeks.js";
 export function normalizeResultTeam(code) {
   const normalized = String(code || "").trim().toUpperCase();
   return { WAS: "WSH", LA: "LAR", JAC: "JAX", OAK: "LV", SD: "LAC", STL: "LAR" }[normalized] || normalized;
@@ -53,7 +54,7 @@ export function isValidCompletedResult(row) {
 export function resultGameKey(game) {
   const kickoff = game.kickoff || game.sourceDate || game.date || game.datetime || game.start_time;
   const timestamp = Date.parse(kickoff);
-  const season = Number(game.season?.year ?? game.season ?? new Date(timestamp).getUTCFullYear());
+  const season = Number(game.season?.year ?? game.season ?? seasonYearOf(timestamp));
   const week = Number(game.week?.number ?? game.week);
   const away = normalizeResultTeam(game.awayCode || (typeof game.away === "string" && game.away)) || getGameTeamCode(game, "away");
   const home = normalizeResultTeam(game.homeCode || (typeof game.home === "string" && game.home)) || getGameTeamCode(game, "home");

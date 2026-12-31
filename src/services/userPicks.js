@@ -2,6 +2,7 @@
 // and locked by the database when the week's first game kicks off. Graded on the Results page against Fourth Down's pick
 // and the bookmakers' favourite, on the same games only.
 import { getAuthClient } from "./supabaseAuth.js";
+import { seasonYearOf } from "./seasonWeeks.js";
 
 const code = (value) => String(value || "").toUpperCase();
 export const pickKey = (season, week, away, home) => `${season}:${week}:${code(away)}@${code(home)}`;
@@ -76,7 +77,7 @@ export function compareMyPicks(rows, picks) {
   // From Week 13 (the first week of picks), a game you didn't pick counts as the home team (the
   // same rule as the leaderboard, supabase/leaderboard.sql).
   for (const row of rows || []) {
-    const season = Number(row.season) || new Date(row.kickoff).getUTCFullYear();
+    const season = Number(row.season) || seasonYearOf(row.kickoff);
     const chosen = picks?.get(pickKey(season, row.week, row.awayCode, row.homeCode));
     const defaulted = !chosen && Number(row.week) >= FIRST_PICKS_WEEK ? code(row.homeCode) || null : null;
     const mine = chosen || defaulted;

@@ -903,7 +903,7 @@ test("every PBP column consumed by parsePlay is inventoried and required", async
   })]);
 });
 
-test("contradictory authoritative GSIS names and cross-team membership fail before fetch", async (t) => {
+test("one contradictory player no longer stops the update; a broken source still does, before fetch", async (t) => {
   for (const scenario of ["names", "teams"]) {
     await t.test(scenario, async () => {
       const target = teamArtifact();
@@ -918,11 +918,23 @@ test("contradictory authoritative GSIS names and cross-team membership fail befo
       let fetchCount = 0;
       await assert.rejects(regeneratePlayerMetrics(dependencies({
         targetArtifact: target,
+        io: { readFile: async () => serializePlayerArtifact(artifact) },
         fetchImpl: async () => { fetchCount += 1; throw new Error("unexpected fetch"); },
-      })), /Contradictory authoritative/);
-      assert.equal(fetchCount, 0);
+      })), /unexpected fetch/);
+      assert.equal(fetchCount, 1, "it carries on to the download");
     });
   }
+  await t.test("many at once", async () => {
+    const target = teamArtifact();
+    const lineups = Object.values(target.metricsByWeek[7]).map((metrics) => metrics.expectedLineup);
+    for (const lineup of lineups.slice(0, 13)) lineup.players = [...lineup.players, { ...lineup.players[0], name: "Contradictory Name" }];
+    let fetchCount = 0;
+    await assert.rejects(regeneratePlayerMetrics(dependencies({
+      targetArtifact: target,
+      fetchImpl: async () => { fetchCount += 1; throw new Error("unexpected fetch"); },
+    })), /Contradictory authoritative identities for 13 players/);
+    assert.equal(fetchCount, 0);
+  });
 });
 
 test("lineup snapshot after observation time fails even when before target cutoff", async () => {

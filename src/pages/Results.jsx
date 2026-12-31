@@ -10,7 +10,7 @@ import FourthDownLoader from "../components/FourthDownLoader.jsx";
 import { PickRow, groupByDay } from "./Predictions.jsx";
 import { PICK_STRENGTHS, pickStrength } from "../services/pickStrength.js";
 import { shouldShowBlockingLoader } from "../components/fourthDownLoader.js";
-import { weekLabel } from "../services/seasonWeeks.js";
+import { seasonYearOf, weekLabel } from "../services/seasonWeeks.js";
 
 const CURRENT_SCORING_MODEL_START_WEEK = 2;
 
@@ -298,7 +298,7 @@ function getResultSeason(row) {
   const explicit = Number(row.season);
   if (Number.isInteger(explicit)) return explicit;
   const kickoff = new Date(row.kickoff);
-  return Number.isNaN(kickoff.getTime()) ? new Date().getUTCFullYear() : kickoff.getUTCFullYear();
+  return seasonYearOf(Number.isNaN(kickoff.getTime()) ? Date.now() : kickoff);
 }
 
 function SummaryCard({ title, record, tone }) {

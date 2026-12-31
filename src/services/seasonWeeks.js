@@ -3,6 +3,13 @@
 // nflverse uses. The schedule feeds (BALLDONTLIE postseason, ESPN seasontype 3) number the rounds
 // 1, 2, 3 and 5 instead; 4 is the Pro Bowl, which is not a game we predict.
 
+// The season a date belongs to. A season runs into February, so January 2027's games, line-ups and
+// playoffs are the 2026 season. Never use a date's own year as the season: it breaks every New Year.
+export function seasonYearOf(date) {
+  const at = new Date(date);
+  return at.getUTCMonth() < 2 ? at.getUTCFullYear() - 1 : at.getUTCFullYear();
+}
+
 export const REGULAR_SEASON_WEEKS = 18;
 export const LAST_WEEK = 22;
 

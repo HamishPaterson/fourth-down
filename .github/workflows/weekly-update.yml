@@ -87,10 +87,12 @@ jobs:
           # Each command's last error line becomes a run annotation, which GitHub shows without
           # signing in (logs need a sign-in). Error messages never contain the keys.
           # Each command gets a second go, so one dropped download doesn't end the run.
+          # A step that succeeds can still raise a warning (a player left out), shown the same way.
+          succeeded() { grep "^::warning" /tmp/step.log | cut -c1-400 || true; tail -3 /tmp/step.log | grep -v "^::" | cut -c1-300 || true; }
           attempt() {
-            if "$@" > /tmp/step.log 2>&1; then tail -3 /tmp/step.log | cut -c1-300; return 0; fi
+            if "$@" > /tmp/step.log 2>&1; then succeeded; return 0; fi
             sleep 45
-            if "$@" > /tmp/step.log 2>&1; then tail -3 /tmp/step.log | cut -c1-300; return 0; fi
+            if "$@" > /tmp/step.log 2>&1; then succeeded; return 0; fi
             tail -25 /tmp/step.log
             message=$(grep -E "Error|refused|failed|missing|Missing|not ready" /tmp/step.log | tail -1 | cut -c1-400)
             message="${message:-$(tail -1 /tmp/step.log | cut -c1-400)}"

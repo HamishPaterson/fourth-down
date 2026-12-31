@@ -4,7 +4,7 @@ import { playerMetricsResponse } from "../../api-lib/playerMetrics.js";
 import { buildWinningTeamSplits } from "../../api-lib/winningTeamSplits.js";
 import { loadTrackRecord } from "../../api-lib/trackRecord.js";
 import { createHash } from "node:crypto";
-import { appWeekOf, isSeasonWeek } from "../../src/services/seasonWeeks.js";
+import { appWeekOf, isSeasonWeek, seasonYearOf } from "../../src/services/seasonWeeks.js";
 import { providerCache, keepAlive, MINUTE } from "../../api-lib/serverCache.js";
 import { readStoredRows, readWeekRows, readWithRetry } from "../../api-lib/weekPredictionRows.js";
 import { completePrediction, retainPrediction } from "../../api-lib/predictionEligibility.js";
@@ -2684,7 +2684,7 @@ function hasFinalResult(snapshot) {
 
 function getSeason(kickoff) {
   const date = new Date(kickoff || 0);
-  return Number.isNaN(date.getTime()) ? 2026 : date.getUTCFullYear();
+  return Number.isNaN(date.getTime()) ? 2026 : seasonYearOf(date);
 }
 
 function ledgerNormaliseTeam(value) {

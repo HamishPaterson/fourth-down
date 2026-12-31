@@ -9,6 +9,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseGenericCsv } from "./update-nflverse.mjs";
 import { buildPlayerGameLogs } from "../api-lib/propUsageModel.js";
+import { seasonYearOf } from "../src/services/seasonWeeks.js";
 
 const RELEASE = "https://github.com/nflverse/nflverse-data/releases/download";
 
@@ -61,7 +62,7 @@ export async function updatePlayerGameLogs({ season, week, fetchImpl = fetch, no
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const season = Number(process.argv[2] || new Date().getUTCFullYear());
+  const season = Number(process.argv[2] || seasonYearOf(new Date()));
   const week = process.argv[3] ? Number(process.argv[3]) : null;
   const result = await updatePlayerGameLogs({ season, week });
   console.log(`Player game logs: ${result.players} players through Week ${result.latestWeek}`);
